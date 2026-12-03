@@ -3,12 +3,20 @@ import express from "express";
 import { status, statsActivities } from "../controllers/api.js";
 import { listSpots } from "../controllers/spot.js";
 import { listProducts } from "../controllers/product.js";
+import {
+  productsBySpot,
+  productsByUser,
+  sessionsByMonth,
+} from "../controllers/stats.js";
 
 const apiRouter = express.Router();
 
 apiRouter.get("/status", status);
 
 apiRouter.get("/stats/activities", statsActivities);
+apiRouter.get("/stats/products-by-spot", productsBySpot);
+apiRouter.get("/stats/products-by-user", productsByUser);
+apiRouter.get("/stats/sessions-by-month", sessionsByMonth);
 
 apiRouter.get("/spots", listSpots);
 apiRouter.get("/products", listProducts);
