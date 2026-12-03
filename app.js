@@ -49,4 +49,20 @@ app.use("/user", userRouter);
 app.use("/api/v1", apiRouter);
 app.use("/", pageRouter);
 
+// Gestionnaire d'erreurs : jamais de détail technique (stack, SQL) renvoyé
+// au client. Sans lui, Express renvoie la stack trace en HTML.
+// eslint-disable-next-line no-unused-vars
+app.use(function (err, req, res, next) {
+  if (err.type === "entity.parse.failed") {
+    res.status(400).json({ code: "INVALID_JSON", error: "JSON invalide" });
+    return;
+  }
+  if (err.type === "entity.too.large") {
+    res.status(413).json({ code: "PAYLOAD_TOO_LARGE", error: "Requête trop volumineuse" });
+    return;
+  }
+  console.error("Erreur non gérée :", err.code || err.message);
+  res.status(500).json({ error: "Erreur serveur" });
+});
+
 export default app;
