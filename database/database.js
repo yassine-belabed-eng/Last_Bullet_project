@@ -1,8 +1,8 @@
-import mysql from "mysql";
+import mysql from "mysql2/promise";
 import "dotenv/config";
 
 /**
- * Accès à la base de données.
+ * Accès à la base de données (mysql2, API à base de promesses).
  *
  * Toutes les requêtes doivent passer les données utilisateur dans `values`
  * (placeholders `?`), jamais par interpolation dans la chaîne SQL.
@@ -19,32 +19,28 @@ function getPool() {
       connectionLimit: 10,
       host: process.env.DB_HOST,
       user: process.env.DB_USER,
-      port: process.env.DB_PORT,
+      port: Number(process.env.DB_PORT) || 3306,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_DATABASE,
       charset: "utf8mb4",
-      multipleStatements: false, // interdit l'empilement de requêtes (injection)
+      // interdit l'empilement de requêtes (injection)
+      multipleStatements: false,
     });
   }
   return pool;
 }
 
 /**
- * Exécute une requête sur une connexion (ou le pool) et renvoie une Promise.
- * @param {object} conn connexion ou pool mysql
- * @param {string} sql requête avec placeholders `?`
- * @param {Array} [values] valeurs des placeholders
+ * Exécute une requête paramétrée et renvoie les lignes (SELECT) ou le
+ * résultat (INSERT/UPDATE : insertId, affectedRows).
+ * `query` (et non `execute`) pour que `IN (?)` accepte un tableau.
+ * @param {object} conn pool ou connexion
+ * @param {string} sql
+ * @param {Array} [values]
  */
-function run(conn, sql, values = []) {
-  return new Promise((resolve, reject) => {
-    conn.query(sql, values, (err, res) => {
-      if (err) {
-        reject(err);
-        return;
-      }
-      resolve(res);
-    });
-  });
+async function run(conn, sql, values = []) {
+  const [result] = await conn.query(sql, values);
+  return result;
 }
 
 const db = {
@@ -66,42 +62,19 @@ const db = {
    * @param {(query: (sql: string, values?: Array) => Promise<any>) => Promise<T>} fn
    * @return {Promise<T>}
    */
-  transaction(fn) {
-    return new Promise((resolve, reject) => {
-      getPool().getConnection((err, conn) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        const query = (sql, values) => run(conn, sql, values);
-        const rollback = (error) =>
-          conn.rollback(() => {
-            conn.release();
-            reject(error);
-          });
-
-        conn.beginTransaction(async (err) => {
-          if (err) {
-            conn.release();
-            reject(err);
-            return;
-          }
-          try {
-            const result = await fn(query);
-            conn.commit((err) => {
-              if (err) {
-                rollback(err);
-                return;
-              }
-              conn.release();
-              resolve(result);
-            });
-          } catch (e) {
-            rollback(e);
-          }
-        });
-      });
-    });
+  async transaction(fn) {
+    const conn = await getPool().getConnection();
+    try {
+      await conn.beginTransaction();
+      const result = await fn((sql, values) => run(conn, sql, values));
+      await conn.commit();
+      return result;
+    } catch (err) {
+      await conn.rollback().catch(() => {});
+      throw err;
+    } finally {
+      conn.release();
+    }
   },
 
   /**
@@ -113,26 +86,13 @@ const db = {
   },
 
   /** Ferme le pool (utile pour les scripts). */
-  end() {
-    return new Promise((resolve) => {
-      if (!pool) {
-        resolve();
-        return;
-      }
-      pool.end(() => {
-        pool = null;
-        resolve();
-      });
-    });
+  async end() {
+    if (pool) {
+      const current = pool;
+      pool = null;
+      await current.end();
+    }
   },
 };
-
-/**
- * Alias conservé pour compatibilité.
- * @deprecated utiliser db.query(sql, values)
- */
-export function queryPromise(sql, values) {
-  return db.query(sql, values);
-}
 
 export default db;
