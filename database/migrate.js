@@ -7,6 +7,7 @@
 //  2. pollutions par défaut présentes et classées « detecte »
 //  3. table DetectedProduct
 //  4. Spot.sp_slug (nom normalisé, unique) : évite « Saint-Malo » / « saint malo »
+//  5. suppression de User.us_age (minimisation des données, v2.0.0)
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import db from "./database.js";
@@ -130,6 +131,12 @@ export async function migrate(database = db) {
   if (!(await indexExists(database, "Spot", "sp_slug"))) {
     await database.query("ALTER TABLE Spot ADD UNIQUE INDEX sp_slug (sp_slug)");
     log.push("index unique Spot.sp_slug créé");
+  }
+
+  // 5. L'âge n'est plus collecté : la colonne et les valeurs sont supprimées
+  if (await columnExists(database, "User", "us_age")) {
+    await database.query("ALTER TABLE User DROP COLUMN us_age");
+    log.push("User.us_age supprimée (âges effacés)");
   }
 
   return log;

@@ -12,7 +12,6 @@ import { sessionFromResponse } from "./helpers.js";
 const validSignup = {
   userFirstName: "Camille",
   userLastName: "Martin",
-  userAge: "25",
   userEmail: "camille@example.fr",
   userPassword: "motdepasse123",
   userPasswordConf: "motdepasse123",
@@ -27,8 +26,8 @@ function userTable(users = {}) {
     ],
     [
       /INSERT INTO User/,
-      ([firstname, lastname, age, email, password]) => {
-        users[email] = { firstname, lastname, age, password };
+      ([firstname, lastname, email, password]) => {
+        users[email] = { firstname, lastname, password };
         return { affectedRows: 1 };
       },
     ],
@@ -64,7 +63,6 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
     assert.ok(stored, "l'utilisateur est inséré");
     assert.notEqual(stored.password, validSignup.userPassword);
     assert.ok(isBcryptHash(stored.password), "hachage bcrypt stocké");
-    assert.equal(stored.age, 25, "âge converti en nombre");
   });
 
   test("refuse un champ manquant (400, aucune requête SQL)", async () => {
@@ -91,13 +89,12 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
     assert.equal(res.body.fields[0].field, "userFirstName");
   });
 
-  test("refuse un âge non numérique, un email invalide et un mot de passe court", async () => {
+  test("refuse un email invalide et un mot de passe court", async () => {
     userTable();
     const res = await request(app)
       .post("/api/v1/auth/signup")
       .send({
         ...validSignup,
-        userAge: "vingt",
         userEmail: "pas-un-email",
         userPassword: "court",
         userPasswordConf: "court",
@@ -105,7 +102,7 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
     assert.equal(res.status, 400);
     assert.deepEqual(
       res.body.fields.map((f) => f.field).sort(),
-      ["userAge", "userEmail", "userPassword"]
+      ["userEmail", "userPassword"]
     );
   });
 

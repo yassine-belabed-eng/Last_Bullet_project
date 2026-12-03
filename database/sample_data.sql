@@ -13,19 +13,17 @@ VALUES ("Crème solaire", "utilise"),
 INSERT INTO `User` (
         `us_firstname`,
         `us_lastname`,
-        `us_age`,
         `us_email`,
         `us_password`
     )
 VALUES (
         'François',
         'Poguet',
-        20,
         'francois@poguet.com',
         '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'
     ),
-    ('Nath', 'Houn', 20, 'nath@houn.fr', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'),
-    ('Loic', 'GrandPerrin', 22, 'loic@gmail.com', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy');
+    ('Nath', 'Houn', 'nath@houn.fr', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'),
+    ('Loic', 'GrandPerrin', 'loic@gmail.com', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy');
 INSERT INTO `Spot` (`sp_name`, `sp_address`, `sp_slug`)
 VALUES ("Jardin de Fabian", "Franois", "jardin-de-fabian"),
     ("La Seine", "Paris", "la-seine");

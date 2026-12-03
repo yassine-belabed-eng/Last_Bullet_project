@@ -1,7 +1,7 @@
 import { setSessionCookie, clearSessionCookie } from "../utils/session.js";
 import db from "../database/database.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
-import { string, email, password, integer } from "../middleware/validate.js";
+import { string, email, password } from "../middleware/validate.js";
 
 const User = {};
 
@@ -12,7 +12,6 @@ const DUMMY_HASH = "$2a$12$rS1H.4FOaHEgN7u1Y2JiROdQJ9KZuv6N8vuwshEx2GcxDIFToSt8y
 export const signupSchema = {
   userFirstName: string({ max: 32 }),
   userLastName: string({ max: 32 }),
-  userAge: integer({ min: 1, max: 120 }),
   userEmail: email({ max: 128 }),
   userPassword: password({ min: 8 }),
   userPasswordConf: password({ min: 1 }),
@@ -41,7 +40,6 @@ User.signup = async function (req, res) {
   const {
     userFirstName,
     userLastName,
-    userAge,
     userEmail,
     userPassword,
   } = req.validated;
@@ -58,8 +56,8 @@ User.signup = async function (req, res) {
 
     const passwordHash = await hashPassword(userPassword);
     await db.query(
-      "INSERT INTO User (us_firstname, us_lastname, us_age, us_email, us_password) VALUES (?, ?, ?, ?, ?)",
-      [userFirstName, userLastName, userAge, userEmail, passwordHash]
+      "INSERT INTO User (us_firstname, us_lastname, us_email, us_password) VALUES (?, ?, ?, ?)",
+      [userFirstName, userLastName, userEmail, passwordHash]
     );
   } catch (err) {
     console.error("Erreur lors de l'inscription :", err.code || err.message);

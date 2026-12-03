@@ -8,7 +8,6 @@ CREATE TABLE `User` (
   `us_email` varchar(128) PRIMARY KEY NOT NULL,
   `us_firstname` varchar(32) NOT NULL,
   `us_lastname` varchar(32) NOT NULL,
-  `us_age` int(11) NOT NULL,
   `us_password` varchar(64) NOT NULL
 );
 CREATE TABLE `Spot` (

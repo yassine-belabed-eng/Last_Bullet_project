@@ -30,6 +30,7 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
           { sp_id: 2, sp_name: "saint malo", sp_slug: null },
           { sp_id: 3, sp_name: "La Seine", sp_slug: "la-seine" },
         ];
+      if (sql.startsWith("ALTER TABLE User DROP COLUMN us_age")) return {};
       if (sql.startsWith("UPDATE Spot")) {
         updates.push(values);
         return { affectedRows: 1 };
@@ -42,6 +43,7 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
 
   assert.deepEqual(updates, [["saint-malo", 1]], "seul le spot 1 reçoit le slug");
   assert.ok(log.some((l) => l.includes("spot n°2") && l.includes("doublon")));
+  assert.ok(log.some((l) => l.includes("us_age")), "âge supprimé");
 });
 
 const session = () => sessionCookie("a@b.fr");
