@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", function () {
     .getElementById("inscription")
     .addEventListener("submit", function (e) {
       e.preventDefault();
-      console.log("signing up");
 
       const firstname = inputFirstName.value.trim();
       const lastname = inputLastName.value.trim();
@@ -43,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
         .then((res) => {
           if (!res.ok) {
             res.json().then((body) => {
-              console.error(body);
+              console.error("Inscription refusée :", body.code);
               document.getElementById("erreur").innerHTML =
                 "Impossible de s'inscrire: " + body.code;
             });
@@ -51,7 +50,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
           }
 
-          console.debug("yolo");
           res.text().then((txt) => {
             localStorage.setItem("token", JSON.parse(txt).token);
             localStorage.setItem("email", email);

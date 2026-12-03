@@ -112,7 +112,7 @@ Activity.add = async function (req, res) {
 
     res.status(200).json({ ok: "ok" });
   } catch (err) {
-    console.error("Erreur lors de l'ajout d'une activité :", err.code || err);
+    console.error("Erreur lors de l'ajout d'une activité :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
   }
 };

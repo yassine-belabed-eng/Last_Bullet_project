@@ -60,7 +60,7 @@ User.signup = async function (req, res) {
       [userFirstName, userLastName, userAge, userEmail, passwordHash]
     );
   } catch (err) {
-    console.error("Erreur lors de l'inscription :", err.code || err);
+    console.error("Erreur lors de l'inscription :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
     return;
   }
@@ -95,7 +95,7 @@ User.login = async function (req, res) {
       }),
     });
   } catch (err) {
-    console.error("Erreur lors de la connexion :", err.code || err);
+    console.error("Erreur lors de la connexion :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
   }
 };

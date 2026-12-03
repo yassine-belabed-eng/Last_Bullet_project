@@ -54,7 +54,7 @@ export async function statsActivities(req, res) {
 
     res.status(200).json(result);
   } catch (err) {
-    console.error("Erreur stats/activities :", err.code || err);
+    console.error("Erreur stats/activities :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
   }
 }

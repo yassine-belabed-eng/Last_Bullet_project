@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", function () {
       "Content-Type": "application/json",
     };
 
-    console.log(body);
     fetch("./user/login", {
       method: "POST",
       mode: "cors",
@@ -25,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
     })
       .then((res) => {
         if (!res.ok) {
-          console.error(res);
+          console.error("Connexion refusée :", res.status);
           document.getElementById("erreur").innerHTML =
             "L'adresse mail ou le mot de passe n'est pas correct";
           return;
