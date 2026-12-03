@@ -8,31 +8,15 @@ import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import type { SignupPayload } from "../api/types";
-import { useAuth } from "../auth/AuthContext";
-import { useToast } from "../components/ToastProvider";
+import { useAuth } from "../auth/useAuth";
+import { useToast } from "../components/useToast";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { errorMessage, fieldErrors } from "../utils/messages";
+import { validateSignup } from "../utils/validateSignup";
+import type { SignupErrors, SignupFields } from "../utils/validateSignup";
 
-type Fields = Omit<SignupPayload, "consent">;
-type Errors = Partial<Record<keyof SignupPayload, string>>;
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Validation côté client (mêmes règles que le serveur). */
-export function validateSignup(v: Fields, consent: boolean): Errors {
-  const errors: Errors = {};
-  if (!v.userFirstName.trim()) errors.userFirstName = "Indiquez votre prénom.";
-  else if (v.userFirstName.trim().length > 32) errors.userFirstName = "32 caractères maximum.";
-  if (!v.userLastName.trim()) errors.userLastName = "Indiquez votre nom.";
-  else if (v.userLastName.trim().length > 32) errors.userLastName = "32 caractères maximum.";
-  if (!EMAIL_RE.test(v.userEmail.trim())) errors.userEmail = "Adresse mail invalide.";
-  if (v.userPassword.length < 8) errors.userPassword = "8 caractères minimum.";
-  if (v.userPasswordConf !== v.userPassword)
-    errors.userPasswordConf = "Les mots de passe ne correspondent pas.";
-  if (!consent) errors.consent = "Vous devez accepter la politique de confidentialité.";
-  return errors;
-}
+type Fields = SignupFields;
+type Errors = SignupErrors;
 
 export default function Signup() {
   usePageMeta("Inscription", "Créez votre compte SurfClean pour partager vos observations.");

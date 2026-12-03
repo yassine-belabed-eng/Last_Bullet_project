@@ -2,10 +2,10 @@ import Card from "react-bootstrap/Card";
 import Col from "react-bootstrap/Col";
 import Row from "react-bootstrap/Row";
 import LinkButton from "../components/LinkButton";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 import { usePageMeta } from "../hooks/usePageMeta";
-import hero from "../assets/surfclean-hero.png";
-import ufrst from "../assets/logo-ufrst.png";
+import hero from "../assets/surfclean-hero.webp";
+import ufrst from "../assets/logo-ufrst.webp";
 
 const STEPS = [
   {
@@ -57,10 +57,10 @@ export default function Home() {
           <Col md={5} className="text-center">
             <img
               src={hero}
-              alt="Logo SurfClean : une vague et une planche de surf"
+              alt="Logo SurfClean"
               className="img-fluid sc-hero-img"
-              width={480}
-              height={320}
+              width={640}
+              height={510}
             />
           </Col>
         </Row>
@@ -89,15 +89,46 @@ export default function Home() {
         </Row>
       </section>
 
+      <section aria-labelledby="surfrider" className="sc-surfrider rounded-4 p-4 mb-5">
+        <h2 id="surfrider" className="h3">
+          Pourquoi Surfrider ?
+        </h2>
+        <p>
+          <a href="https://surfrider.eu" rel="noopener noreferrer">
+            Surfrider Foundation Europe
+          </a>{" "}
+          est une association à but non lucratif, fondée en 1990 à Biarritz, qui agit pour la
+          protection de l'océan, du littoral et de celles et ceux qui en profitent : collectes de
+          déchets, sensibilisation, suivi de la qualité de l'eau.
+        </p>
+        <p>
+          SurfClean poursuit le même objectif à l'échelle des surfeurs : chaque session enregistrée
+          devient une observation de terrain, et les données peuvent être exportées en CSV pour être
+          partagées avec les associations, dont Surfrider.
+        </p>
+        <p className="small text-body-secondary mb-0">
+          SurfClean est un projet étudiant indépendant, sans lien officiel avec Surfrider Foundation
+          Europe.
+        </p>
+      </section>
+
       <section aria-labelledby="partenaire" className="d-flex flex-column flex-md-row align-items-center gap-4">
-        <img src={ufrst} alt="Logo de l'UFR Sciences et Techniques de Besançon" width={160} height={80} className="sc-partner" />
+        <a href="https://www.univ-fcomte.fr/" rel="noopener noreferrer">
+          <img
+            src={ufrst}
+            alt="Université de Franche-Comté, UFR Sciences et Techniques"
+            width={170}
+            height={68}
+            className="sc-partner"
+          />
+        </a>
         <div>
           <h2 id="partenaire" className="h5">
             Un projet étudiant
           </h2>
           <p className="mb-0">
             SurfClean a été imaginé pendant la Nuit de l'Info 2020 par une équipe d'étudiants
-            de l'UFR Sciences et Techniques de Besançon.
+            de l'UFR Sciences et Techniques de l'université de Franche-Comté.
           </p>
         </div>
       </section>

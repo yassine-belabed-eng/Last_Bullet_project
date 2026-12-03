@@ -1,1 +1,202 @@
-/* Thème SurfClean : voir l'étape design */
+/*
+ * Thème SurfClean au-dessus de Bootstrap 5.
+ * Palette : bleu (océan), vert (environnement), sable. Les couleurs de
+ * texte et de boutons ont un contraste d'au moins 4,5:1 (WCAG AA).
+ */
+:root {
+  --sc-blue: #1d5fbf; /* 6,1:1 sur blanc */
+  --sc-blue-dark: #174c99;
+  --sc-navy: #0b2f5c; /* fond de la barre de navigation et du pied de page */
+  --sc-green: #1f7a4d; /* 5,3:1 sur blanc */
+  --sc-green-dark: #18603c;
+  --sc-sand: #f7efe1;
+  --sc-sand-dark: #e9d8b8;
+  --sc-ink: #1f2937;
+
+  --bs-primary: var(--sc-blue);
+  --bs-primary-rgb: 29, 95, 191;
+  --bs-success: var(--sc-green);
+  --bs-success-rgb: 31, 122, 77;
+  --bs-link-color: var(--sc-blue);
+  --bs-link-color-rgb: 29, 95, 191;
+  --bs-link-hover-color: var(--sc-blue-dark);
+  --bs-link-hover-color-rgb: 23, 76, 153;
+  --bs-body-color: var(--sc-ink);
+  --bs-secondary-color: #4b5563; /* 7,5:1 (au lieu du gris Bootstrap) */
+  --bs-focus-ring-color: rgba(29, 95, 191, 0.4);
+  --bs-border-radius: 0.5rem;
+}
+
+/* Boutons : les variables Bootstrap sont compilées par variante */
+.btn-primary {
+  --bs-btn-bg: var(--sc-blue);
+  --bs-btn-border-color: var(--sc-blue);
+  --bs-btn-hover-bg: var(--sc-blue-dark);
+  --bs-btn-hover-border-color: var(--sc-blue-dark);
+  --bs-btn-active-bg: var(--sc-blue-dark);
+  --bs-btn-active-border-color: var(--sc-blue-dark);
+  --bs-btn-disabled-bg: var(--sc-blue);
+  --bs-btn-disabled-border-color: var(--sc-blue);
+  --bs-btn-focus-shadow-rgb: 29, 95, 191;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--sc-blue);
+  --bs-btn-border-color: var(--sc-blue);
+  --bs-btn-hover-bg: var(--sc-blue);
+  --bs-btn-hover-border-color: var(--sc-blue);
+  --bs-btn-active-bg: var(--sc-blue-dark);
+  --bs-btn-active-border-color: var(--sc-blue-dark);
+  --bs-btn-focus-shadow-rgb: 29, 95, 191;
+}
+.btn-success {
+  --bs-btn-bg: var(--sc-green);
+  --bs-btn-border-color: var(--sc-green);
+  --bs-btn-hover-bg: var(--sc-green-dark);
+  --bs-btn-hover-border-color: var(--sc-green-dark);
+}
+.form-check-input:checked {
+  background-color: var(--sc-blue);
+  border-color: var(--sc-blue);
+}
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--sc-blue);
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+/* Focus clavier toujours visible */
+:focus-visible {
+  outline: 3px solid var(--sc-blue);
+  outline-offset: 2px;
+}
+.sc-navbar :focus-visible,
+.sc-footer :focus-visible {
+  outline-color: #ffffff;
+}
+
+html,
+body {
+  overflow-x: hidden; /* aucun défilement horizontal à 375 px */
+}
+body {
+  background: #ffffff;
+}
+main:focus {
+  outline: none;
+}
+
+/* Lien d'évitement */
+.sc-skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  color: var(--sc-blue);
+  border-radius: var(--bs-border-radius);
+}
+
+/* Barre de navigation */
+.sc-navbar {
+  background: var(--sc-navy);
+  --bs-navbar-color: #c9dcf5; /* 9,5:1 */
+  --bs-navbar-hover-color: #ffffff;
+  --bs-navbar-active-color: #ffffff;
+  --bs-navbar-brand-color: #ffffff;
+  --bs-navbar-brand-hover-color: #ffffff;
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.4);
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+.sc-navbar .nav-link.active {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.sc-navbar .navbar-brand img {
+  background: #ffffff;
+  border-radius: 0.375rem;
+  padding: 2px 4px;
+  height: auto;
+}
+
+/* Pied de page */
+.sc-footer {
+  background: var(--sc-navy);
+  color: #c9dcf5;
+}
+.sc-footer a {
+  color: #ffffff;
+}
+
+/* Accueil */
+.sc-hero {
+  background: linear-gradient(135deg, var(--sc-sand) 0%, #ffffff 100%);
+  border: 1px solid var(--sc-sand-dark);
+}
+.sc-hero-img {
+  max-height: 320px;
+  width: auto;
+}
+@media (max-width: 767.98px) {
+  .sc-hero-img {
+    max-height: 180px;
+  }
+}
+.sc-surfrider {
+  background: #eaf4ee; /* vert très clair */
+  border-left: 6px solid var(--sc-green);
+}
+.sc-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--sc-green);
+  color: #ffffff;
+  font-weight: 700;
+}
+.sc-partner {
+  height: auto;
+  max-width: 160px;
+}
+
+/* Formulaires */
+.sc-form-card {
+  max-width: 440px;
+}
+.sc-form-card-wide {
+  max-width: 640px;
+}
+fieldset legend {
+  color: var(--sc-navy);
+}
+
+/* Graphiques */
+.sc-chart-card canvas {
+  max-width: 100%;
+}
+
+/* Pages de texte */
+.sc-prose {
+  max-width: 760px;
+}
+.sc-prose h2 {
+  font-size: 1.35rem;
+  margin-top: 2rem;
+}
+
+/* 404 */
+.sc-404 {
+  background: url("../assets/sable.webp") center / cover no-repeat;
+  border-radius: 1rem;
+}
+.sc-404-inner {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 1rem;
+  max-width: 560px;
+}

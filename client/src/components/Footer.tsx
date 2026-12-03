@@ -11,7 +11,8 @@ export default function Footer() {
           <a href="https://www.nuitdelinfo.com" rel="noopener noreferrer">
             Nuit de l'Info
           </a>{" "}
-          2020 par l'équipe BigEight.{" "}
+          2020 par l'équipe BigEight (Nathanaël, Cynthia, François, Lancelot, Éléa, Marie-Almina,
+          Loïc et Jérémy).{" "}
           <a href="https://github.com/nathanaelhoun/ndi-2020-bigeight" rel="noopener noreferrer">
             Code source
           </a>

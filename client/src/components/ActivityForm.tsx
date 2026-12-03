@@ -55,14 +55,17 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  function loadProducts() {
-    setLoadError(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
     api
       .products()
       .then(({ products }) => setProducts(products))
       .catch((err) => setLoadError(errorMessage(err)));
-  }
-  useEffect(loadProducts, []);
+  }, [attempt]);
+  const loadProducts = () => {
+    setLoadError(null);
+    setAttempt((a) => a + 1);
+  };
 
   const set = <K extends keyof ActivityFormValues>(key: K, value: ActivityFormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));

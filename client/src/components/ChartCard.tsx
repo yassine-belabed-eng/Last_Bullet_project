@@ -18,9 +18,6 @@ import LoadingState from "./LoadingState";
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-/** Couleurs validées (voir README) : bleu = utilisé / sessions, orange = observé. */
-export const COLORS = { blue: "#257de0", orange: "#f47230" };
-
 /** Affiche la valeur au bout de chaque barre (l'orange seul n'est pas assez contrasté). */
 const valueLabels: Plugin<"bar"> = {
   id: "sc-value-labels",

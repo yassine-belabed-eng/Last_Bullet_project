@@ -6,15 +6,11 @@ import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
 import Spinner from "react-bootstrap/Spinner";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext";
-import { useToast } from "../components/ToastProvider";
+import { useAuth } from "../auth/useAuth";
+import { useToast } from "../components/useToast";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { errorMessage } from "../utils/messages";
-
-/** Page de retour après connexion : uniquement un chemin interne. */
-export function safeReturnPath(value: string | null): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/activite";
-}
+import { safeReturnPath } from "../utils/returnPath";
 
 export default function Login() {
   usePageMeta("Connexion", "Connectez-vous à SurfClean pour enregistrer vos sessions de surf.");

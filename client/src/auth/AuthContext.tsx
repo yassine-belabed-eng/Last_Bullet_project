@@ -1,22 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "../api/client";
 import type { SignupPayload, User } from "../api/types";
-
-export interface AuthState {
-  /** Utilisateur connecté, ou null. */
-  user: User | null;
-  /** Vrai tant que /auth/me n'a pas répondu au démarrage. */
-  loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
-  signup: (payload: SignupPayload) => Promise<User>;
-  logout: () => Promise<void>;
-  deleteAccount: (password: string) => Promise<void>;
-  /** À appeler quand l'API répond 401 (session expirée). */
-  sessionExpired: () => void;
-}
-
-export const AuthContext = createContext<AuthState | null>(null);
+import { AuthContext } from "./useAuth";
 
 /**
  * Session de l'utilisateur. Le token est dans un cookie HttpOnly posé par
@@ -77,11 +63,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-/** Accès à la session depuis un composant. */
-export function useAuth(): AuthState {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth doit être utilisé dans <AuthProvider>");
-  return ctx;
 }

@@ -8,7 +8,8 @@
     "start": "node .",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
     "migrate": "node database/migrate.js",
-    "migrate:passwords": "node database/migrate_passwords.js"
+    "migrate:passwords": "node database/migrate_passwords.js",
+    "images": "node scripts/optimize-images.mjs"
   },
   "author": "",
   "contributors": [
@@ -34,7 +35,16 @@
     "mysql2": "^3.26.1"
   },
   "devDependencies": {
-    "supertest": "^7.3.2"
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
+    "supertest": "^7.3.2",
+    "typescript-eslint": "^8.74.0"
   },
   "workspaces": [
     "client"

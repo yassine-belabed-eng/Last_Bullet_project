@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import Toast from "react-bootstrap/Toast";
 import ToastContainer from "react-bootstrap/ToastContainer";
+import { ToastContext } from "./useToast";
+import type { ToastVariant } from "./useToast";
 
-type Variant = "success" | "danger" | "warning" | "info";
+type Variant = ToastVariant;
 
 interface ToastItem {
   id: number;
@@ -11,11 +13,6 @@ interface ToastItem {
   message: string;
 }
 
-interface ToastApi {
-  notify: (message: string, variant?: Variant) => void;
-}
-
-const ToastContext = createContext<ToastApi | null>(null);
 
 const TITLES: Record<Variant, string> = {
   success: "Succès",
@@ -60,10 +57,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </ToastContainer>
     </ToastContext.Provider>
   );
-}
-
-export function useToast(): ToastApi {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast doit être utilisé dans <ToastProvider>");
-  return ctx;
 }

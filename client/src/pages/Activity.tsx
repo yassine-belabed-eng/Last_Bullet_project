@@ -1,9 +1,9 @@
 import Card from "react-bootstrap/Card";
 import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 import ActivityForm from "../components/ActivityForm";
-import { useToast } from "../components/ToastProvider";
+import { useToast } from "../components/useToast";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { errorMessage } from "../utils/messages";
 

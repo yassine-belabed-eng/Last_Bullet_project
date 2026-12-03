@@ -10,8 +10,6 @@ export function useApi<T>(load: () => Promise<T>) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
     load()
       .then((d) => active && setData(d))
       .catch((err) => active && setError(errorMessage(err)))
@@ -23,6 +21,10 @@ export function useApi<T>(load: () => Promise<T>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
 
-  const retry = useCallback(() => setAttempt((a) => a + 1), []);
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setAttempt((a) => a + 1);
+  }, []);
   return { data, error, loading, retry };
 }

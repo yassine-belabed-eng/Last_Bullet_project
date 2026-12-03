@@ -3,9 +3,9 @@ import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
 import NavDropdown from "react-bootstrap/NavDropdown";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext";
-import { useToast } from "./ToastProvider";
-import logo from "../assets/surfclean-logo.png";
+import { useAuth } from "../auth/useAuth";
+import { useToast } from "./useToast";
+import logo from "../assets/surfclean-logo.webp";
 
 /** Barre de navigation unique de l'application. */
 export default function AppNavbar() {
@@ -23,7 +23,7 @@ export default function AppNavbar() {
     <Navbar expand="md" className="sc-navbar" collapseOnSelect>
       <Container>
         <Navbar.Brand as={Link} to="/" className="d-flex align-items-center gap-2">
-          <img src={logo} width={56} height={37} alt="" />
+          <img src={logo} width={56} height={45} alt="" />
           <span className="fw-bold">SurfClean</span>
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="navbar-principale" aria-label="Ouvrir le menu" />

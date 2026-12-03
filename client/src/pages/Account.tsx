@@ -1,5 +1,5 @@
 import Card from "react-bootstrap/Card";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 export default function Account() {
