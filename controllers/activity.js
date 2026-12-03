@@ -1,4 +1,35 @@
 import db from "../database/database.js";
+import {
+  string,
+  email,
+  integer,
+  date12,
+  arrayOf,
+} from "../middleware/validate.js";
+
+const count = () => integer({ min: 0, max: 100000 });
+
+/** Règles de validation d'une activité (limites issues du schéma SQL). */
+export const activitySchema = {
+  dateBegin: date12(),
+  dateEnd: date12(),
+  userEmail: email({ max: 128 }),
+  spotName: string({ max: 64 }),
+  spotAdress: string({ max: 126 }),
+  nbBathers: count(),
+  nbFishingBoat: count(),
+  nbPleasureBoat: count(),
+  nbSailBoat: count(),
+  products: arrayOf(string({ max: 128 }), { max: 50 }),
+};
+
+/** La fin doit être après le début (le format AAAAMMJJHHmm se compare comme du texte). */
+export function activityCheck(values) {
+  if (values.dateEnd <= values.dateBegin) {
+    return [{ field: "dateEnd", message: "doit être après la date de début" }];
+  }
+  return [];
+}
 
 const Activity = {};
 
@@ -7,21 +38,18 @@ const Activity = {};
  * produits utilisés, dans une seule transaction.
  */
 Activity.add = async function (req, res) {
-  if (!req.body) {
-    res.status(400).json({ error: "No request body" });
-    return;
-  }
-
-  const dateBegin = req.body.dateBegin.trim();
-  const dateEnd = req.body.dateEnd.trim();
-  const userEmail = req.body.userEmail.trim();
-  const spotName = req.body.spotName.trim();
-  const spotAdress = req.body.spotAdress.trim();
-  const nbSailBoat = req.body.nbSailBoat.trim();
-  const nbPleasureBoat = req.body.nbPleasureBoat.trim();
-  const nbFishingBoat = req.body.nbFishingBoat.trim();
-  const nbBathers = req.body.nbBathers.trim();
-  const products = req.body.products.map((e) => e.trim());
+  const {
+    dateBegin,
+    dateEnd,
+    userEmail,
+    spotName,
+    spotAdress,
+    nbSailBoat,
+    nbPleasureBoat,
+    nbFishingBoat,
+    nbBathers,
+    products,
+  } = req.validated;
 
   try {
     await db.transaction(async (query) => {
@@ -61,7 +89,7 @@ Activity.add = async function (req, res) {
 
       // Produits : chaque produit est lié à l'activité, qu'il existe déjà
       // ou non (auparavant seuls les nouveaux produits étaient liés)
-      for (const product of new Set(products)) {
+      for (const product of products) {
         const found = await query(
           "SELECT pr_id FROM Product WHERE pr_name = ?",
           [product]

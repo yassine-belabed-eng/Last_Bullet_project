@@ -1,120 +1,100 @@
 import jwt from "jsonwebtoken";
-import { hashPassword, verifyPassword } from "../utils/password.js";
-import dotenv from "dotenv";
+import "dotenv/config";
 import db from "../database/database.js";
-dotenv.config();
+import { hashPassword, verifyPassword } from "../utils/password.js";
+import { string, email, password, integer } from "../middleware/validate.js";
+
 const User = {};
 
-User.signup = function (req, res) {
-  console.debug("request signup received");
-  if (!req.body) {
-    res.status(400).json({ error: "No request body" });
-    return;
-  }
-
-  let userFirstName = req.body.userFirstName.trim();
-  let userLastName = req.body.userLastName.trim();
-  let userAge = req.body.userAge.trim();
-  let userEmail = req.body.userEmail.trim();
-  let userPassword = req.body.userPassword.trim();
-  let userPasswordConf = req.body.userPasswordConf.trim();
-
-  if (
-    !(
-      userAge &&
-      userEmail &&
-      userFirstName &&
-      userLastName &&
-      userPassword &&
-      userPasswordConf
-    )
-  ) {
-    res.status(400).json({ error: "Missing field" });
-    return;
-  }
-  console.debug("querying sql");
-  const sql = "SELECT COUNT(*) AS found FROM User WHERE us_email = ?";
-
-  db.query(sql, [userEmail])
-    .then(async (sqlres) => {
-      if (sqlres[0]["found"]) {
-        console.debug("Email already used");
-        res.status(400).json({ code: "EMAIL_ALREADY_USED" });
-        return;
-      } else {
-        // Good
-
-        console.debug("registering new user");
-        const passwordHash = await hashPassword(userPassword);
-        const sql =
-          "INSERT INTO User (us_firstname, us_lastname, us_age, us_email, us_password) VALUES (?, ?, ?, ?, ?)";
-
-        db.query(sql, [
-          userFirstName,
-          userLastName,
-          userAge,
-          userEmail,
-          passwordHash,
-        ])
-          .then(() => {
-            console.debug("Now login the new user");
-            User.login(req, res);
-            return;
-          })
-          .catch((reason) => {
-            console.debug("Database error when subscribing", reason);
-            res.status(500).json({ error: reason });
-            return;
-          });
-      }
-    })
-    .catch((err) => {
-      console.debug("database error", err);
-      res.status(501).json({ error: "Can't subscribe" });
-      return;
-    });
+/** Règles de validation de l'inscription (limites issues du schéma SQL). */
+export const signupSchema = {
+  userFirstName: string({ max: 32 }),
+  userLastName: string({ max: 32 }),
+  userAge: integer({ min: 1, max: 120 }),
+  userEmail: email({ max: 128 }),
+  userPassword: password({ min: 8 }),
+  userPasswordConf: password({ min: 1 }),
 };
 
-User.login = function (req, res) {
-  if (!req.body) {
-    res.status(400).json({ error: "No request body" });
+/** Vérification entre champs de l'inscription. */
+export function signupCheck(values) {
+  if (values.userPassword !== values.userPasswordConf) {
+    return [
+      {
+        field: "userPasswordConf",
+        message: "les mots de passe ne correspondent pas",
+      },
+    ];
+  }
+  return [];
+}
+
+/** Règles de validation de la connexion. */
+export const loginSchema = {
+  userEmail: email({ max: 128 }),
+  userPassword: password({ min: 1 }),
+};
+
+User.signup = async function (req, res) {
+  const {
+    userFirstName,
+    userLastName,
+    userAge,
+    userEmail,
+    userPassword,
+  } = req.validated;
+
+  try {
+    const found = await db.query(
+      "SELECT COUNT(*) AS found FROM User WHERE us_email = ?",
+      [userEmail]
+    );
+    if (found[0]["found"]) {
+      res.status(400).json({ code: "EMAIL_ALREADY_USED" });
+      return;
+    }
+
+    const passwordHash = await hashPassword(userPassword);
+    await db.query(
+      "INSERT INTO User (us_firstname, us_lastname, us_age, us_email, us_password) VALUES (?, ?, ?, ?, ?)",
+      [userFirstName, userLastName, userAge, userEmail, passwordHash]
+    );
+  } catch (err) {
+    console.error("Erreur lors de l'inscription :", err.code || err);
+    res.status(500).json({ error: "Erreur serveur" });
     return;
   }
-  for (let i in req.body) {
-    req.body[i] = req.body[i].trim();
-  }
 
-  const { userEmail, userPassword } = req.body;
+  // Connexion directe du nouvel utilisateur
+  await User.login(req, res);
+};
 
-  const sql = "SELECT us_password FROM User WHERE us_email = ?";
+User.login = async function (req, res) {
+  const { userEmail, userPassword } = req.validated;
 
-  db.query(sql, [userEmail])
-    .then(async (sqlres) => {
-      if (!sqlres || !sqlres[0] || !sqlres[0]["us_password"]) {
-        res.status(401).json({ code: "USER_NOT_FOUND" });
-        return;
-      }
+  try {
+    const sqlres = await db.query(
+      "SELECT us_password FROM User WHERE us_email = ?",
+      [userEmail]
+    );
+    if (!sqlres || !sqlres[0] || !sqlres[0]["us_password"]) {
+      res.status(401).json({ code: "USER_NOT_FOUND" });
+      return;
+    }
 
-      const valid = await verifyPassword(
-        userPassword,
-        sqlres[0]["us_password"]
-      );
-      if (!valid) {
-        res.status(401).json({ code: "INVALID_PASSWORD" });
-        return;
-      }
+    const valid = await verifyPassword(userPassword, sqlres[0]["us_password"]);
+    if (!valid) {
+      res.status(401).json({ code: "INVALID_PASSWORD" });
+      return;
+    }
 
-      res.status(200).json({
-        token: jwt.sign(
-          { userEmail: userEmail },
-          process.env.PRIVATE_TOKEN_KEY
-        ),
-      });
-    })
-    .catch((err) => {
-      console.error(err);
-      res.status(500).json({ error: err });
+    res.status(200).json({
+      token: jwt.sign({ userEmail: userEmail }, process.env.PRIVATE_TOKEN_KEY),
     });
+  } catch (err) {
+    console.error("Erreur lors de la connexion :", err.code || err);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
 };
 
 export default User;
