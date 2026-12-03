@@ -25,8 +25,10 @@ document.addEventListener("DOMContentLoaded", function () {
       .then((res) => {
         if (!res.ok) {
           console.error("Connexion refusée :", res.status);
-          document.getElementById("erreur").innerHTML =
-            "L'adresse mail ou le mot de passe n'est pas correct";
+          document.getElementById("erreur").textContent =
+            res.status === 429
+              ? "Trop de tentatives, réessayez dans quelques minutes"
+              : "L'adresse mail ou le mot de passe n'est pas correct";
           return;
         }
 

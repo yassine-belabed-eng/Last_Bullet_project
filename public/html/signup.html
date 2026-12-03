@@ -72,23 +72,26 @@
                 class="form-control"
                 id="inputEmail"
                 placeholder="name@example.com"
+                maxlength="128"
                 required
               />
             </div>
             <div class="form-group">
-              <label for="inputUsername">Prénom</label>
-              <input class="form-control" id="inputFirstName" required />
+              <label for="inputFirstName">Prénom</label>
+              <input class="form-control" id="inputFirstName" maxlength="32" required />
             </div>
             <div class="form-group">
-              <label for="inputUsername">Nom</label>
-              <input class="form-control" id="inputLastName" required />
+              <label for="inputLastName">Nom</label>
+              <input class="form-control" id="inputLastName" maxlength="32" required />
             </div>
             <div class="form-group">
-              <label for="inputUsername">Age</label>
+              <label for="inputAge">Âge</label>
               <input
                 class="form-control"
                 type="number"
                 id="inputAge"
+                min="1"
+                max="120"
                 required
               />
             </div>
@@ -98,15 +101,23 @@
                 type="password"
                 class="form-control"
                 id="inputPassword"
+                minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
+                aria-describedby="passwordHelp"
                 required
               />
+              <small id="passwordHelp" class="form-text text-muted"
+                >8 caractères minimum.</small
+              >
             </div>
             <div class="form-group">
-              <label for="inputPassword">Vérification du mot de passe</label>
+              <label for="inputVerifPassword">Vérification du mot de passe</label>
               <input
                 type="password"
                 class="form-control"
                 id="inputVerifPassword"
+                autocomplete="new-password"
                 required
               />
             </div>
