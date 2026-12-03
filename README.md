@@ -78,6 +78,18 @@ npm start        # équivalent à « node . »
 
 L'application est accessible sur <http://localhost:12000>.
 
+### Mise à jour d'une base existante
+
+Les mots de passe sont désormais hachés avec bcrypt. Sur une base créée avant
+cette version, les comptes existants ne peuvent plus se connecter tant que
+leurs mots de passe n'ont pas été migrés :
+
+```sh
+npm run migrate:passwords
+```
+
+Le script est idempotent : il ne touche pas aux mots de passe déjà hachés.
+
 ### Tests
 
 ```sh
@@ -85,3 +97,43 @@ npm test
 ```
 
 Les tests n'ont pas besoin de MySQL : la base est simulée.
+
+## Changements d'API
+
+Changements par rapport à la version d'origine (Nuit de l'Info 2020).
+
+### Sécurité et validation (toutes les routes)
+
+| Avant | Maintenant |
+| --- | --- |
+| Champ manquant ou mal typé : plantage (500 ou pas de réponse) | `400 { code: "INVALID_FIELD", error, fields: [{ field, message }] }` |
+| Body absent / pas un objet JSON | `400 { code: "INVALID_BODY" }`, JSON mal formé : `400 { code: "INVALID_JSON" }` |
+| Erreur SQL renvoyée au client (`{ error: <erreur mysql> }`) | `500 { error: "Erreur serveur" }` |
+| CORS ouvert à toutes les origines | Origines de `CORS_ORIGIN` uniquement |
+
+### `POST /user/signup`
+
+- Règles : `userFirstName` et `userLastName` ≤ 32 caractères, `userAge`
+  entier entre 1 et 120 (nombre ou chaîne), `userEmail` valide ≤ 128,
+  `userPassword` de 8 caractères (min.) à 72 octets (max.), `userPasswordConf`
+  identique (ce n'était pas vérifié).
+- `501 { error: "Can't subscribe" }` devient `500 { error: "Erreur serveur" }`.
+- Limitée à `AUTH_RATE_LIMIT` requêtes / 15 min / IP : `429 { code: "TOO_MANY_REQUESTS" }`.
+
+### `POST /user/login`
+
+- `401 { code: "USER_NOT_FOUND" }` et `401 { code: "INVALID_PASSWORD" }` sont
+  remplacés par une réponse unique `401 { code: "INVALID_CREDENTIALS" }`
+  (ne révèle plus quels emails sont inscrits).
+- Le token expire après `JWT_EXPIRES_IN` (2 h par défaut) : se reconnecter
+  après expiration.
+- Même limitation de débit que `/user/signup`.
+
+### `POST /activity/add`
+
+- **Authentification obligatoire** : en-tête `Authorization: Bearer <token>`,
+  sinon `401 { code: "UNAUTHORIZED_CONNECTION" }`.
+- `userEmail` dans le body est **ignoré** : l'activité est enregistrée au nom
+  de l'utilisateur du token.
+- Dates au format `AAAAMMJJHHmm` (12 chiffres), fin après début ; compteurs
+  entiers ≥ 0 (nombres ou chaînes de chiffres).
