@@ -530,3 +530,27 @@ body {
 #stat * {
   box-sizing: border-box;
 }
+
+/* Formulaire d'activité */
+#formulaireActivity {
+  margin-bottom: 140px; /* le pied de page est fixe */
+}
+#formulaireActivity legend {
+  color: #3261a3;
+  font-weight: bold;
+  border-bottom: 1px solid #bcd7e8;
+}
+#formulaireActivity .custom-control-label {
+  font-weight: normal;
+}
+#formulaireActivity .spot-existant {
+  color: #1e7b34;
+}
+@media (max-width: 575.98px) {
+  #formulaireActivity {
+    padding: 12px;
+  }
+  #formActivity #btnSubmit {
+    width: 100%;
+  }
+}

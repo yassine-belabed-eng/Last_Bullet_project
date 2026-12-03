@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -63,201 +63,116 @@
       </nav>
     </header>
 
-    <h1>ACTIVITE</h1>
+    <h1>Enregistrer une activité</h1>
 
-    <div class="container" id="formulaireActivity">
-      <div class="row">
-        <div class="col-12">
-          <form>
-            <div class="form-group">
-              <label for="inputNameSpot">Nom du spot</label>
-              <input class="form-control" id="inputNameSpot" />
-            </div>
-            <div class="form-group">
-              <label for="inputAdresseSpot">Adresse</label>
-              <input class="form-control" id="inputAdresseSpot" />
-            </div>
-            <div class="form-group">
-              <div class="form-row">
-                <div class="col">
-                  <label for="inputStartDate">Date de début</label>
-                  <input class="form-control" type="date" id="inputStartDate" />
-                </div>
-                <div class="col">
-                  <label for="inputEndDate">Date de fin</label>
-                  <input class="form-control" type="date" id="inputEndDate" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="col">
-                  <label for="inputStarHour">Heure de début</label>
-                  <input class="form-control" type="time" id="inputStarHour" />
-                </div>
-                <div class="col">
-                  <label for="inputEndHour">Heure de fin</label>
-                  <input class="form-control" type="time" id="inputEndHour" />
-                </div>
-              </div>
-            </div>
-            <div class="form-group">
-              <div class="form-row">
-                <div class="col">
-                  <label for="inputNbBathers">Nombre de baigneurs</label>
-                  <input
-                    type="number"
-                    class="form-control"
-                    min="0"
-                    id="inputNbBathers"
-                  />
-                </div>
-
-                <div class="col">
-                  <label for="inputNbSailBoat"
-                    >Nombre de bateaux à voiles</label
-                  >
-                  <input
-                    type="number"
-                    class="form-control"
-                    min="0"
-                    id="inputNbSailBoat"
-                  />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="col">
-                  <label for="inputNbFishingBoat"
-                    >Nombre de bateaux de pêche</label
-                  >
-                  <input
-                    type="number"
-                    class="form-control"
-                    min="0"
-                    id="inputNbFishingBoat"
-                  />
-                </div>
-
-                <div class="col">
-                  <label for="inputNbPleasureBoat"
-                    >Nombre de bateaux de loisir</label
-                  >
-                  <input
-                    type="number"
-                    class="form-control"
-                    min="0"
-                    id="inputNbPleasureBoat"
-                  />
-                </div>
-              </div>
-            </div>
-            <div class="form-group">
-              <div class="form-row">
-                <div class="col"></div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkCremeSol"
-                    value="cremeSol"
-                  />
-                  <label class="form-check-label" for="checkCremeSol"
-                    >Crème Solaire</label
-                  >
-                </div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkParfum"
-                    value="parfum"
-                  />
-                  <label class="form-check-label" for="checkParfum"
-                    >Parfum / Déodorant</label
-                  >
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="col"></div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkChemeHyd"
-                    value="cremeHyd"
-                  />
-                  <label class="form-check-label" for="checkChemeHyd"
-                    >Crème hydratante</label
-                  >
-                </div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkMaquillage"
-                    value="maquillage"
-                  />
-                  <label class="form-check-label" for="checkMaquillage"
-                    >Maquillage</label
-                  >
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="col"></div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkEssence"
-                    value="essence"
-                  />
-                  <label class="form-check-label" for="checkEssence"
-                    >Essence</label
-                  >
-                </div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkCigarette"
-                    value="cigarette"
-                  />
-                  <label class="form-check-label" for="checkCigarette"
-                    >Cigarette</label
-                  >
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="col"></div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkEngrais"
-                    value="engrais"
-                  />
-                  <label class="form-check-label" for="checkEngrais"
-                    >Engrais / pesticides</label
-                  >
-                </div>
-                <div class="col">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="checkPeinture"
-                    value="peinture"
-                  />
-                  <label class="form-check-label" for="checkPeinture"
-                    >Peinture</label
-                  >
-                </div>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Envoyer</button>
-          </form>
-        </div>
+    <main class="container mb-5" id="formulaireActivity">
+      <div id="loginRequired" class="alert alert-warning" role="alert" hidden>
+        Connectez-vous pour enregistrer une activité :
+        <a href="./connexion">connexion</a> ou
+        <a href="./inscription">inscription</a>.
       </div>
-    </div>
+
+      <form id="formActivity" novalidate>
+        <fieldset class="mb-3">
+          <legend class="h5">Spot</legend>
+          <div class="form-row">
+            <div class="form-group col-12 col-md-6">
+              <label for="inputNameSpot">Nom du spot</label>
+              <input
+                class="form-control"
+                id="inputNameSpot"
+                list="spotsList"
+                maxlength="64"
+                autocomplete="off"
+                aria-describedby="spotHint"
+                required
+              />
+              <datalist id="spotsList"></datalist>
+              <small id="spotHint" class="form-text text-muted"
+                >Choisissez un spot existant pour éviter les doublons.</small
+              >
+            </div>
+            <div class="form-group col-12 col-md-6">
+              <label for="inputAdresseSpot">Adresse</label>
+              <input
+                class="form-control"
+                id="inputAdresseSpot"
+                maxlength="126"
+                required
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+          <legend class="h5">Horaires</legend>
+          <div class="form-row">
+            <div class="form-group col-6 col-md-3">
+              <label for="inputStartDate">Date de début</label>
+              <input class="form-control" type="date" id="inputStartDate" required />
+            </div>
+            <div class="form-group col-6 col-md-3">
+              <label for="inputStartHour">Heure de début</label>
+              <input class="form-control" type="time" id="inputStartHour" required />
+            </div>
+            <div class="form-group col-6 col-md-3">
+              <label for="inputEndDate">Date de fin</label>
+              <input class="form-control" type="date" id="inputEndDate" required />
+            </div>
+            <div class="form-group col-6 col-md-3">
+              <label for="inputEndHour">Heure de fin</label>
+              <input class="form-control" type="time" id="inputEndHour" required />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+          <legend class="h5">Fréquentation du spot</legend>
+          <div class="form-row">
+            <div class="form-group col-6 col-md-3">
+              <label for="inputNbBathers">Baigneurs</label>
+              <input type="number" class="form-control" min="0" max="100000" step="1" value="0" id="inputNbBathers" required />
+            </div>
+            <div class="form-group col-6 col-md-3">
+              <label for="inputNbFishingBoat">Bateaux de pêche</label>
+              <input type="number" class="form-control" min="0" max="100000" step="1" value="0" id="inputNbFishingBoat" required />
+            </div>
+            <div class="form-group col-6 col-md-3">
+              <label for="inputNbPleasureBoat">Bateaux de plaisance</label>
+              <input type="number" class="form-control" min="0" max="100000" step="1" value="0" id="inputNbPleasureBoat" required />
+            </div>
+            <div class="form-group col-6 col-md-3">
+              <label for="inputNbSailBoat">Bateaux à voile</label>
+              <input type="number" class="form-control" min="0" max="100000" step="1" value="0" id="inputNbSailBoat" required />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+          <legend class="h5">Produits que j'ai utilisés</legend>
+          <div class="form-row" id="usedProducts">
+            <p class="col-12 text-muted">Chargement des produits…</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+          <legend class="h5">Pollutions observées</legend>
+          <div class="form-row" id="detectedProducts">
+            <p class="col-12 text-muted">Chargement des produits…</p>
+          </div>
+          <div class="form-group" id="detectedOtherGroup" hidden>
+            <label for="inputDetectedOther">Précisez (« Autre »)</label>
+            <input class="form-control" id="inputDetectedOther" maxlength="255" />
+          </div>
+        </fieldset>
+
+        <div id="formMessage" role="alert" aria-live="polite"></div>
+
+        <button type="submit" id="btnSubmit" class="btn btn-primary">
+          Enregistrer l'activité
+        </button>
+      </form>
+    </main>
 
     <div id="duckduck">
       <img src="./images/rose.png" width="150px" height="150px" />
@@ -352,6 +267,7 @@
       />
     </div>
 
+    <script src="./js/activity.js" type="text/javascript"></script>
     <script src="./js/amongus.js" type="text/javascript"></script>
     <script type="text/javascript" src="./js/Sound.js"></script>
     <script
