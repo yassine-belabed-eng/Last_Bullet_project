@@ -1,7 +1,11 @@
-import { queryPromise } from "../database/database.js";
+import db from "../database/database.js";
 
 const Activity = {};
 
+/**
+ * Enregistre une activité, son spot (créé s'il n'existe pas) et les
+ * produits utilisés, dans une seule transaction.
+ */
 Activity.add = async function (req, res) {
   if (!req.body) {
     res.status(400).json({ error: "No request body" });
@@ -19,52 +23,71 @@ Activity.add = async function (req, res) {
   const nbBathers = req.body.nbBathers.trim();
   const products = req.body.products.map((e) => e.trim());
 
-  let spotid;
+  try {
+    await db.transaction(async (query) => {
+      // Spot : réutilisé s'il existe, créé sinon
+      const spots = await query("SELECT sp_id FROM Spot WHERE sp_name = ?", [
+        spotName,
+      ]);
+      let spotId;
+      if (spots[0]) {
+        spotId = spots[0].sp_id;
+      } else {
+        const inserted = await query(
+          "INSERT INTO Spot (sp_name, sp_address) VALUES (?, ?)",
+          [spotName, spotAdress]
+        );
+        spotId = inserted.insertId;
+      }
 
-  let sql = `SELECT sp_id FROM Spot WHERE sp_name = "${spotName}"`;
-  await queryPromise(sql).then(async (resSql) => {
-    console.table(resSql);
-    if (!resSql[0]) {
-      let sql = `INSERT INTO \`Spot\` (\`sp_name\`,\`sp_address\`) VALUES ("${spotName}","${spotAdress}");
-                  SELECT sp_id FROM Spot WHERE sp_name = "${spotName}"`;
-      await queryPromise(sql)
-        .then((resSql) => {
-          console.table(resSql);
-          spotid = resSql[1][0]["sp_id"];
-        })
-        .catch(console.log);
-    } else {
-      spotid = resSql[0]["sp_id"];
-    }
-    console.log("spotid" + spotid);
+      // Activité : l'id vient de insertId (et non plus de SELECT MAX,
+      // faux en cas d'insertions concurrentes)
+      const activity = await query(
+        `INSERT INTO Activity (sp_id, us_email, ac_startDate, ac_endDate,
+           ac_nbBathers, ac_nbFishingBoat, ac_nbPleasureBoat, ac_nbSailBoat)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          spotId,
+          userEmail,
+          dateBegin,
+          dateEnd,
+          nbBathers,
+          nbFishingBoat,
+          nbPleasureBoat,
+          nbSailBoat,
+        ]
+      );
+      const activityId = activity.insertId;
 
-    sql = `INSERT INTO \`Activity\` (\`ac_id\`, \`sp_id\`, \`us_email\`, \`ac_startDate\`, \`ac_endDate\`, \`ac_nbBathers\`, \`ac_nbFishingBoat\`, \`ac_nbPleasureBoat\`, \`ac_nbSailBoat\`) VALUES (NULL, '${spotid}', '${userEmail}', '${dateBegin}', '${dateEnd}', '${nbBathers}', '${nbFishingBoat}', '${nbPleasureBoat}', '${nbSailBoat}'); SELECT MAX(ac_id) as id FROM Activity;`;
+      // Produits : chaque produit est lié à l'activité, qu'il existe déjà
+      // ou non (auparavant seuls les nouveaux produits étaient liés)
+      for (const product of new Set(products)) {
+        const found = await query(
+          "SELECT pr_id FROM Product WHERE pr_name = ?",
+          [product]
+        );
+        let productId;
+        if (found[0]) {
+          productId = found[0].pr_id;
+        } else {
+          const inserted = await query(
+            "INSERT INTO Product (pr_name) VALUES (?)",
+            [product]
+          );
+          productId = inserted.insertId;
+        }
+        await query("INSERT INTO UsedProduct (ac_id, pr_id) VALUES (?, ?)", [
+          activityId,
+          productId,
+        ]);
+      }
+    });
 
-    let actId;
-    await queryPromise(sql)
-      .then((resSql) => {
-        actId = resSql[1][0]["id"];
-      })
-      .catch(console.log);
-
-    for (let product of products) {
-      let productExists = `SELECT COUNT(*) as yes
-													FROM Product
-													WHERE pr_name = "${product}"`;
-      await queryPromise(productExists)
-        .then((resSql) => {
-          if (!resSql[0]["yes"]) {
-            let sql = `INSERT INTO \`Product\` (\`pr_id\`, \`pr_name\`) VALUES (NULL, '${product}');
-                    SET @id = (SELECT pr_id FROM Product WHERE pr_name = "${product}");
-                    INSERT INTO \`UsedProduct\` (\`ac_id\`,\`pr_id\`) VALUES (${actId},@id);
-                    `;
-            queryPromise(sql).then().catch(console.log);
-          }
-        })
-        .catch(console.log);
-    }
     res.status(200).json({ ok: "ok" });
-  });
+  } catch (err) {
+    console.error("Erreur lors de l'ajout d'une activité :", err.code || err);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
 };
 
 export default Activity;
