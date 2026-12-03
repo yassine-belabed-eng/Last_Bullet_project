@@ -1,4 +1,4 @@
-import { toDate12 } from "./dates";
+import { nowDate12, toDate12 } from "./dates";
 import { slugify } from "./slug";
 import type { ActivityPayload } from "../api/types";
 import { fr } from "../i18n/fr";
@@ -35,6 +35,7 @@ export type ActivityErrors = Partial<
 export function validateActivity(
   v: ActivityFormValues,
   messages: Messages["validation"] = fr.validation,
+  now: Date = new Date(),
 ): { payload: ActivityPayload; errors: null } | { payload: null; errors: ActivityErrors } {
   const errors: ActivityErrors = {};
 
@@ -43,8 +44,16 @@ export function validateActivity(
   if (!v.date) errors.date = messages.dateRequired;
   if (!v.timeBegin) errors.timeBegin = messages.timeBeginRequired;
   if (!v.timeEnd) errors.timeEnd = messages.timeEndRequired;
-  if (dateBegin && dateEnd && dateEnd <= dateBegin) {
+  // Le serveur refuse aussi les dates futures (heure de Tunis, tolérance de 10 min)
+  const limit = nowDate12(now);
+  if (v.date && v.date.replace(/-/g, "") > limit.slice(0, 8)) {
+    errors.date = messages.dateFuture;
+  } else if (dateBegin && dateBegin > limit) {
+    errors.timeBegin = messages.dateFuture;
+  } else if (dateBegin && dateEnd && dateEnd <= dateBegin) {
     errors.timeEnd = messages.timeEndAfterBegin;
+  } else if (dateEnd && dateEnd > limit) {
+    errors.timeEnd = messages.dateFuture;
   }
 
   const spotName = v.spotName.trim();

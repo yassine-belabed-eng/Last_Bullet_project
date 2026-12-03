@@ -13,6 +13,8 @@ const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const Activity = lazy(() => import("./pages/Activity"));
 const Stats = lazy(() => import("./pages/Stats"));
+const MyActivities = lazy(() => import("./pages/MyActivities"));
+const EditActivity = lazy(() => import("./pages/EditActivity"));
 const Account = lazy(() => import("./pages/Account"));
 const LegalNotice = lazy(() => import("./pages/LegalNotice"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -38,6 +40,22 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <Activity />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/mes-activites"
+                element={
+                  <ProtectedRoute>
+                    <MyActivities />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/mes-activites/:id"
+                element={
+                  <ProtectedRoute>
+                    <EditActivity />
                   </ProtectedRoute>
                 }
               />

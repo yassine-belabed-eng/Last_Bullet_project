@@ -64,6 +64,28 @@ export interface ProductsByUserRecord {
   count: number;
 }
 
+/** Activité de l'utilisateur connecté (GET /activities/mine et /activities/:id). */
+export interface MyActivity {
+  id: number;
+  spot: { id: number; name: string; address: string; slug: string | null };
+  dateBegin: string;
+  dateEnd: string;
+  nbBathers: number;
+  nbFishingBoat: number;
+  nbPleasureBoat: number;
+  nbSailBoat: number;
+  products: string[];
+  detectedProducts: string[];
+  detectedOther: string;
+}
+
+export interface MyActivitiesPage {
+  activities: MyActivity[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
 /** Erreur de champ renvoyée par l'API (400 INVALID_FIELD). */
 export interface FieldError {
   field: string;

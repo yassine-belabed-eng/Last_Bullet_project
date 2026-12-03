@@ -57,6 +57,9 @@ export default function AppNavbar() {
                 id="menu-compte"
                 align="end"
               >
+                <NavDropdown.Item as={Link} to="/mes-activites">
+                  {t.nav.myActivities}
+                </NavDropdown.Item>
                 <NavDropdown.Item as={Link} to="/compte">
                   {t.nav.account}
                 </NavDropdown.Item>

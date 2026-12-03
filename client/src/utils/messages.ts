@@ -7,6 +7,7 @@ const AR_SERVER_FIELDS: Record<string, string> = {
   "adresse email invalide": "البريد الإلكتروني غير صالح",
   "les mots de passe ne correspondent pas": "كلمتا المرور غير متطابقتين",
   "doit être après la date de début": "يجب أن يكون بعد تاريخ البداية",
+  "ne peut pas être dans le futur": "لا يمكن أن يكون في المستقبل",
   "doit contenir au moins une lettre ou un chiffre": "يجب أن يحتوي على حرف أو رقم واحد على الأقل",
 };
 

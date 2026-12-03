@@ -1,9 +1,9 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { Mock } from "vitest";
 import type { ActivityPayload } from "../api/types";
-import { ApiError } from "../api/client";
+import { api, ApiError } from "../api/client";
 import { renderWithProviders } from "../test/render";
 import ActivityForm from "./ActivityForm";
 
@@ -131,5 +131,43 @@ describe("formulaire d'activité", () => {
     await user.type(screen.getByLabelText("Spot"), "La Marsa");
     await send(user);
     expect(await screen.findByText("la fin doit être après le début")).toBeInTheDocument();
+  });
+
+  test("date future : erreur, rien n'est envoyé", async () => {
+    const user = await setup();
+    const next = new Date().getFullYear() + 1;
+    setTimes("10:00", "12:00", `${next}-06-01`);
+    await user.type(screen.getByLabelText("Spot"), "La Marsa");
+    await send(user);
+    expect(
+      await screen.findByText("La session ne peut pas être dans le futur."),
+    ).toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+  });
+});
+
+describe("formulaire d'activité : chargement des produits", () => {
+  test("bouton désactivé tant que les produits ne sont pas chargés", async () => {
+    let resolve: (v: { products: never[] }) => void = () => {};
+    vi.mocked(api.products).mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    renderWithProviders(<ActivityForm submit={submit} />);
+    const button = screen.getByRole("button", { name: "Enregistrer la session" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(
+      "La liste des produits doit être chargée avant l'enregistrement.",
+    );
+    resolve({ products: [] });
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
+  test("échec du chargement : bouton désactivé, « Réessayer » recharge", async () => {
+    vi.mocked(api.products).mockRejectedValueOnce(new ApiError(500, {}));
+    const user = userEvent.setup();
+    renderWithProviders(<ActivityForm submit={submit} />);
+    const retry = await screen.findByRole("button", { name: "Réessayer" });
+    expect(screen.getByRole("button", { name: "Enregistrer la session" })).toBeDisabled();
+    await user.click(retry);
+    await screen.findByLabelText("Crème solaire");
+    expect(screen.getByRole("button", { name: "Enregistrer la session" })).toBeEnabled();
   });
 });

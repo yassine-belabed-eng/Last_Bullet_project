@@ -42,12 +42,22 @@ interface Props {
   submit?: (payload: ActivityPayload) => Promise<unknown>;
   onSaved?: () => void;
   onError?: (err: unknown) => void;
+  /** Valeurs de départ (modification d'une activité existante). */
+  initialValues?: ActivityFormValues;
+  /** Texte du bouton d'envoi. */
+  submitLabel?: string;
 }
 
-/** Formulaire d'enregistrement d'une session de surf. */
-export default function ActivityForm({ submit = api.addActivity, onSaved, onError }: Props) {
+/** Formulaire d'enregistrement (ou de modification) d'une session. */
+export default function ActivityForm({
+  submit = api.addActivity,
+  onSaved,
+  onError,
+  initialValues,
+  submitLabel,
+}: Props) {
   const { locale, t, productLabel } = useI18n();
-  const [values, setValues] = useState<ActivityFormValues>(emptyValues);
+  const [values, setValues] = useState<ActivityFormValues>(() => initialValues ?? emptyValues());
   const [errors, setErrors] = useState<ActivityErrors>({});
   const [products, setProducts] = useState<Product[] | null>(null);
   const [rawLoadError, setRawLoadError] = useState<unknown>(null);
@@ -86,7 +96,8 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
     setSending(true);
     try {
       await submit(result.payload);
-      setValues(emptyValues());
+      // Nouvelle session : formulaire vidé ; modification : valeurs gardées
+      if (!initialValues) setValues(emptyValues());
       setErrors({});
       onSaved?.();
     } catch (err) {
@@ -245,10 +256,22 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
         </Row>
       )}
 
-      <Button type="submit" disabled={sending} className="px-4">
+      {/* Sans la liste des produits, les cases ne peuvent pas être cochées :
+          l'envoi attend qu'elle soit chargée. */}
+      <Button
+        type="submit"
+        disabled={sending || !products}
+        aria-describedby={!products ? "aide-envoi" : undefined}
+        className="px-4"
+      >
         {sending && <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />}
-        {t.activityForm.submit}
+        {submitLabel ?? t.activityForm.submit}
       </Button>
+      {!products && (
+        <Form.Text id="aide-envoi" className="d-block mt-2">
+          {t.activityForm.productsUnavailable}
+        </Form.Text>
+      )}
     </Form>
   );
 }

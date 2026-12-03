@@ -7,6 +7,7 @@ export interface Messages {
     openMenu: string;
     home: string;
     activity: string;
+    myActivities: string;
     stats: string;
     account: string;
     logout: string;
@@ -116,7 +117,44 @@ export interface Messages {
     usedLegend: string;
     detectedLegend: string;
     otherLabel: string;
+    productsUnavailable: string;
+    saveChanges: string;
     submit: string;
+  };
+  myActivities: {
+    metaTitle: string;
+    metaDescription: string;
+    title: string;
+    intro: string;
+    newActivity: string;
+    empty: string;
+    colDate: string;
+    colSpot: string;
+    colAttendance: string;
+    colPollution: string;
+    colActions: string;
+    attendance: (bathers: number, boats: number) => string;
+    none: string;
+    edit: string;
+    editLabel: (spot: string, date: string) => string;
+    delete: string;
+    deleteLabel: (spot: string, date: string) => string;
+    deleteTitle: string;
+    deleteText: (spot: string, date: string) => string;
+    deleteConfirm: string;
+    deletedToast: string;
+    pagination: string;
+    previous: string;
+    next: string;
+    pageInfo: (page: number, pages: number, total: number) => string;
+  };
+  editActivity: {
+    metaTitle: string;
+    metaDescription: string;
+    title: string;
+    backToList: string;
+    savedToast: string;
+    multiDay: string;
   };
   stats: {
     metaTitle: string;
@@ -257,6 +295,7 @@ export interface Messages {
     countInteger: string;
     otherRequired: string;
     otherMax: string;
+    dateFuture: string;
   };
   errors: {
     INVALID_CREDENTIALS: string;
@@ -265,6 +304,7 @@ export interface Messages {
     UNAUTHORIZED_CONNECTION: string;
     NETWORK_ERROR: string;
     FORBIDDEN_ORIGIN: string;
+    NOT_FOUND: string;
     badRequest: string;
     serverError: string;
     unexpected: string;

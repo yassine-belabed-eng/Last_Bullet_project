@@ -8,6 +8,8 @@ import type {
   SignupPayload,
   Spot,
   User,
+  MyActivitiesPage,
+  MyActivity,
 } from "./types";
 
 const API_BASE = "/api/v1";
@@ -28,7 +30,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
 }
@@ -83,6 +85,15 @@ export const api = {
       method: "POST",
       body: payload,
     }),
+  myActivities: (page = 1, signal?: AbortSignal) =>
+    apiFetch<MyActivitiesPage>(`/activities/mine?page=${page}`, { signal }),
+  myActivity: (id: number) => apiFetch<{ activity: MyActivity }>(`/activities/${id}`),
+  updateActivity: (id: number, payload: ActivityPayload) =>
+    apiFetch<{ ok: string; activityId: number }>(`/activities/${id}`, {
+      method: "PUT",
+      body: payload,
+    }),
+  deleteActivity: (id: number) => apiFetch<void>(`/activities/${id}`, { method: "DELETE" }),
 
   sessionsByMonth: () => apiFetch<{ records: SessionsByMonthRecord[] }>("/stats/sessions-by-month"),
   productsBySpot: () => apiFetch<{ records: ProductsBySpotRecord[] }>("/stats/products-by-spot"),
