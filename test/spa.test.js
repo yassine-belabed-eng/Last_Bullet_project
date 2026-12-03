@@ -58,3 +58,14 @@ describe("production : build React et fallback SPA", () => {
     assert.equal(status.body.status, "online");
   });
 });
+
+test("CSP stricte : ni 'unsafe-inline' ni 'unsafe-eval', aucun domaine externe", async () => {
+  const res = await request(app).get("/api/v1/status");
+  const csp = res.headers["content-security-policy"];
+  assert.ok(csp, "en-tête présent");
+  assert.ok(!csp.includes("unsafe-inline"));
+  assert.ok(!csp.includes("unsafe-eval"));
+  assert.ok(!/https?:\/\//.test(csp), "aucune origine externe");
+  assert.match(csp, /script-src 'self'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});

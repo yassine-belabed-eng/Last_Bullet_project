@@ -25,24 +25,28 @@ export const DEFAULT_CLIENT_DIST = fileURLToPath(new URL("./client/dist/", impor
 export function createApp({ serveClient = isProduction(), clientDist = DEFAULT_CLIENT_DIST } = {}) {
   const app = express();
 
-  // En-têtes de sécurité. La CSP autorise les CDN utilisés par les pages
-  // (Bootstrap, jQuery, Chart.js) et les graphiques Toucan Toco embarqués.
-  // TODO : 'unsafe-inline' reste nécessaire tant que les pages contiennent
-  // des <script> et des onclick inline dans les pages HTML.
-  const CDN = ["https://cdn.jsdelivr.net", "https://code.jquery.com"];
+  // En-têtes de sécurité. CSP stricte compatible avec le build Vite : tout
+  // est servi par l'application elle-même (aucun CDN), sans script ni
+  // style inline (pas de 'unsafe-inline' ni de 'unsafe-eval'). Les styles
+  // posés par React, react-bootstrap et Chart.js passent par le CSSOM,
+  // que style-src ne restreint pas. data: sert aux icônes SVG de
+  // Bootstrap et aux petites images intégrées par Vite.
   app.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'", ...CDN],
-          scriptSrcAttr: ["'unsafe-inline'"],
-          styleSrc: ["'self'", "'unsafe-inline'", ...CDN],
+          scriptSrc: ["'self'"],
+          scriptSrcAttr: ["'none'"],
+          styleSrc: ["'self'"],
           imgSrc: ["'self'", "data:"],
-          fontSrc: ["'self'", "data:", ...CDN],
+          fontSrc: ["'self'", "data:"],
           connectSrc: ["'self'"],
-          frameSrc: ["https://nuit-info-2020.toucantoco.com"],
+          frameSrc: ["'none'"],
+          frameAncestors: ["'none'"],
           objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
           // Permet un déploiement en HTTP simple (ex. réseau local)
           upgradeInsecureRequests: null,
         },
