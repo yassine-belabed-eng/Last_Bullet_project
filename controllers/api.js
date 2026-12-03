@@ -21,31 +21,34 @@ export async function statsActivities(req, res) {
         GROUP BY us_firstname, us_lastname, pr_name
       `);
 
+    // Clé texte : avec un objet comme clé, chaque set() créait une nouvelle
+    // entrée au lieu de remplacer le 0 initial (doublons et zéros faux).
+    const key = (username, productName) =>
+      JSON.stringify([username, productName]);
     const data = new Map();
 
     sqlResUsers.forEach((user) => {
+      const username = user.us_firstname + " " + user.us_lastname;
       sqlResProduits.forEach((prod) => {
-        const username = user.us_firstname + " " + user.us_lastname;
-        const productName = prod.pr_name;
-        data.set({ username, productName }, 0);
+        data.set(key(username, prod.pr_name), 0);
       });
     });
 
     sqlResJointure.forEach((element) => {
       const username = element.us_firstname + " " + element.us_lastname;
-      const productName = element.pr_name;
-      data.set({ username, productName }, element.nbProduit);
+      data.set(key(username, element.pr_name), element.nbProduit);
     });
 
     const result = {
       records: [],
     };
 
-    data.forEach((v, k) => {
+    data.forEach((quantite, k) => {
+      const [username, productName] = JSON.parse(k);
       result.records.push({
-        Utilisateur: k.username,
-        Produit: k.productName,
-        Quantite: v,
+        Utilisateur: username,
+        Produit: productName,
+        Quantite: quantite,
       });
     });
 
