@@ -23,6 +23,9 @@ export function useFakeDb(handlers = []) {
 
   db.query = query;
   db.transaction = async (fn) => fn(query);
+  db.ping = async () => {
+    await query("SELECT 1");
+  };
   return state;
 }
 

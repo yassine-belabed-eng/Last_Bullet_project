@@ -11,6 +11,20 @@ export async function status(req, res) {
 }
 
 /**
+ * GET /api/v1/health : le serveur répond et la base est joignable.
+ * 200 { status: "ok", database: "ok" } ou 503 { status: "degraded", database: "error" }.
+ */
+export async function health(req, res) {
+  try {
+    await db.ping();
+    res.status(200).json({ status: "ok", database: "ok" });
+  } catch (err) {
+    console.error("Health : base injoignable :", err.code || err.message);
+    res.status(503).json({ status: "degraded", database: "error" });
+  }
+}
+
+/**
  * GET /api/v1/stats/activities (obsolète, conservée pour compatibilité :
  * préférer /stats/products-by-user). Les noms sont pseudonymisés
  * (« Prénom N. ») ; deux homonymes sont regroupés.
