@@ -3,6 +3,37 @@
 Les changements notables de SurfClean. Le détail des changements d'API est
 dans le [README](README.md#changements-dapi).
 
+## [Non publié] - SurfClean Tunisia
+
+### Ajouts
+
+- Interface bilingue français / arabe (RTL) et données de démonstration
+  tunisiennes.
+- **Mes activités** : `/mes-activites` (liste paginée, modification,
+  suppression confirmée) ; routes `GET /api/v1/activities/mine` et
+  `GET`, `PUT`, `DELETE /api/v1/activities/:id`, réservées à l'auteur
+  (`404` sinon).
+- **Statistiques** : fréquentation par plage (baigneurs, bateaux),
+  précisions sur les pollutions (publiées par la modération), filtres par
+  plage et par période sur toutes les statistiques.
+- `GET /api/v1/site-info` : informations légales issues des variables
+  `LEGAL_*`.
+
+### Modifications
+
+- Sessions dans le futur refusées (client et serveur).
+- Formulaire d'activité : envoi impossible tant que les produits ne sont
+  pas chargés.
+- Pages juridiques : plus de texte entre crochets ; « non renseigné » si
+  une information manque.
+- `TRUST_PROXY` configurable (désactivé par défaut, `true` refusé).
+- Export CSV : les commentaires non publiés n'y figurent plus.
+
+### Migration
+
+- `npm run migrate` ajoute `DetectedProduct.dp_comment_status` ; les
+  commentaires existants restent en attente.
+
 ## [2.0.0] - 2026-12-03 : refonte React
 
 ### Changements incompatibles

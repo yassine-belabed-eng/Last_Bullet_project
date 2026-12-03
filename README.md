@@ -99,14 +99,17 @@ npm install    # installe le serveur et le frontend (workspace client/)
 Sur une base créée avec une version précédente, appliquer les migrations :
 
 ```sh
-npm run migrate             # catégories de produits, DetectedProduct, slugs des spots, suppression de l'âge
+npm run migrate             # catégories de produits, DetectedProduct, slugs des spots, suppression de l'âge, modération des commentaires
 npm run migrate:passwords   # hache en bcrypt les mots de passe encore stockés en clair
 ```
 
 Les deux scripts sont idempotents. `npm run migrate` :
 
 - signale les spots en double (« La Marsa » et « la marsa ») sans les fusionner ;
-- **supprime définitivement la colonne `User.us_age`** (version 2.0.0).
+- **supprime définitivement la colonne `User.us_age`** (version 2.0.0) ;
+- ajoute `DetectedProduct.dp_comment_status` (`en_attente`, `publie`,
+  `rejete`) : les commentaires existants restent en attente et ne sont pas
+  publiés sans relecture.
 
 ### 6. Lancer en développement
 
@@ -129,6 +132,14 @@ npm run dev
 | `CORS_ORIGIN` | non | `http://localhost:5173,http://localhost:12000` | Origines autorisées (CORS et vérification de l'en-tête `Origin`), séparées par des virgules |
 | `AUTH_RATE_LIMIT` | non | `10` | Requêtes d'authentification par IP et par 15 minutes |
 | `NODE_ENV` | non | | `production` : sert `client/dist` et marque le cookie `Secure` |
+| `TRUST_PROXY` | non | (aucun proxy) | Proxy devant l'application : nombre de proxys (souvent `1`) ou adresses (`loopback`, `10.0.0.0/8`…). `true` est refusé au démarrage (adresse IP falsifiable) |
+| `APP_TIMEZONE` | non | `Africa/Tunis` | Fuseau de référence pour refuser les sessions datées dans le futur |
+| `LEGAL_PUBLISHER_NAME`, `LEGAL_DIRECTOR`, `LEGAL_CONTACT_EMAIL` | en production | | Éditeur, responsable de la publication et contact, affichés dans les pages légales |
+| `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE` | en production | | Hébergeur du site |
+
+Les variables `LEGAL_*` sont publiques (servies par `GET /api/v1/site-info`) :
+n'y mettre que ce qui doit figurer dans les mentions légales. Une valeur absente
+s'affiche « non renseigné » et le serveur le signale au démarrage en production.
 
 Le fichier `.env` est ignoré par git ; `.env.example` sert de modèle.
 
@@ -170,6 +181,11 @@ Points à respecter :
 - **HTTPS obligatoire** : le cookie de session est `Secure` en production
   (derrière un proxy, terminer le TLS sur le proxy) ;
 - `CORS_ORIGIN` doit contenir l'URL publique du site ;
+- `TRUST_PROXY` selon le déploiement : vide si Node reçoit directement les
+  connexions, `1` derrière un seul proxy (Nginx, PaaS) ; sinon toutes les
+  requêtes semblent venir du proxy et partagent la même limite de
+  connexion ;
+- renseigner les variables `LEGAL_*` ;
 - supervision : `GET /api/v1/health` (200 si la base répond, 503 sinon).
 
 ## Architecture
@@ -251,15 +267,26 @@ posé par `login` ou `signup`.
 | `POST /api/v1/auth/logout` | | `204`, cookie effacé |
 | `DELETE /api/v1/auth/me` | oui | body `{ password }` ; `204`, compte et activités supprimés |
 | `POST /api/v1/activities` | oui | `{ ok: "ok", activityId }` |
+| `GET /api/v1/activities/mine?page=1&pageSize=10` | oui | `{ activities: [...], page, pageSize, total }` ; activités de l'utilisateur seulement (50 par page au plus) |
+| `GET /api/v1/activities/:id` | oui | `{ activity: { id, spot, dateBegin, dateEnd, nb..., products, detectedProducts, detectedOther } }` ; `404` si l'activité est à un autre utilisateur |
+| `PUT /api/v1/activities/:id` | oui | même corps que `POST` ; `200 { ok, activityId }` ou `404` |
+| `DELETE /api/v1/activities/:id` | oui | `204` ou `404` |
 | `GET /api/v1/activities/export` | oui | CSV (`;`, UTF-8 avec BOM), sans données personnelles |
 | `GET /api/v1/stats/sessions-by-month` | | `{ records: [{ month: "2020-03", count }] }` |
 | `GET /api/v1/stats/products-by-spot` | | `{ records: [{ spotId, spot, product, category, count }] }` |
 | `GET /api/v1/stats/products-by-user` | | `{ records: [{ userId, user, product, category, count }] }` (`user` = « Prénom N. ») |
+| `GET /api/v1/stats/attendance-by-spot` | | `{ records: [{ spotId, spot, sessions, bathers, fishingBoats, pleasureBoats, sailBoats }] }` |
+| `GET /api/v1/stats/pollution-comments` | | `{ comments: [{ spotId, spot, date, comment }] }` : précisions « Autre » publiées par la modération seulement, sans auteur, 50 au plus |
+| `GET /api/v1/site-info` | | `{ legal: { publisherName, director, contactEmail, hostName, hostAddress, hostPhone } }` (`null` si non renseigné) |
 | `GET /api/v1/stats/activities` | | obsolète, gardée pour compatibilité (noms en « Prénom N. ») |
 | `GET /api/v1/spots` | | `{ spots: [{ id, name, address, slug }] }` |
 | `GET /api/v1/products` | | `{ products: [{ id, name, category }] }` (`utilise` ou `detecte`) |
 | `GET /api/v1/health` | | `200 { status: "ok", database: "ok" }` ou `503 { status: "degraded", database: "error" }` |
 | `GET /api/v1/status` | | `{ status: "online" }` |
+
+Les routes `/stats/*` acceptent les filtres `?spotId=3&from=2023-06-01&to=2023-06-30`
+(dates incluses, `400 INVALID_FIELD` si un filtre est invalide). Ce sont des
+signalements de la communauté, pas des mesures officielles.
 
 **Erreurs :**
 
@@ -369,8 +396,14 @@ Nouvelles routes : `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`,
 ## Limites connues
 
 - **Pages juridiques** : textes génériques à faire relire par une personne
-  compétente ; les mentions entre crochets (éditeur, hébergeur, contact) sont
-  à compléter.
+  compétente ; l'éditeur, l'hébergeur et le contact viennent des variables
+  `LEGAL_*`.
+- **Dates des sessions** : une session ne peut pas être dans le futur
+  (heure de Tunis, tolérance de 10 minutes). Une session qui s'étend sur
+  plusieurs jours ne peut pas être modifiée depuis le formulaire.
+- **Commentaires de pollution** : ils restent en attente tant que la
+  modération (administration, à venir) ne les a pas publiés ; la page
+  Statistiques n'en affiche donc aucun pour l'instant.
 - **Rate limit en mémoire** : il est remis à zéro au redémarrage et n'est pas
   partagé entre plusieurs instances du serveur.
 - **Comptes** :
