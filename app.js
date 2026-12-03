@@ -11,6 +11,7 @@ import { corsOrigins, isProduction } from "./config.js";
 import { checkOrigin } from "./middleware/origin.js";
 
 import apiRouter from "./routes/api.route.js";
+import legacyRouter from "./routes/legacy.router.js";
 
 /** Build du frontend React (client/dist), servi en production. */
 export const DEFAULT_CLIENT_DIST = fileURLToPath(
@@ -61,6 +62,8 @@ export function createApp({
 
   app.use("/api", checkOrigin);
   app.use("/api/v1", apiRouter);
+  // Anciens chemins (1.x) : redirections vers /api/v1
+  app.use(legacyRouter);
   // Toute autre URL sous /api : 404 en JSON (jamais la page React)
   app.use("/api", (req, res) => {
     res.status(404).json({ code: "NOT_FOUND", error: "Route d'API inconnue" });
