@@ -1,4 +1,5 @@
 import db from "../database/database.js";
+import { displayName } from "./stats.js";
 
 export async function status(req, res) {
   let response = {
@@ -9,6 +10,11 @@ export async function status(req, res) {
   res.status(200).json(response);
 }
 
+/**
+ * GET /api/v1/stats/activities (obsolète, conservée pour compatibilité :
+ * préférer /stats/products-by-user). Les noms sont pseudonymisés
+ * (« Prénom N. ») ; deux homonymes sont regroupés.
+ */
 export async function statsActivities(req, res) {
   try {
     const sqlResUsers = await db.query(
@@ -28,14 +34,14 @@ export async function statsActivities(req, res) {
     const data = new Map();
 
     sqlResUsers.forEach((user) => {
-      const username = user.us_firstname + " " + user.us_lastname;
+      const username = displayName(user.us_firstname, user.us_lastname);
       sqlResProduits.forEach((prod) => {
         data.set(key(username, prod.pr_name), 0);
       });
     });
 
     sqlResJointure.forEach((element) => {
-      const username = element.us_firstname + " " + element.us_lastname;
+      const username = displayName(element.us_firstname, element.us_lastname);
       data.set(key(username, element.pr_name), element.nbProduit);
     });
 

@@ -46,3 +46,15 @@ test("sessions-by-month formate les mois", async () => {
   const res = await request(app).get("/api/v1/stats/sessions-by-month");
   assert.deepEqual(res.body.records, [{ month: "2020-03", count: 3 }]);
 });
+
+test("stats/activities (obsolète) ne renvoie que « Prénom N. »", async () => {
+  useFakeDb([
+    [/SELECT us_firstname, us_lastname FROM User/, () => [{ us_firstname: "Camille", us_lastname: "Martin" }]],
+    [/SELECT pr_name FROM Product/, () => [{ pr_name: "Essence" }]],
+    [/GROUP BY/, () => [{ us_firstname: "Camille", us_lastname: "Martin", pr_name: "Essence", nbProduit: 2 }]],
+  ]);
+  const res = await request(app).get("/api/v1/stats/activities");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.records, [{ Utilisateur: "Camille M.", Produit: "Essence", Quantite: 2 }]);
+  assert.ok(!JSON.stringify(res.body).includes("Martin"));
+});
