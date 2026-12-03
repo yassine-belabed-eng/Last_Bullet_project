@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-dotenv.config();
+import { jwtConfig } from "../config.js";
 
 /**
  * Test if the request is correctly authenticated
@@ -8,7 +7,9 @@ dotenv.config();
 function auth(req, res, next) {
   try {
     const token = req.headers.authorization.split(" ")[1];
-    const decodedToken = jwt.verify(token, process.env.PRIVATE_TOKEN_KEY);
+    const decodedToken = jwt.verify(token, jwtConfig.secret, {
+      algorithms: [jwtConfig.algorithm],
+    });
     req.body.auth_user = decodedToken.userEmail;
     next();
   } catch (e) {

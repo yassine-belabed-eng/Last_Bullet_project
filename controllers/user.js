@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import "dotenv/config";
+import { jwtConfig } from "../config.js";
 import db from "../database/database.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import { string, email, password, integer } from "../middleware/validate.js";
@@ -89,7 +89,10 @@ User.login = async function (req, res) {
     }
 
     res.status(200).json({
-      token: jwt.sign({ userEmail: userEmail }, process.env.PRIVATE_TOKEN_KEY),
+      token: jwt.sign({ userEmail: userEmail }, jwtConfig.secret, {
+        algorithm: jwtConfig.algorithm,
+        expiresIn: jwtConfig.expiresIn,
+      }),
     });
   } catch (err) {
     console.error("Erreur lors de la connexion :", err.code || err);
