@@ -23,7 +23,7 @@ function getPool() {
       password: process.env.DB_PASSWORD,
       database: process.env.DB_DATABASE,
       charset: "utf8mb4",
-      multipleStatements: true, // désactivé dans un commit suivant
+      multipleStatements: false, // interdit l'empilement de requêtes (injection)
     });
   }
   return pool;
