@@ -1,0 +1,64 @@
+import { lazy, Suspense } from "react";
+import Container from "react-bootstrap/Container";
+import { Navigate, Route, Routes } from "react-router-dom";
+import AppNavbar from "./components/AppNavbar";
+import Footer from "./components/Footer";
+import LoadingState from "./components/LoadingState";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Pages chargées à la demande (un fichier JS par page)
+const Home = lazy(() => import("./pages/Home"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const Activity = lazy(() => import("./pages/Activity"));
+const Stats = lazy(() => import("./pages/Stats"));
+const Account = lazy(() => import("./pages/Account"));
+const LegalNotice = lazy(() => import("./pages/LegalNotice"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+export default function App() {
+  return (
+    <div className="d-flex flex-column min-vh-100">
+      <a href="#contenu" className="visually-hidden-focusable sc-skip-link">
+        Aller au contenu
+      </a>
+      <AppNavbar />
+      <main id="contenu" className="flex-grow-1 py-4" tabIndex={-1}>
+        <Container>
+          <Suspense fallback={<LoadingState />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/connexion" element={<Login />} />
+              <Route path="/inscription" element={<Signup />} />
+              <Route
+                path="/activite"
+                element={
+                  <ProtectedRoute>
+                    <Activity />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/statistiques" element={<Stats />} />
+              <Route
+                path="/compte"
+                element={
+                  <ProtectedRoute>
+                    <Account />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/mentions-legales" element={<LegalNotice />} />
+              <Route path="/confidentialite" element={<Privacy />} />
+              {/* Anciennes URL de la version 1.x */}
+              <Route path="/donnees" element={<Navigate to="/statistiques" replace />} />
+              <Route path="/utilisateur" element={<Navigate to="/compte" replace />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </Container>
+      </main>
+      <Footer />
+    </div>
+  );
+}

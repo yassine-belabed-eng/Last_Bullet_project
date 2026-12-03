@@ -1,0 +1,71 @@
+/** Utilisateur connecté, tel que renvoyé par /api/v1/auth/*. */
+export interface User {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+export type ProductCategory = "utilise" | "detecte";
+
+export interface Product {
+  id: number;
+  name: string;
+  category: ProductCategory;
+}
+
+export interface Spot {
+  id: number;
+  name: string;
+  address: string;
+  slug: string | null;
+}
+
+export interface SignupPayload {
+  userFirstName: string;
+  userLastName: string;
+  userEmail: string;
+  userPassword: string;
+  userPasswordConf: string;
+  consent: boolean;
+}
+
+export interface ActivityPayload {
+  dateBegin: string;
+  dateEnd: string;
+  spotName: string;
+  spotAdress: string;
+  nbBathers: number;
+  nbFishingBoat: number;
+  nbPleasureBoat: number;
+  nbSailBoat: number;
+  products: string[];
+  detectedProducts: string[];
+  detectedOther: string;
+}
+
+export interface SessionsByMonthRecord {
+  month: string;
+  count: number;
+}
+
+export interface ProductsBySpotRecord {
+  spotId: number;
+  spot: string;
+  product: string;
+  category: ProductCategory;
+  count: number;
+}
+
+export interface ProductsByUserRecord {
+  userId: number;
+  user: string;
+  product: string;
+  category: ProductCategory;
+  count: number;
+}
+
+/** Erreur de champ renvoyée par l'API (400 INVALID_FIELD). */
+export interface FieldError {
+  field: string;
+  message: string;
+}

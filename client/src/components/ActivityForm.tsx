@@ -1,0 +1,252 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import Button from "react-bootstrap/Button";
+import Col from "react-bootstrap/Col";
+import Form from "react-bootstrap/Form";
+import Row from "react-bootstrap/Row";
+import Spinner from "react-bootstrap/Spinner";
+import { api } from "../api/client";
+import type { ActivityPayload, Product } from "../api/types";
+import { todayIso } from "../utils/dates";
+import { errorMessage, fieldErrors } from "../utils/messages";
+import {
+  COUNT_FIELDS,
+  OTHER_PRODUCT,
+  validateActivity,
+} from "../utils/validateActivity";
+import type { ActivityErrors, ActivityFormValues } from "../utils/validateActivity";
+import ErrorState from "./ErrorState";
+import LoadingState from "./LoadingState";
+import SpotInput from "./SpotInput";
+
+const emptyValues = (): ActivityFormValues => ({
+  date: todayIso(),
+  timeBegin: "",
+  timeEnd: "",
+  spotName: "",
+  spotAdress: "",
+  nbBathers: "0",
+  nbFishingBoat: "0",
+  nbPleasureBoat: "0",
+  nbSailBoat: "0",
+  products: [],
+  detectedProducts: [],
+  detectedOther: "",
+});
+
+/** Champs du serveur -> champs du formulaire (les dates sont regroupées). */
+const SERVER_FIELD: Record<string, keyof ActivityErrors> = {
+  dateBegin: "timeBegin",
+  dateEnd: "timeEnd",
+};
+
+interface Props {
+  /** Envoi de l'activité (remplaçable dans les tests). */
+  submit?: (payload: ActivityPayload) => Promise<unknown>;
+  onSaved?: () => void;
+  onError?: (err: unknown) => void;
+}
+
+/** Formulaire d'enregistrement d'une session de surf. */
+export default function ActivityForm({ submit = api.addActivity, onSaved, onError }: Props) {
+  const [values, setValues] = useState<ActivityFormValues>(emptyValues);
+  const [errors, setErrors] = useState<ActivityErrors>({});
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+
+  function loadProducts() {
+    setLoadError(null);
+    api
+      .products()
+      .then(({ products }) => setProducts(products))
+      .catch((err) => setLoadError(errorMessage(err)));
+  }
+  useEffect(loadProducts, []);
+
+  const set = <K extends keyof ActivityFormValues>(key: K, value: ActivityFormValues[K]) => {
+    setValues((v) => ({ ...v, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const toggle = (key: "products" | "detectedProducts", name: string, checked: boolean) =>
+    set(key, checked ? [...values[key], name] : values[key].filter((p) => p !== name));
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const result = validateActivity(values);
+    if (result.errors) {
+      setErrors(result.errors);
+      const first = Object.keys(result.errors)[0];
+      document.getElementById(first)?.focus();
+      return;
+    }
+    setSending(true);
+    try {
+      await submit(result.payload);
+      setValues(emptyValues());
+      setErrors({});
+      onSaved?.();
+    } catch (err) {
+      const fields = fieldErrors(err);
+      setErrors(
+        Object.fromEntries(
+          Object.entries(fields).map(([f, m]) => [SERVER_FIELD[f] ?? f, m]),
+        ) as ActivityErrors,
+      );
+      onError?.(err);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const used = products?.filter((p) => p.category === "utilise") ?? [];
+  const detected = products?.filter((p) => p.category === "detecte") ?? [];
+
+  return (
+    <Form noValidate onSubmit={handleSubmit} aria-label="Enregistrer une session">
+      <fieldset className="mb-4">
+        <legend className="h5">Quand ?</legend>
+        <Row>
+          <Form.Group as={Col} xs={12} sm={4} className="mb-3" controlId="date">
+            <Form.Label>Date</Form.Label>
+            <Form.Control
+              type="date"
+              value={values.date}
+              max={todayIso()}
+              required
+              isInvalid={Boolean(errors.date)}
+              onChange={(e) => set("date", e.target.value)}
+            />
+            <Form.Control.Feedback type="invalid">{errors.date}</Form.Control.Feedback>
+          </Form.Group>
+          <Form.Group as={Col} xs={6} sm={4} className="mb-3" controlId="timeBegin">
+            <Form.Label>Début</Form.Label>
+            <Form.Control
+              type="time"
+              value={values.timeBegin}
+              required
+              isInvalid={Boolean(errors.timeBegin)}
+              onChange={(e) => set("timeBegin", e.target.value)}
+            />
+            <Form.Control.Feedback type="invalid">{errors.timeBegin}</Form.Control.Feedback>
+          </Form.Group>
+          <Form.Group as={Col} xs={6} sm={4} className="mb-3" controlId="timeEnd">
+            <Form.Label>Fin</Form.Label>
+            <Form.Control
+              type="time"
+              value={values.timeEnd}
+              required
+              isInvalid={Boolean(errors.timeEnd)}
+              onChange={(e) => set("timeEnd", e.target.value)}
+            />
+            <Form.Control.Feedback type="invalid">{errors.timeEnd}</Form.Control.Feedback>
+          </Form.Group>
+        </Row>
+      </fieldset>
+
+      <fieldset className="mb-4">
+        <legend className="h5">Où ?</legend>
+        <Row>
+          <Col xs={12} md={6}>
+            <SpotInput
+              value={values.spotName}
+              error={errors.spotName}
+              onChange={(name, spot) => {
+                set("spotName", name);
+                if (spot && !values.spotAdress) set("spotAdress", spot.address);
+              }}
+            />
+          </Col>
+          <Form.Group as={Col} xs={12} md={6} className="mb-3" controlId="spotAdress">
+            <Form.Label>Adresse ou plage</Form.Label>
+            <Form.Control
+              value={values.spotAdress}
+              maxLength={126}
+              required
+              isInvalid={Boolean(errors.spotAdress)}
+              onChange={(e) => set("spotAdress", e.target.value)}
+            />
+            <Form.Control.Feedback type="invalid">{errors.spotAdress}</Form.Control.Feedback>
+          </Form.Group>
+        </Row>
+      </fieldset>
+
+      <fieldset className="mb-4">
+        <legend className="h5">Fréquentation observée</legend>
+        <Row>
+          {COUNT_FIELDS.map(([field, label]) => (
+            <Form.Group key={field} as={Col} xs={6} md={3} className="mb-3" controlId={field}>
+              <Form.Label>{label}</Form.Label>
+              <Form.Control
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100000}
+                step={1}
+                value={values[field]}
+                isInvalid={Boolean(errors[field])}
+                onChange={(e) => set(field, e.target.value)}
+              />
+              <Form.Control.Feedback type="invalid">{errors[field]}</Form.Control.Feedback>
+            </Form.Group>
+          ))}
+        </Row>
+      </fieldset>
+
+      {loadError && <ErrorState message={loadError} onRetry={loadProducts} />}
+      {!products && !loadError && <LoadingState label="Chargement des produits…" />}
+      {products && (
+        <Row>
+          <Col xs={12} md={6}>
+            <fieldset className="mb-4">
+              <legend className="h5">Produits que j'ai utilisés</legend>
+              {used.map((p) => (
+                <Form.Check
+                  key={p.id}
+                  id={`utilise-${p.id}`}
+                  label={p.name}
+                  checked={values.products.includes(p.name)}
+                  onChange={(e) => toggle("products", p.name, e.target.checked)}
+                />
+              ))}
+            </fieldset>
+          </Col>
+          <Col xs={12} md={6}>
+            <fieldset className="mb-4">
+              <legend className="h5">Pollutions que j'ai observées</legend>
+              {detected.map((p) => (
+                <Form.Check
+                  key={p.id}
+                  id={`detecte-${p.id}`}
+                  label={p.name}
+                  checked={values.detectedProducts.includes(p.name)}
+                  onChange={(e) => toggle("detectedProducts", p.name, e.target.checked)}
+                />
+              ))}
+              {values.detectedProducts.includes(OTHER_PRODUCT) && (
+                <Form.Group className="mt-2" controlId="detectedOther">
+                  <Form.Label>Précisez « Autre »</Form.Label>
+                  <Form.Control
+                    value={values.detectedOther}
+                    maxLength={255}
+                    isInvalid={Boolean(errors.detectedOther)}
+                    onChange={(e) => set("detectedOther", e.target.value)}
+                  />
+                  <Form.Control.Feedback type="invalid">
+                    {errors.detectedOther}
+                  </Form.Control.Feedback>
+                </Form.Group>
+              )}
+            </fieldset>
+          </Col>
+        </Row>
+      )}
+
+      <Button type="submit" disabled={sending} className="px-4">
+        {sending && <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />}
+        Enregistrer la session
+      </Button>
+    </Form>
+  );
+}

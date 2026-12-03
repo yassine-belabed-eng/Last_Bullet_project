@@ -1,6 +1,6 @@
 # SurfClean, par l'équipe BigEight
 
-![surfCleanLogo](public/images/surfCleanLogo.png)
+![Logo SurfClean](client/src/assets/surfclean-logo.png)
 
 ## SurfClean, l'application pour les surfeurs qui veulent être propres
 

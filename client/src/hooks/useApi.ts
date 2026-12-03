@@ -1,0 +1,28 @@
+import { useCallback, useEffect, useState } from "react";
+import { errorMessage } from "../utils/messages";
+
+/** Charge une ressource de l'API, avec états de chargement et d'erreur. */
+export function useApi<T>(load: () => Promise<T>) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    load()
+      .then((d) => active && setData(d))
+      .catch((err) => active && setError(errorMessage(err)))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+    // load est une fonction stable de l'objet api
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt]);
+
+  const retry = useCallback(() => setAttempt((a) => a + 1), []);
+  return { data, error, loading, retry };
+}
