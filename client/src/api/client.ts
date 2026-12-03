@@ -1,5 +1,8 @@
 import type {
   ActivityPayload,
+  AttendanceBySpotRecord,
+  PollutionComment,
+  StatsFilter,
   FieldError,
   Product,
   ProductsBySpotRecord,
@@ -64,6 +67,16 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   return data as T;
 }
 
+/** Filtres des statistiques -> chaîne de requête (« ?spotId=3&from=... »). */
+export function statsQuery(f: StatsFilter = {}): string {
+  const params = new URLSearchParams();
+  if (f.spotId) params.set("spotId", String(f.spotId));
+  if (f.from) params.set("from", f.from);
+  if (f.to) params.set("to", f.to);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
 /** Fonctions typées pour chaque route utilisée par le frontend. */
 export const api = {
   me: (signal?: AbortSignal) => apiFetch<{ user: User }>("/auth/me", { signal }),
@@ -95,9 +108,16 @@ export const api = {
     }),
   deleteActivity: (id: number) => apiFetch<void>(`/activities/${id}`, { method: "DELETE" }),
 
-  sessionsByMonth: () => apiFetch<{ records: SessionsByMonthRecord[] }>("/stats/sessions-by-month"),
-  productsBySpot: () => apiFetch<{ records: ProductsBySpotRecord[] }>("/stats/products-by-spot"),
-  productsByUser: () => apiFetch<{ records: ProductsByUserRecord[] }>("/stats/products-by-user"),
+  sessionsByMonth: (f?: StatsFilter) =>
+    apiFetch<{ records: SessionsByMonthRecord[] }>(`/stats/sessions-by-month${statsQuery(f)}`),
+  productsBySpot: (f?: StatsFilter) =>
+    apiFetch<{ records: ProductsBySpotRecord[] }>(`/stats/products-by-spot${statsQuery(f)}`),
+  productsByUser: (f?: StatsFilter) =>
+    apiFetch<{ records: ProductsByUserRecord[] }>(`/stats/products-by-user${statsQuery(f)}`),
+  attendanceBySpot: (f?: StatsFilter) =>
+    apiFetch<{ records: AttendanceBySpotRecord[] }>(`/stats/attendance-by-spot${statsQuery(f)}`),
+  pollutionComments: (f?: StatsFilter) =>
+    apiFetch<{ comments: PollutionComment[] }>(`/stats/pollution-comments${statsQuery(f)}`),
 };
 
 /** URL de l'export CSV (téléchargé avec le cookie de session). */

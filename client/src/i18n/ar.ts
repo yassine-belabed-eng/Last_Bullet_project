@@ -199,6 +199,22 @@ export const ar: Messages = {
     userFilterLabel: "المشارك",
     usedDatasetLabel: "منتجات مستعملة",
     detectedDatasetLabel: "تلوث ملاحَظ",
+    filtersLabel: "تصفية الإحصائيات",
+    filterSpot: "الشاطئ",
+    filterFrom: "من",
+    filterTo: "إلى",
+    resetFilters: "إعادة الضبط",
+    filtersInvalid: "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
+    attendanceTitle: "الإقبال حسب الشاطئ",
+    attendanceDesc:
+      "السبّاحون والقوارب (صيد، نزهة، شراعية) كما أحصاها المشاركون، مجمّعة على كل الحصص.",
+    bathersLabel: "السبّاحون",
+    boatsLabel: "القوارب",
+    commentsTitle: "توضيحات حول التلوث",
+    commentsDesc:
+      "أوصاف حرّة قدّمها المشاركون للتلوث من نوع « أخرى »، تُنشر بعد مراجعتها من قبل الإشراف.",
+    commentsEmpty: "لا توجد توضيحات منشورة لهذه المرشّحات.",
+    commentsLimit: "تُعرض أحدث 50 توضيحًا.",
     dataDisclaimer:
       "ملاحظة: تعتمد هذه الرسوم البيانية حصريًا على تصريحات المجتمع (أو بيانات العرض التجريبية عند الاقتضاء) ولا تُعوّض التحاليل الرسمية لجودة المياه.",
   },

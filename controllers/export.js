@@ -35,7 +35,9 @@ export async function exportActivities(req, res) {
                 FROM UsedProduct u JOIN Product p ON p.pr_id = u.pr_id
                WHERE u.ac_id = a.ac_id) AS used,
              (SELECT GROUP_CONCAT(
-                       IF(d.dp_comment IS NULL OR d.dp_comment = '', p.pr_name,
+                       -- commentaire libre exporté seulement s'il est publié (modération)
+                       IF(d.dp_comment IS NULL OR d.dp_comment = '' OR d.dp_comment_status <> 'publie',
+                          p.pr_name,
                           CONCAT(p.pr_name, ' (', d.dp_comment, ')'))
                        ORDER BY p.pr_name SEPARATOR ', ')
                 FROM DetectedProduct d JOIN Product p ON p.pr_id = d.pr_id

@@ -48,3 +48,9 @@ export function nowDate12(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${todayIso(now).replace(/-/g, "")}${pad(now.getHours())}${pad(now.getMinutes())}`;
 }
+
+/** "2023-06-01" -> "01/06/2023" */
+export function formatIsoDay(value: string): string {
+  const [y, m, d] = value.split("-");
+  return `${d}/${m}/${y}`;
+}

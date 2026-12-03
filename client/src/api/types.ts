@@ -64,6 +64,30 @@ export interface ProductsByUserRecord {
   count: number;
 }
 
+export interface AttendanceBySpotRecord {
+  spotId: number;
+  spot: string;
+  sessions: number;
+  bathers: number;
+  fishingBoats: number;
+  pleasureBoats: number;
+  sailBoats: number;
+}
+
+export interface PollutionComment {
+  spotId: number;
+  spot: string;
+  date: string;
+  comment: string;
+}
+
+/** Filtres communs des statistiques (dates au format AAAA-MM-JJ). */
+export interface StatsFilter {
+  spotId?: number;
+  from?: string;
+  to?: string;
+}
+
 /** Activité de l'utilisateur connecté (GET /activities/mine et /activities/:id). */
 export interface MyActivity {
   id: number;

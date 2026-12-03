@@ -44,6 +44,8 @@ CREATE TABLE `DetectedProduct` (
   `ac_id` int(11) NOT NULL,
   `pr_id` int(11) NOT NULL,
   `dp_comment` varchar(255),
+  -- modération : un commentaire n'est affiché publiquement qu'une fois « publie »
+  `dp_comment_status` ENUM('en_attente', 'publie', 'rejete') NOT NULL DEFAULT 'en_attente',
   PRIMARY KEY (`ac_id`, `pr_id`)
 );
 ALTER TABLE `Activity`

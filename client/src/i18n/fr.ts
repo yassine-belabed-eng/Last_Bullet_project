@@ -205,6 +205,22 @@ export const fr: Messages = {
     userFilterLabel: "Surfeur",
     usedDatasetLabel: "Produits utilisés",
     detectedDatasetLabel: "Pollutions observées",
+    filtersLabel: "Filtrer les statistiques",
+    filterSpot: "Plage",
+    filterFrom: "Du",
+    filterTo: "Au",
+    resetFilters: "Réinitialiser",
+    filtersInvalid: "La date de fin doit être après la date de début.",
+    attendanceTitle: "Fréquentation par plage",
+    attendanceDesc:
+      "Baigneurs et bateaux (pêche, plaisance, voile) comptés par les participants, cumulés sur les sessions.",
+    bathersLabel: "Baigneurs",
+    boatsLabel: "Bateaux",
+    commentsTitle: "Précisions sur les pollutions",
+    commentsDesc:
+      "Descriptions libres données par les participants pour la pollution « Autre », publiées après relecture par la modération.",
+    commentsEmpty: "Aucune précision publiée pour ces filtres.",
+    commentsLimit: "Les 50 plus récentes sont affichées.",
     dataDisclaimer:
       "Note : ces graphiques reposent exclusivement sur les déclarations de la communauté (et les données de démonstration le cas échéant) et ne remplacent pas des analyses officielles de la qualité des eaux.",
   },

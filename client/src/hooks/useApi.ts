@@ -2,32 +2,39 @@ import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
 
-/** Charge une ressource de l'API, avec états de chargement et d'erreur. */
-export function useApi<T>(load: () => Promise<T>) {
+interface Result<T> {
+  key: string;
+  data: T | null;
+  error: unknown;
+}
+
+/**
+ * Charge une ressource de l'API, avec états de chargement et d'erreur.
+ * `deps` : valeurs (sérialisables) dont le changement relance le chargement,
+ * par exemple les filtres. Les données d'une requête précédente ne sont
+ * jamais affichées pour de nouveaux filtres.
+ */
+export function useApi<T>(load: () => Promise<T>, deps: readonly unknown[] = []) {
   const { t } = useI18n();
-  const [data, setData] = useState<T | null>(null);
-  const [rawError, setRawError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify([attempt, ...deps]);
+  const [result, setResult] = useState<Result<T>>({ key: "", data: null, error: null });
 
   useEffect(() => {
     let active = true;
     load()
-      .then((d) => active && setData(d))
-      .catch((err) => active && setRawError(err))
-      .finally(() => active && setLoading(false));
+      .then((data) => active && setResult({ key, data, error: null }))
+      .catch((error) => active && setResult({ key, data: null, error }));
     return () => {
       active = false;
     };
-    // load est une fonction stable de l'objet api
+    // load dépend des mêmes valeurs que key
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt]);
+  }, [key]);
 
-  const retry = useCallback(() => {
-    setLoading(true);
-    setRawError(null);
-    setAttempt((a) => a + 1);
-  }, []);
-  const error = rawError ? errorMessage(rawError, t.errors) : null;
+  const retry = useCallback(() => setAttempt((a) => a + 1), []);
+  const loading = result.key !== key;
+  const data = loading ? null : result.data;
+  const error = !loading && result.error ? errorMessage(result.error, t.errors) : null;
   return { data, error, loading, retry };
 }

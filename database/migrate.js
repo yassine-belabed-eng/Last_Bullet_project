@@ -8,6 +8,8 @@
 //  3. table DetectedProduct
 //  4. Spot.sp_slug (nom normalisé, unique) : évite « La Marsa » / « la marsa »
 //  5. suppression de User.us_age (minimisation des données, v2.0.0)
+//  6. DetectedProduct.dp_comment_status : modération des commentaires libres
+//     avant publication (les commentaires existants restent « en_attente »)
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import db from "./database.js";
@@ -126,6 +128,16 @@ export async function migrate(database = db) {
   if (await columnExists(database, "User", "us_age")) {
     await database.query("ALTER TABLE User DROP COLUMN us_age");
     log.push("User.us_age supprimée (âges effacés)");
+  }
+
+  // 6. Statut de modération des commentaires : aucun commentaire existant
+  // n'est publié sans relecture
+  if (!(await columnExists(database, "DetectedProduct", "dp_comment_status"))) {
+    await database.query(
+      `ALTER TABLE DetectedProduct ADD COLUMN dp_comment_status
+       ENUM('en_attente', 'publie', 'rejete') NOT NULL DEFAULT 'en_attente'`,
+    );
+    log.push("DetectedProduct.dp_comment_status ajoutée (commentaires existants en attente)");
   }
 
   return log;

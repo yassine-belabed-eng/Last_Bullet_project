@@ -256,3 +256,9 @@ fieldset legend {
   right: auto !important;
   left: 0 !important;
 }
+
+/* Commentaires libres : retours à la ligne des mots très longs */
+.sc-comment {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

@@ -23,7 +23,7 @@ export default function EditActivity() {
   const { notify } = useToast();
   const navigate = useNavigate();
   // Le serveur renvoie 404 si l'activité appartient à un autre utilisateur
-  const { data, error, retry } = useApi(() => api.myActivity(id));
+  const { data, error, retry } = useApi(() => api.myActivity(id), [id]);
   const initialValues = data ? activityToFormValues(data.activity) : null;
 
   const back = (

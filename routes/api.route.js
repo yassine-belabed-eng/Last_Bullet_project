@@ -5,7 +5,13 @@ import activitiesRouter from "./activities.router.js";
 import { status, health, statsActivities } from "../controllers/api.js";
 import { listSpots } from "../controllers/spot.js";
 import { listProducts } from "../controllers/product.js";
-import { productsBySpot, productsByUser, sessionsByMonth } from "../controllers/stats.js";
+import {
+  attendanceBySpot,
+  pollutionComments,
+  productsBySpot,
+  productsByUser,
+  sessionsByMonth,
+} from "../controllers/stats.js";
 
 /** Routeur de l'API JSON, monté sur /api/v1. */
 const apiRouter = express.Router();
@@ -20,6 +26,9 @@ apiRouter.get("/stats/activities", statsActivities);
 apiRouter.get("/stats/products-by-spot", productsBySpot);
 apiRouter.get("/stats/products-by-user", productsByUser);
 apiRouter.get("/stats/sessions-by-month", sessionsByMonth);
+// Filtres communs : ?spotId=&from=AAAA-MM-JJ&to=AAAA-MM-JJ
+apiRouter.get("/stats/attendance-by-spot", attendanceBySpot);
+apiRouter.get("/stats/pollution-comments", pollutionComments);
 
 apiRouter.get("/spots", listSpots);
 apiRouter.get("/products", listProducts);

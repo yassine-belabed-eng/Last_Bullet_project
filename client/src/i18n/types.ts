@@ -176,6 +176,20 @@ export interface Messages {
     userFilterLabel: string;
     usedDatasetLabel: string;
     detectedDatasetLabel: string;
+    filtersLabel: string;
+    filterSpot: string;
+    filterFrom: string;
+    filterTo: string;
+    resetFilters: string;
+    filtersInvalid: string;
+    attendanceTitle: string;
+    attendanceDesc: string;
+    bathersLabel: string;
+    boatsLabel: string;
+    commentsTitle: string;
+    commentsDesc: string;
+    commentsEmpty: string;
+    commentsLimit: string;
     dataDisclaimer: string;
   };
   chart: {

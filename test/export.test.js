@@ -5,6 +5,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../app.js";
 import { useFakeDb } from "./fakeDb.js";
+import { sessionCookie } from "./helpers.js";
 import { csvCell, toCsv } from "../utils/csv.js";
 
 test("csvCell échappe séparateurs, guillemets et formules", () => {
@@ -71,4 +72,10 @@ test("export avec token : CSV des activités sans données personnelles", async 
     "1;La Marsa;'=cmd|' /C calc'!A0;2020-03-08 10:00;2020-03-08 14:00;7;2;1;5;Crème solaire, Essence;\"Autre (Filet; pêche)\"",
   );
   assert.ok(!res.text.includes("@"), "aucun email");
+});
+
+test("export : le commentaire libre n'est exporté que s'il est publié", async () => {
+  const state = useFakeDb([[/FROM Activity a/, () => []]]);
+  await request(app).get("/api/v1/activities/export").set("Cookie", sessionCookie("a@b.fr"));
+  assert.match(state.calls[0].sql, /d\.dp_comment_status <> 'publie'/);
 });
