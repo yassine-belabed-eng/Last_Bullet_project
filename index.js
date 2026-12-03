@@ -2,6 +2,15 @@
 import "dotenv/config";
 import app from "./app.js";
 import db from "./database/database.js";
+import { checkConfig } from "./config.js";
+
+const problems = checkConfig();
+if (problems.length) {
+  console.error("Configuration invalide, démarrage annulé :");
+  problems.forEach((p) => console.error(` - ${p}`));
+  console.error("Voir .env.example et la section Installation du README.");
+  process.exit(1);
+}
 
 const PORT = process.env.PORT || 12000;
 app.listen(PORT, function () {
