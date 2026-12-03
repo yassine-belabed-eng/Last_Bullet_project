@@ -67,6 +67,10 @@ interface Props {
   onRetry?: () => void;
   horizontal?: boolean;
   emptyMessage?: string;
+  /** Séries côte à côte au lieu d'empilées (grandeurs qui ne s'additionnent pas). */
+  grouped?: boolean;
+  /** En-tête de la première colonne de la vue tableau. */
+  categoryLabel?: string;
 }
 
 /** Carte contenant un graphique en barres, avec une vue tableau équivalente. */
@@ -80,11 +84,14 @@ export default function ChartCard({
   onRetry,
   horizontal = false,
   emptyMessage,
+  grouped = false,
+  categoryLabel,
 }: Props) {
   const { t } = useI18n();
   const [showTable, setShowTable] = useState(false);
   const titleId = useId();
   const multi = (data?.datasets.length ?? 0) > 1;
+  const stacked = multi && !grouped;
   const empty = !data || data.labels?.length === 0;
 
   const options: ChartOptions<"bar"> = {
@@ -97,9 +104,9 @@ export default function ChartCard({
       tooltip: { intersect: false, mode: "index" },
     },
     scales: {
-      [horizontal ? "y" : "x"]: { stacked: multi, grid: { display: false } },
+      [horizontal ? "y" : "x"]: { stacked, grid: { display: false } },
       [horizontal ? "x" : "y"]: {
-        stacked: multi,
+        stacked,
         beginAtZero: true,
         ticks: { precision: 0 },
         grid: { color: "#e5e7eb" },
@@ -109,7 +116,8 @@ export default function ChartCard({
   };
 
   const rows = data?.labels?.length ?? 0;
-  const height = horizontal ? Math.max(200, rows * 34 + 60) : 300;
+  const barsPerRow = grouped ? (data?.datasets.length ?? 1) : 1;
+  const height = horizontal ? Math.max(200, rows * 26 * barsPerRow + 70) : 300;
 
   return (
     <Card className="sc-chart-card h-100 shadow-sm" as="section" aria-labelledby={titleId}>
@@ -150,7 +158,9 @@ export default function ChartCard({
             <Table size="sm" striped responsive className="mb-0" aria-labelledby={titleId}>
               <thead>
                 <tr>
-                  <th scope="col">{horizontal ? t.chart.colProduct : t.chart.colPeriod}</th>
+                  <th scope="col">
+                    {categoryLabel ?? (horizontal ? t.chart.colProduct : t.chart.colPeriod)}
+                  </th>
                   {data.datasets.map((ds) => (
                     <th scope="col" key={ds.label} className="text-end">
                       {ds.label}

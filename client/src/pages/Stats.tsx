@@ -372,6 +372,8 @@ export default function Stats() {
             title={t.stats.attendanceTitle}
             description={t.stats.attendanceDesc}
             horizontal
+            grouped
+            categoryLabel={t.stats.filterSpot}
             data={attendanceData}
             loading={attendance.loading}
             error={attendance.error}
