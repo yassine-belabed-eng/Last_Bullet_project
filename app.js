@@ -4,7 +4,9 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import { corsOrigins } from "./config.js";
+import { checkOrigin } from "./middleware/origin.js";
 
 import apiRouter from "./routes/api.route.js";
 import pageRouter from "./routes/pages.router.js";
@@ -37,7 +39,8 @@ app.use(
 );
 app.disable("x-powered-by");
 
-app.use(cors({ origin: corsOrigins() }));
+app.use(cors({ origin: corsOrigins(), credentials: true }));
+app.use(cookieParser());
 app.use(express.json({ limit: "100kb" }));
 
 // Configuration d'express pour utiliser le répertoire "public"
@@ -50,6 +53,7 @@ app.use(
   )
 );
 
+app.use("/api", checkOrigin);
 app.use("/api/v1", apiRouter);
 app.use("/", pageRouter);
 

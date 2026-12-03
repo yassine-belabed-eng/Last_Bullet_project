@@ -1,21 +1,20 @@
 import jwt from "jsonwebtoken";
-import { jwtConfig } from "../config.js";
+import { jwtConfig, SESSION_COOKIE } from "../config.js";
 
 /**
- * Vérifie que la requête porte un token valide
- * (en-tête « Authorization: Bearer <token> »).
+ * Vérifie que la requête porte une session valide : cookie HttpOnly
+ * « sc_session » contenant un JWT signé et non expiré.
  * L'utilisateur authentifié est placé dans req.user = { email }.
  */
 function auth(req, res, next) {
-  const header = req.headers.authorization;
-  const match = typeof header === "string" && header.match(/^Bearer (\S+)$/);
-  if (!match) {
+  const token = req.cookies && req.cookies[SESSION_COOKIE];
+  if (typeof token !== "string" || !token) {
     res.status(401).json({ code: "UNAUTHORIZED_CONNECTION" });
     return;
   }
 
   try {
-    const decodedToken = jwt.verify(match[1], jwtConfig.secret, {
+    const decodedToken = jwt.verify(token, jwtConfig.secret, {
       algorithms: [jwtConfig.algorithm],
     });
     if (typeof decodedToken.userEmail !== "string") {

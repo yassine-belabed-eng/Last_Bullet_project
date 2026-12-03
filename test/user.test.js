@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import app from "../app.js";
 import { useFakeDb, allSql } from "./fakeDb.js";
 import { hashPassword, isBcryptHash } from "../utils/password.js";
+import { sessionFromResponse } from "./helpers.js";
 
 const validSignup = {
   userFirstName: "Camille",
@@ -32,21 +33,33 @@ function userTable(users = {}) {
       },
     ],
     [
-      /SELECT us_password FROM User WHERE us_email = \?/,
-      ([email]) => (email in users ? [{ us_password: users[email].password }] : []),
+      /SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = \?/,
+      ([email]) =>
+        email in users
+          ? [
+              {
+                us_password: users[email].password,
+                us_firstname: users[email].firstname,
+                us_lastname: users[email].lastname,
+              },
+            ]
+          : [],
     ],
   ]);
 }
 
 describe("inscription (POST /api/v1/auth/signup)", () => {
-  test("crée le compte avec un mot de passe haché et renvoie un token", async () => {
+  test("crée le compte avec un mot de passe haché et ouvre la session", async () => {
     const users = {};
     userTable(users);
 
     const res = await request(app).post("/api/v1/auth/signup").send(validSignup);
 
     assert.equal(res.status, 200);
-    assert.ok(res.body.token);
+    assert.ok(sessionFromResponse(res), "cookie de session posé");
+    assert.deepEqual(res.body, {
+      user: { email: "camille@example.fr", firstName: "Camille", lastName: "Martin" },
+    });
     const stored = users["camille@example.fr"];
     assert.ok(stored, "l'utilisateur est inséré");
     assert.notEqual(stored.password, validSignup.userPassword);
@@ -130,7 +143,7 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
 });
 
 describe("connexion (POST /api/v1/auth/login)", () => {
-  test("renvoie un token signé qui expire", async () => {
+  test("pose un cookie de session HttpOnly avec un token qui expire", async () => {
     userTable({
       "camille@example.fr": { password: await hashPassword("motdepasse123") },
     });
@@ -140,7 +153,11 @@ describe("connexion (POST /api/v1/auth/login)", () => {
       .send({ userEmail: "camille@example.fr", userPassword: "motdepasse123" });
 
     assert.equal(res.status, 200);
-    const payload = jwt.verify(res.body.token, process.env.PRIVATE_TOKEN_KEY);
+    const session = sessionFromResponse(res);
+    assert.match(session.raw, /HttpOnly/i);
+    assert.match(session.raw, /SameSite=Strict/i);
+    assert.equal(res.body.token, undefined, "plus de token dans le JSON");
+    const payload = jwt.verify(session.token, process.env.PRIVATE_TOKEN_KEY);
     assert.equal(payload.userEmail, "camille@example.fr");
     assert.ok(payload.exp, "le token a une expiration");
     assert.ok(payload.exp - payload.iat <= 2 * 3600);
@@ -209,7 +226,7 @@ describe("injection SQL", () => {
     assert.equal(state.calls.length, 1);
     assert.equal(
       state.calls[0].sql,
-      "SELECT us_password FROM User WHERE us_email = ?"
+      "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?"
     );
     assert.deepEqual(state.calls[0].values, [malicious]);
     assert.ok(!allSql(state).includes("OR'1'"), "entrée absente du SQL");

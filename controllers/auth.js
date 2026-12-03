@@ -1,5 +1,4 @@
-import jwt from "jsonwebtoken";
-import { jwtConfig } from "../config.js";
+import { setSessionCookie, clearSessionCookie } from "../utils/session.js";
 import db from "../database/database.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import { string, email, password, integer } from "../middleware/validate.js";
@@ -77,7 +76,7 @@ User.login = async function (req, res) {
 
   try {
     const sqlres = await db.query(
-      "SELECT us_password FROM User WHERE us_email = ?",
+      "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?",
       [userEmail]
     );
     // Même réponse (et même temps de calcul bcrypt) que le compte existe
@@ -89,16 +88,47 @@ User.login = async function (req, res) {
       return;
     }
 
-    res.status(200).json({
-      token: jwt.sign({ userEmail: userEmail }, jwtConfig.secret, {
-        algorithm: jwtConfig.algorithm,
-        expiresIn: jwtConfig.expiresIn,
-      }),
-    });
+    setSessionCookie(res, userEmail);
+    res.status(200).json({ user: publicUser(userEmail, sqlres[0]) });
   } catch (err) {
     console.error("Erreur lors de la connexion :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
   }
 };
+
+/** GET /api/v1/auth/me : utilisateur de la session, ou 401. */
+User.me = async function (req, res) {
+  try {
+    const rows = await db.query(
+      "SELECT us_firstname, us_lastname FROM User WHERE us_email = ?",
+      [req.user.email]
+    );
+    if (!rows[0]) {
+      // Compte supprimé depuis l'ouverture de la session
+      clearSessionCookie(res);
+      res.status(401).json({ code: "UNAUTHORIZED_CONNECTION" });
+      return;
+    }
+    res.status(200).json({ user: publicUser(req.user.email, rows[0]) });
+  } catch (err) {
+    console.error("Erreur auth/me :", err.code || err.message);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+};
+
+/** POST /api/v1/auth/logout : ferme la session. */
+User.logout = function (req, res) {
+  clearSessionCookie(res);
+  res.status(204).end();
+};
+
+/** Données de l'utilisateur renvoyées au client (jamais le mot de passe). */
+function publicUser(email, row) {
+  return {
+    email,
+    firstName: row.us_firstname,
+    lastName: row.us_lastname,
+  };
+}
 
 export default User;

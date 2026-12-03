@@ -46,7 +46,7 @@ test("export avec token : CSV des activités sans données personnelles", async 
 
   const res = await request(app)
     .get("/api/v1/activities/export")
-    .set("Authorization", `Bearer ${token}`);
+    .set("Cookie", `sc_session=${token}`);
 
   assert.equal(res.status, 200);
   assert.match(res.headers["content-type"], /text\/csv/);

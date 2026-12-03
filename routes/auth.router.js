@@ -7,6 +7,7 @@ import UserController, {
 } from "../controllers/auth.js";
 import { validateBody } from "../middleware/validate.js";
 import { authRateLimit } from "../middleware/rateLimit.js";
+import auth from "../middleware/auth.middleware.js";
 
 const authRouter = express.Router();
 const limiter = authRateLimit();
@@ -23,5 +24,8 @@ authRouter.post(
   validateBody(loginSchema),
   UserController.login
 );
+
+authRouter.get("/me", auth, UserController.me);
+authRouter.post("/logout", UserController.logout);
 
 export default authRouter;

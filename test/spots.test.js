@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { slugify } from "../utils/slug.js";
 import { migrate } from "../database/migrate.js";
 import request from "supertest";
-import jwt from "jsonwebtoken";
+import { sessionCookie } from "./helpers.js";
 import app from "../app.js";
 import { useFakeDb } from "./fakeDb.js";
 
@@ -44,9 +44,7 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
   assert.ok(log.some((l) => l.includes("spot n°2") && l.includes("doublon")));
 });
 
-const bearer = () =>
-  "Bearer " +
-  jwt.sign({ userEmail: "a@b.fr" }, process.env.PRIVATE_TOKEN_KEY, { expiresIn: "1h" });
+const session = () => sessionCookie("a@b.fr");
 
 const activity = {
   dateBegin: "202306011000",
@@ -81,7 +79,7 @@ test("ajout d'activité : « saint malo » réutilise le spot « Saint-Malo »",
   const { spotsInserted, state } = spotDb({ "saint-malo": 7 });
   const res = await request(app)
     .post("/api/v1/activities")
-    .set("Authorization", bearer())
+    .set("Cookie", session())
     .send({ ...activity, spotName: "saint malo" });
   assert.equal(res.status, 200);
   assert.equal(spotsInserted.length, 0);
@@ -93,7 +91,7 @@ test("ajout d'activité : un nouveau spot est créé avec son slug", async () =>
   const { spotsInserted } = spotDb({});
   const res = await request(app)
     .post("/api/v1/activities")
-    .set("Authorization", bearer())
+    .set("Cookie", session())
     .send({ ...activity, spotName: "Plage de l'Écluse" });
   assert.equal(res.status, 200);
   assert.deepEqual(spotsInserted, [
@@ -105,7 +103,7 @@ test("ajout d'activité : un nom de spot sans lettre ni chiffre est refusé", as
   spotDb({});
   const res = await request(app)
     .post("/api/v1/activities")
-    .set("Authorization", bearer())
+    .set("Cookie", session())
     .send({ ...activity, spotName: "---" });
   assert.equal(res.status, 400);
   assert.equal(res.body.fields[0].field, "spotName");

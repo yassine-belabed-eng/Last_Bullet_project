@@ -33,13 +33,22 @@ export const jwtConfig = {
   algorithm: "HS256",
 };
 
+/** Nom du cookie de session (JWT, HttpOnly). */
+export const SESSION_COOKIE = "sc_session";
+
+/** Vrai en production (NODE_ENV=production). */
+export function isProduction(env = process.env) {
+  return env.NODE_ENV === "production";
+}
+
 /**
- * Origines autorisées pour le CORS (CORS_ORIGIN, séparées par des virgules).
- * Le frontend est servi par la même application : seules les origines
- * listées ici peuvent appeler l'API depuis un autre site.
+ * Origines autorisées (CORS_ORIGIN, séparées par des virgules).
+ * Par défaut : le serveur Vite de développement (5173) et l'application
+ * elle-même. Sert au CORS et à la vérification de l'en-tête Origin.
  */
 export function corsOrigins(env = process.env) {
-  return (env.CORS_ORIGIN || `http://localhost:${env.PORT || 12000}`)
+  const defaults = `http://localhost:5173,http://localhost:${env.PORT || 12000}`;
+  return (env.CORS_ORIGIN || defaults)
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);

@@ -63,11 +63,20 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     assert.equal(state.calls.length, 0);
   });
 
-  test("en-tête mal formé : 401", async () => {
+  test("en-tête Authorization: Bearer n'est plus accepté : 401", async () => {
     activityDb();
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", tokenFor("a@b.fr")) // sans « Bearer »
+      .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
+      .send(validActivity);
+    assert.equal(res.status, 401);
+  });
+
+  test("cookie de session vide : 401", async () => {
+    activityDb();
+    const res = await request(app)
+      .post("/api/v1/activities")
+      .set("Cookie", "sc_session=")
       .send(validActivity);
     assert.equal(res.status, 401);
   });
@@ -76,7 +85,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     activityDb();
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", `Bearer ${tokenFor("a@b.fr", {}, "une-autre-cle-pas-la-bonne-000000")}`)
+      .set("Cookie", `sc_session=${tokenFor("a@b.fr", {}, "une-autre-cle-pas-la-bonne-000000")}`)
       .send(validActivity);
     assert.equal(res.status, 401);
   });
@@ -89,7 +98,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     );
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", `Bearer ${expired}`)
+      .set("Cookie", `sc_session=${expired}`)
       .send(validActivity);
     assert.equal(res.status, 401);
   });
@@ -99,7 +108,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     const unsigned = jwt.sign({ userEmail: "a@b.fr" }, null, { algorithm: "none" });
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", `Bearer ${unsigned}`)
+      .set("Cookie", `sc_session=${unsigned}`)
       .send(validActivity);
     assert.equal(res.status, 401);
   });
@@ -108,7 +117,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     const { inserted } = activityDb();
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", `Bearer ${tokenFor("vrai@example.fr")}`)
+      .set("Cookie", `sc_session=${tokenFor("vrai@example.fr")}`)
       .send({ ...validActivity, userEmail: "usurpation@example.fr" });
 
     assert.equal(res.status, 200);
@@ -121,7 +130,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     activityDb();
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
+      .set("Cookie", `sc_session=${tokenFor("a@b.fr")}`)
       .send({ ...validActivity, dateEnd: "202306010900" });
     assert.equal(res.status, 400);
     assert.equal(res.body.fields[0].field, "dateEnd");
@@ -131,7 +140,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     const { inserted } = activityDb();
     const res = await request(app)
       .post("/api/v1/activities")
-      .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
+      .set("Cookie", `sc_session=${tokenFor("a@b.fr")}`)
       .send({
         ...validActivity,
         products: ["Crème solaire", "Essence"],
@@ -156,7 +165,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
     ]) {
       const res = await request(app)
         .post("/api/v1/activities")
-        .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
+        .set("Cookie", `sc_session=${tokenFor("a@b.fr")}`)
         .send({ ...validActivity, ...body });
       assert.equal(res.status, 400, JSON.stringify(body));
       assert.equal(res.body.code, "INVALID_FIELD");
