@@ -2,7 +2,6 @@
 import express from "express";
 import db from "./database/database.js";
 import cors from "cors";
-import bodyParser from "body-parser";
 import dotenv from "dotenv";
 
 import userRouter from "./routes/user.router.js";
@@ -15,7 +14,7 @@ dotenv.config();
 const app = express();
 
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json({ limit: "100kb" }));
 
 // Configuration d'express pour utiliser le répertoire "public"
 app.use(express.static("public"));
