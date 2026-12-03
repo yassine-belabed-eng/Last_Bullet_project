@@ -1,6 +1,7 @@
 // Construction de l'application Express (sans démarrer le serveur,
 // pour pouvoir la tester avec supertest).
 import express from "express";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import helmet from "helmet";
 import { corsOrigins } from "./config.js";
@@ -43,6 +44,13 @@ app.use(express.json({ limit: "100kb" }));
 
 // Configuration d'express pour utiliser le répertoire "public"
 app.use(express.static("public"));
+// Chart.js servi localement (pas de CDN supplémentaire dans la CSP)
+app.use(
+  "/vendor/chart.js",
+  express.static(
+    fileURLToPath(new URL("./node_modules/chart.js/dist/", import.meta.url))
+  )
+);
 
 app.use("/activity", activityRouter);
 app.use("/user", userRouter);

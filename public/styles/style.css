@@ -554,3 +554,75 @@ body {
     width: 100%;
   }
 }
+
+/* Page de statistiques (palette de graphiques : voir public/js/data.js) */
+#statsPage {
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --border: rgba(11, 11, 11, 0.1);
+  margin-bottom: 140px; /* le pied de page est fixe */
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.viz-card {
+  background: var(--surface-1);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.viz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.viz-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.viz-subtitle,
+.viz-filter,
+.viz-empty {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+.viz-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.viz-filter select {
+  min-width: 180px;
+}
+.viz-canvas {
+  position: relative;
+  height: 320px;
+}
+.viz-table summary {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.viz-table table {
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+#statsPage #stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2%;
+}
+@media (max-width: 767.98px) {
+  .viz-canvas {
+    height: 280px;
+  }
+  #statsPage #stat iframe {
+    width: 100%;
+  }
+}

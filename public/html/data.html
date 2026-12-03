@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -62,23 +62,63 @@
     </header>
     <h1>Visualisation de données</h1>
 
-    <div id="stat">
-      <iframe
-        style="border: 0; overflow: hidden"
-        frameborder="0"
-        height="100%"
-        width="58%"
-        src="https://nuit-info-2020.toucantoco.com/embed.html?id=ce270543-404d-4a45-83a0-586720376bd5&height=400px&width=620px"
-      ></iframe>
+    <main class="container mb-5" id="statsPage">
+      <section class="viz-card" aria-labelledby="titreSessions">
+        <h2 id="titreSessions" class="viz-title">Sessions par mois</h2>
+        <p class="viz-subtitle">Nombre d'activités enregistrées, par mois de début.</p>
+        <div class="viz-canvas"><canvas id="chartSessions" role="img" aria-label="Sessions par mois"></canvas></div>
+        <p class="viz-empty" id="emptySessions" hidden>Aucune activité enregistrée pour l'instant.</p>
+        <details class="viz-table"><summary>Voir les données</summary><div id="tableSessions"></div></details>
+      </section>
 
-      <iframe
-        style="border: 0; overflow: hidden"
-        frameborder="0"
-        height="100%"
-        width="38%"
-        src="https://nuit-info-2020.toucantoco.com/embed.html?id=b36cec25-0433-481f-a9a7-34c59419d211&height=auto&width=420px"
-      ></iframe>
-    </div>
+      <section class="viz-card" aria-labelledby="titreSpot">
+        <div class="viz-head">
+          <h2 id="titreSpot" class="viz-title">Produits par spot</h2>
+          <label class="viz-filter">Spot
+            <select id="selectSpot" class="custom-select custom-select-sm"></select>
+          </label>
+        </div>
+        <p class="viz-subtitle">Nombre d'activités où chaque produit a été utilisé ou observé.</p>
+        <div class="viz-canvas"><canvas id="chartSpot" role="img" aria-label="Produits par spot"></canvas></div>
+        <p class="viz-empty" id="emptySpot" hidden>Pas encore de produit déclaré.</p>
+        <details class="viz-table"><summary>Voir les données</summary><div id="tableSpot"></div></details>
+      </section>
+
+      <section class="viz-card" aria-labelledby="titreUser">
+        <div class="viz-head">
+          <h2 id="titreUser" class="viz-title">Produits par utilisateur</h2>
+          <label class="viz-filter">Utilisateur
+            <select id="selectUser" class="custom-select custom-select-sm"></select>
+          </label>
+        </div>
+        <p class="viz-subtitle">Nombre d'activités où chaque produit a été utilisé ou observé.</p>
+        <div class="viz-canvas"><canvas id="chartUser" role="img" aria-label="Produits par utilisateur"></canvas></div>
+        <p class="viz-empty" id="emptyUser" hidden>Pas encore de produit déclaré.</p>
+        <details class="viz-table"><summary>Voir les données</summary><div id="tableUser"></div></details>
+      </section>
+
+      <section class="viz-card" aria-labelledby="titreToucan">
+        <h2 id="titreToucan" class="viz-title">Qualité de l'eau à Saint-Malo (Toucan Toco)</h2>
+        <div id="stat">
+          <iframe
+            title="Qualité de l'eau à Saint-Malo"
+            style="border: 0; overflow: hidden"
+            frameborder="0"
+            height="420"
+            width="58%"
+            src="https://nuit-info-2020.toucantoco.com/embed.html?id=ce270543-404d-4a45-83a0-586720376bd5&height=400px&width=620px"
+          ></iframe>
+          <iframe
+            title="Statistiques Toucan Toco"
+            style="border: 0; overflow: hidden"
+            frameborder="0"
+            height="420"
+            width="38%"
+            src="https://nuit-info-2020.toucantoco.com/embed.html?id=b36cec25-0433-481f-a9a7-34c59419d211&height=auto&width=420px"
+          ></iframe>
+        </div>
+      </section>
+    </main>
 
     <div id="rouge">
       <img
@@ -165,6 +205,8 @@
         document.location.reload();
       }
     </script>
+    <script src="./vendor/chart.js/chart.umd.min.js"></script>
+    <script src="./js/data.js" type="text/javascript"></script>
     <script src="./js/amongus.js" type="text/javascript"></script>
     <script type="text/javascript" src="./js/Sound.js"></script>
     <script
