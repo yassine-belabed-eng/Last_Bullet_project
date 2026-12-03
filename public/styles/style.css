@@ -636,3 +636,9 @@ body {
 .viz-export #exportMessage {
   flex-basis: 100%;
 }
+
+/* Pages longues (formulaire, statistiques) : le body défile, malgré
+   le overflow-y: hidden global utilisé par l'accueil et le jeu. */
+body.page-scroll {
+  overflow-y: auto;
+}
