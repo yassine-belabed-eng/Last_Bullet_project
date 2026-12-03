@@ -7,7 +7,6 @@
 Cette application leur permet, depuis un téléphone ou un ordinateur,
 
 - de s'inscrire et de se connecter,
-- de se divertir en jouant à un jeu similaire à Among Us, customisé selon leur thème préféré et avec une musique spécialement composée
 - de consulter des statistiques sur la qualité de l'eau de leur plage préférée\* ,
 - de consulter les produits récupérés par les autres utilisateurs de Surfclean,
   avec des graphiques (produits par spot, par utilisateur, sessions par mois)

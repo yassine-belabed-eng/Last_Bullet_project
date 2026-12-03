@@ -16,7 +16,7 @@ const app = express();
 // En-têtes de sécurité. La CSP autorise les CDN utilisés par les pages
 // (Bootstrap, jQuery, Chart.js) et les graphiques Toucan Toco embarqués.
 // TODO : 'unsafe-inline' reste nécessaire tant que les pages contiennent
-// des <script> et des onclick inline (jeu Among Us notamment).
+// des <script> et des onclick inline dans les pages HTML.
 const CDN = ["https://cdn.jsdelivr.net", "https://code.jquery.com"];
 app.use(
   helmet({
