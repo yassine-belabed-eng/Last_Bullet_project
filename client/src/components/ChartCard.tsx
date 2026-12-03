@@ -143,8 +143,7 @@ export default function ChartCard({
           !empty &&
           data &&
           (showTable ? (
-            <Table size="sm" striped responsive className="mb-0">
-              <caption className="visually-hidden">{title}</caption>
+            <Table size="sm" striped responsive className="mb-0" aria-labelledby={titleId}>
               <thead>
                 <tr>
                   <th scope="col">{horizontal ? "Produit" : "Période"}</th>

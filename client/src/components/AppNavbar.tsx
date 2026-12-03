@@ -14,9 +14,11 @@ export default function AppNavbar() {
   const navigate = useNavigate();
 
   async function handleLogout() {
+    // Quitte d'abord une éventuelle page protégée (sinon redirection
+    // vers /connexion?retour=…)
+    navigate("/");
     await logout();
     notify("Vous êtes déconnecté.", "info");
-    navigate("/");
   }
 
   return (

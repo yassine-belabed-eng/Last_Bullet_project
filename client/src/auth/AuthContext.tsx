@@ -51,8 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteAccount = useCallback(async (password: string) => {
+    // La session locale est vidée par l'appelant (sessionExpired), après
+    // avoir quitté la page protégée : sinon ProtectedRoute redirigerait
+    // vers /connexion avant la navigation vers l'accueil.
     await api.deleteAccount(password);
-    setUser(null);
   }, []);
 
   const sessionExpired = useCallback(() => setUser(null), []);

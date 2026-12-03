@@ -9,8 +9,9 @@ export interface AuthState {
   login: (email: string, password: string) => Promise<User>;
   signup: (payload: SignupPayload) => Promise<User>;
   logout: () => Promise<void>;
+  /** Supprime le compte côté serveur ; appeler ensuite sessionExpired(). */
   deleteAccount: (password: string) => Promise<void>;
-  /** À appeler quand l'API répond 401 (session expirée). */
+  /** Vide la session locale (401 de l'API, compte supprimé). */
   sessionExpired: () => void;
 }
 
