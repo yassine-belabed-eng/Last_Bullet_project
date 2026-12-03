@@ -70,3 +70,45 @@ describe("vérification de l'origine (CSRF)", () => {
     assert.equal(res.status, 200);
   });
 });
+
+describe("suppression de compte (DELETE /api/v1/auth/me)", () => {
+  async function deletionDb(storedPassword) {
+    const { hashPassword } = await import("../utils/password.js");
+    const hash = await hashPassword(storedPassword);
+    return useFakeDb([
+      [/SELECT us_password FROM User/, () => [{ us_password: hash }]],
+      [/^DELETE FROM/, () => ({ affectedRows: 1 })],
+    ]);
+  }
+
+  test("sans session : 401", async () => {
+    const res = await request(app).delete("/api/v1/auth/me").send({ password: "x" });
+    assert.equal(res.status, 401);
+  });
+
+  test("mauvais mot de passe : 401, rien n'est supprimé", async () => {
+    const state = await deletionDb("motdepasse123");
+    const res = await request(app)
+      .delete("/api/v1/auth/me")
+      .set("Cookie", sessionCookie("camille@example.fr"))
+      .send({ password: "faux" });
+    assert.equal(res.status, 401);
+    assert.ok(!state.calls.some((c) => c.sql.startsWith("DELETE")));
+  });
+
+  test("bon mot de passe : activités puis compte supprimés, cookie effacé", async () => {
+    const state = await deletionDb("motdepasse123");
+    const res = await request(app)
+      .delete("/api/v1/auth/me")
+      .set("Cookie", sessionCookie("camille@example.fr"))
+      .send({ password: "motdepasse123" });
+    assert.equal(res.status, 204);
+    const deletes = state.calls.filter((c) => c.sql.startsWith("DELETE"));
+    assert.deepEqual(
+      deletes.map((c) => c.sql.match(/^DELETE FROM (\w+)/)[1]),
+      ["DetectedProduct", "UsedProduct", "Activity", "User"]
+    );
+    assert.ok(deletes.every((c) => c.values[0] === "camille@example.fr"));
+    assert.match(sessionFromResponse(res).raw, /Expires=Thu, 01 Jan 1970/);
+  });
+});

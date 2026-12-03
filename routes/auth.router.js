@@ -4,6 +4,7 @@ import UserController, {
   signupSchema,
   signupCheck,
   loginSchema,
+  deleteAccountSchema,
 } from "../controllers/auth.js";
 import { validateBody } from "../middleware/validate.js";
 import { authRateLimit } from "../middleware/rateLimit.js";
@@ -26,6 +27,13 @@ authRouter.post(
 );
 
 authRouter.get("/me", auth, UserController.me);
+authRouter.delete(
+  "/me",
+  auth,
+  limiter,
+  validateBody(deleteAccountSchema),
+  UserController.deleteMe
+);
 authRouter.post("/logout", UserController.logout);
 
 export default authRouter;

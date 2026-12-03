@@ -114,6 +114,53 @@ User.me = async function (req, res) {
   }
 };
 
+/** Règles de validation de la suppression de compte. */
+export const deleteAccountSchema = {
+  password: password({ min: 1 }),
+};
+
+/**
+ * DELETE /api/v1/auth/me : supprime le compte de la session et toutes ses
+ * activités (avec produits et pollutions liés). Le mot de passe est
+ * redemandé pour confirmer. Les spots, partagés, sont conservés.
+ */
+User.deleteMe = async function (req, res) {
+  const email = req.user.email;
+  try {
+    const rows = await db.query("SELECT us_password FROM User WHERE us_email = ?", [
+      email,
+    ]);
+    const valid =
+      rows[0] && (await verifyPassword(req.validated.password, rows[0].us_password));
+    if (!valid) {
+      res.status(401).json({ code: "INVALID_CREDENTIALS" });
+      return;
+    }
+
+    await db.transaction(async (query) => {
+      const activityIds = "SELECT ac_id FROM Activity WHERE us_email = ?";
+      // Sous-requête dans une table dérivée : MySQL interdit de lire la
+      // table modifiée directement dans le DELETE.
+      await query(
+        `DELETE FROM DetectedProduct WHERE ac_id IN (SELECT ac_id FROM (${activityIds}) AS a)`,
+        [email]
+      );
+      await query(
+        `DELETE FROM UsedProduct WHERE ac_id IN (SELECT ac_id FROM (${activityIds}) AS a)`,
+        [email]
+      );
+      await query("DELETE FROM Activity WHERE us_email = ?", [email]);
+      await query("DELETE FROM User WHERE us_email = ?", [email]);
+    });
+
+    clearSessionCookie(res);
+    res.status(204).end();
+  } catch (err) {
+    console.error("Erreur suppression de compte :", err.code || err.message);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+};
+
 /** POST /api/v1/auth/logout : ferme la session. */
 User.logout = function (req, res) {
   clearSessionCookie(res);
