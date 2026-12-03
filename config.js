@@ -32,3 +32,15 @@ export const jwtConfig = {
   },
   algorithm: "HS256",
 };
+
+/**
+ * Origines autorisées pour le CORS (CORS_ORIGIN, séparées par des virgules).
+ * Le frontend est servi par la même application : seules les origines
+ * listées ici peuvent appeler l'API depuis un autre site.
+ */
+export function corsOrigins(env = process.env) {
+  return (env.CORS_ORIGIN || `http://localhost:${env.PORT || 12000}`)
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+}

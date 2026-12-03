@@ -2,6 +2,7 @@
 // pour pouvoir la tester avec supertest).
 import express from "express";
 import cors from "cors";
+import { corsOrigins } from "./config.js";
 
 import userRouter from "./routes/user.router.js";
 import apiRouter from "./routes/api.route.js";
@@ -10,7 +11,7 @@ import pageRouter from "./routes/pages.router.js";
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: corsOrigins() }));
 app.use(express.json({ limit: "100kb" }));
 
 // Configuration d'express pour utiliser le répertoire "public"
