@@ -38,7 +38,7 @@ Activity.add = async function (req, res) {
     }
     console.log("spotid" + spotid);
 
-    sql = `INSERT INTO \`activity\` (\`ac_id\`, \`sp_id\`, \`us_email\`, \`ac_startDate\`, \`ac_endDate\`, \`ac_nbBathers\`, \`ac_nbFishingBoat\`, \`ac_nbPleasureBoat\`, \`ac_nbSailBoat\`) VALUES (NULL, '${spotid}', '${userEmail}', '${dateBegin}', '${dateEnd}', '${nbBathers}', '${nbFishingBoat}', '${nbPleasureBoat}', '${nbSailBoat}'); SELECT MAX(ac_id) as id FROM Activity;`;
+    sql = `INSERT INTO \`Activity\` (\`ac_id\`, \`sp_id\`, \`us_email\`, \`ac_startDate\`, \`ac_endDate\`, \`ac_nbBathers\`, \`ac_nbFishingBoat\`, \`ac_nbPleasureBoat\`, \`ac_nbSailBoat\`) VALUES (NULL, '${spotid}', '${userEmail}', '${dateBegin}', '${dateEnd}', '${nbBathers}', '${nbFishingBoat}', '${nbPleasureBoat}', '${nbSailBoat}'); SELECT MAX(ac_id) as id FROM Activity;`;
 
     let actId;
     await queryPromise(sql)
