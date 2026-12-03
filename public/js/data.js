@@ -265,3 +265,53 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("emptyUser").textContent = "Données indisponibles.";
     });
 });
+
+// --- Export CSV (authentifié) -----------------------------------------------
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("btnExport");
+  const message = document.getElementById("exportMessage");
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      message.textContent = "Connectez-vous pour exporter les activités.";
+      return;
+    }
+    button.disabled = true;
+    message.textContent = "Préparation du fichier…";
+    fetch("./api/v1/export/activities.csv", {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((res) => {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          throw new Error("Session expirée : reconnectez-vous.");
+        }
+        if (!res.ok) throw new Error("Export impossible pour le moment.");
+        const disposition = res.headers.get("Content-Disposition") || "";
+        const match = disposition.match(/filename="([^"]+)"/);
+        return res.blob().then((blob) => ({
+          blob,
+          filename: match ? match[1] : "surfclean-activites.csv",
+        }));
+      })
+      .then(({ blob, filename }) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        message.textContent = "Fichier téléchargé : " + filename;
+      })
+      .catch((err) => {
+        message.textContent = err.message;
+      })
+      .finally(() => {
+        button.disabled = false;
+      });
+  });
+});

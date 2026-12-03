@@ -63,6 +63,20 @@
     <h1>Visualisation de données</h1>
 
     <main class="container mb-5" id="statsPage">
+      <div class="viz-card viz-export">
+        <div>
+          <h2 class="viz-title">Export pour Surfrider</h2>
+          <p class="viz-subtitle mb-0">
+            Toutes les activités au format CSV (Excel, LibreOffice), sans
+            données personnelles. Connexion requise.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnExport">
+          Exporter les activités (CSV)
+        </button>
+        <p class="viz-subtitle mb-0" id="exportMessage" role="status" aria-live="polite"></p>
+      </div>
+
       <section class="viz-card" aria-labelledby="titreSessions">
         <h2 id="titreSessions" class="viz-title">Sessions par mois</h2>
         <p class="viz-subtitle">Nombre d'activités enregistrées, par mois de début.</p>
