@@ -37,6 +37,11 @@ export function string({ min = 1, max, trim = true, optional = false }) {
   };
 }
 
+/** Case à cocher obligatoire : la valeur doit être exactement true. */
+export function accepted() {
+  return (raw) => (raw === true ? ok(true) : fail("doit être accepté"));
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Adresse email (format simple, 128 caractères max comme le schéma). */

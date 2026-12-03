@@ -1,4 +1,6 @@
 import Card from "react-bootstrap/Card";
+import { Link } from "react-router-dom";
+import DeleteAccount from "../components/DeleteAccount";
 import { useAuth } from "../auth/useAuth";
 import { usePageMeta } from "../hooks/usePageMeta";
 
@@ -23,6 +25,19 @@ export default function Account() {
             <dt className="col-sm-3">Adresse mail</dt>
             <dd className="col-sm-9 mb-0">{user.email}</dd>
           </dl>
+        </Card.Body>
+      </Card>
+      <Card className="shadow-sm border-danger-subtle">
+        <Card.Body>
+          <Card.Title as="h2" className="h5">
+            Supprimer mon compte
+          </Card.Title>
+          <Card.Text>
+            La suppression efface votre compte et toutes vos sessions. Les statistiques sont mises à
+            jour immédiatement. Voir la{" "}
+            <Link to="/confidentialite">politique de confidentialité</Link>.
+          </Card.Text>
+          <DeleteAccount />
         </Card.Body>
       </Card>
     </>

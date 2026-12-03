@@ -1,7 +1,7 @@
 import { setSessionCookie, clearSessionCookie } from "../utils/session.js";
 import db from "../database/database.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
-import { string, email, password } from "../middleware/validate.js";
+import { string, email, password, accepted } from "../middleware/validate.js";
 
 const User = {};
 
@@ -15,6 +15,9 @@ export const signupSchema = {
   userEmail: email({ max: 128 }),
   userPassword: password({ min: 8 }),
   userPasswordConf: password({ min: 1 }),
+  // Acceptation de la politique de confidentialité (non stockée : un
+  // compte ne peut exister que si elle a été acceptée)
+  consent: accepted(),
 };
 
 /** Vérification entre champs de l'inscription. */

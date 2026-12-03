@@ -133,7 +133,7 @@ export default function Signup() {
               label={
                 <>
                   J'ai lu la{" "}
-                  <Link to="/confidentialite" target="_blank">
+                  <Link to="/confidentialite" target="_blank" rel="noopener">
                     politique de confidentialité
                   </Link>{" "}
                   et j'accepte que mes données soient traitées pour le fonctionnement de SurfClean.

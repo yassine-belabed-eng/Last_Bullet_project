@@ -15,6 +15,7 @@ const validSignup = {
   userEmail: "camille@example.fr",
   userPassword: "motdepasse123",
   userPasswordConf: "motdepasse123",
+  consent: true,
 };
 
 /** Base simulée avec une table User en mémoire. */
@@ -101,6 +102,18 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
       });
     assert.equal(res.status, 400);
     assert.deepEqual(res.body.fields.map((f) => f.field).sort(), ["userEmail", "userPassword"]);
+  });
+
+  test("refuse l'inscription sans consentement explicite (true)", async () => {
+    for (const consent of [undefined, false, "true", 1]) {
+      const state = userTable();
+      const res = await request(app)
+        .post("/api/v1/auth/signup")
+        .send({ ...validSignup, consent });
+      assert.equal(res.status, 400, String(consent));
+      assert.equal(res.body.fields[0].field, "consent");
+      assert.equal(state.calls.length, 0);
+    }
   });
 
   test("refuse une confirmation de mot de passe différente", async () => {
