@@ -15,14 +15,14 @@ test("products-by-spot", async () => {
     [
       /JOIN Spot/,
       () => [
-        { sp_id: 1, sp_name: "Saint-Malo", pr_name: "Cigarette", pr_category: "detecte", nb: 3 },
+        { sp_id: 1, sp_name: "La Marsa", pr_name: "Cigarette", pr_category: "detecte", nb: 3 },
       ],
     ],
   ]);
   const res = await request(app).get("/api/v1/stats/products-by-spot");
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.records, [
-    { spotId: 1, spot: "Saint-Malo", product: "Cigarette", category: "detecte", count: 3 },
+    { spotId: 1, spot: "La Marsa", product: "Cigarette", category: "detecte", count: 3 },
   ]);
 });
 

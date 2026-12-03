@@ -60,8 +60,8 @@ async function resolveProducts(query, names, category, field) {
 }
 
 /**
- * Renvoie l'id du spot portant le même nom normalisé (« Saint-Malo » =
- * « saint malo »), ou le crée.
+ * Renvoie l'id du spot portant le même nom normalisé (« La Marsa » =
+ * « la marsa »), ou le crée.
  */
 async function findOrCreateSpot(query, spotName, spotAdress) {
   const slug = slugify(spotName);

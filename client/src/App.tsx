@@ -5,6 +5,7 @@ import AppNavbar from "./components/AppNavbar";
 import Footer from "./components/Footer";
 import LoadingState from "./components/LoadingState";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { useI18n } from "./i18n/useI18n";
 
 // Pages chargées à la demande (un fichier JS par page)
 const Home = lazy(() => import("./pages/Home"));
@@ -18,10 +19,11 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 export default function App() {
+  const { t } = useI18n();
   return (
     <div className="d-flex flex-column min-vh-100">
       <a href="#contenu" className="visually-hidden-focusable sc-skip-link">
-        Aller au contenu
+        {t.skipToContent}
       </a>
       <AppNavbar />
       <main id="contenu" className="flex-grow-1 py-4" tabIndex={-1}>

@@ -11,6 +11,7 @@ import ChartCard from "../components/ChartCard";
 import { COLORS } from "../utils/chartColors";
 import { useApi } from "../hooks/useApi";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useI18n } from "../i18n/useI18n";
 import { formatMonth } from "../utils/dates";
 
 type BarData = ChartData<"bar", (number | null)[], string>;
@@ -22,7 +23,12 @@ interface ProductRecord {
 }
 
 /** Produits d'un groupe -> deux séries (utilisés / observés), triées par nombre. */
-function productChart(records: ProductRecord[]): BarData {
+function productChart(
+  records: ProductRecord[],
+  usedLabel: string,
+  detectedLabel: string,
+  productLabel: (name: string) => string,
+): BarData {
   const totals = new Map<string, { category: ProductCategory; count: number }>();
   for (const r of records) {
     const prev = totals.get(r.product);
@@ -30,15 +36,15 @@ function productChart(records: ProductRecord[]): BarData {
   }
   const rows = [...totals.entries()].sort((a, b) => b[1].count - a[1].count);
   return {
-    labels: rows.map(([name]) => name),
+    labels: rows.map(([name]) => productLabel(name)),
     datasets: [
       {
-        label: "Produits utilisés",
+        label: usedLabel,
         data: rows.map(([, v]) => (v.category === "utilise" ? v.count : null)),
         backgroundColor: COLORS.blue,
       },
       {
-        label: "Pollutions observées",
+        label: detectedLabel,
         data: rows.map(([, v]) => (v.category === "detecte" ? v.count : null)),
         backgroundColor: COLORS.orange,
       },
@@ -50,12 +56,14 @@ function productChart(records: ProductRecord[]): BarData {
 function FilterSelect({
   id,
   label,
+  allLabel,
   options,
   value,
   onChange,
 }: {
   id: string;
   label: string;
+  allLabel: string;
   options: { id: number; name: string }[];
   value: number | "all";
   onChange: (v: number | "all") => void;
@@ -68,7 +76,7 @@ function FilterSelect({
         value={value}
         onChange={(e) => onChange(e.target.value === "all" ? "all" : Number(e.target.value))}
       >
-        <option value="all">Tous</option>
+        <option value="all">{allLabel}</option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>
             {o.name}
@@ -79,19 +87,17 @@ function FilterSelect({
   );
 }
 
-function uniqueBy<T>(items: T[], key: (t: T) => number, name: (t: T) => string) {
+function uniqueBy<T>(items: T[], key: (t: T) => number, name: (t: T) => string, locale: string) {
   const map = new Map<number, string>();
   for (const i of items) map.set(key(i), name(i));
   return [...map.entries()]
     .map(([id, n]) => ({ id, name: n }))
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
 }
 
 export default function Stats() {
-  usePageMeta(
-    "Statistiques",
-    "Sessions de surf, produits utilisés et pollutions observées par spot et par surfeur.",
-  );
+  const { locale, t, productLabel } = useI18n();
+  usePageMeta(t.stats.metaTitle, t.stats.metaDescription);
   const { user } = useAuth();
 
   const sessions = useApi(api.sessionsByMonth);
@@ -104,10 +110,16 @@ export default function Stats() {
     if (!sessions.data) return null;
     const r = sessions.data.records;
     return {
-      labels: r.map((m) => formatMonth(m.month)),
-      datasets: [{ label: "Sessions", data: r.map((m) => m.count), backgroundColor: COLORS.blue }],
+      labels: r.map((m) => formatMonth(m.month, t.months)),
+      datasets: [
+        {
+          label: t.stats.sessionsDatasetLabel,
+          data: r.map((m) => m.count),
+          backgroundColor: COLORS.blue,
+        },
+      ],
     };
-  }, [sessions.data]);
+  }, [sessions.data, t.months, t.stats.sessionsDatasetLabel]);
 
   const spots = useMemo(
     () =>
@@ -115,8 +127,9 @@ export default function Stats() {
         bySpot.data?.records ?? [],
         (r) => r.spotId,
         (r) => r.spot,
+        locale,
       ),
-    [bySpot.data],
+    [bySpot.data, locale],
   );
   const surfers = useMemo(
     () =>
@@ -124,35 +137,47 @@ export default function Stats() {
         byUser.data?.records ?? [],
         (r) => r.userId,
         (r) => r.user,
+        locale,
       ),
-    [byUser.data],
+    [byUser.data, locale],
   );
 
   const spotData = useMemo(() => {
     if (!bySpot.data) return null;
-    return productChart(bySpot.data.records.filter((r) => spot === "all" || r.spotId === spot));
-  }, [bySpot.data, spot]);
+    return productChart(
+      bySpot.data.records.filter((r) => spot === "all" || r.spotId === spot),
+      t.stats.usedDatasetLabel,
+      t.stats.detectedDatasetLabel,
+      productLabel,
+    );
+  }, [bySpot.data, spot, t.stats.usedDatasetLabel, t.stats.detectedDatasetLabel, productLabel]);
 
   const userData = useMemo(() => {
     if (!byUser.data) return null;
-    return productChart(byUser.data.records.filter((r) => surfer === "all" || r.userId === surfer));
-  }, [byUser.data, surfer]);
+    return productChart(
+      byUser.data.records.filter((r) => surfer === "all" || r.userId === surfer),
+      t.stats.usedDatasetLabel,
+      t.stats.detectedDatasetLabel,
+      productLabel,
+    );
+  }, [byUser.data, surfer, t.stats.usedDatasetLabel, t.stats.detectedDatasetLabel, productLabel]);
 
   return (
     <>
       <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <div>
-          <h1 className="mb-1">Statistiques</h1>
-          <p className="lead mb-0">Ce que la communauté SurfClean a observé sur ses spots.</p>
+          <h1 className="mb-1">{t.stats.title}</h1>
+          <p className="lead mb-0">{t.stats.subtitle}</p>
         </div>
         {user ? (
           <a href={EXPORT_CSV_URL} className="btn btn-outline-primary" download>
-            Exporter les activités (CSV)
+            {t.stats.exportCsv}
           </a>
         ) : (
           <p className="small mb-0">
-            <Link to="/connexion?retour=%2Fstatistiques">Connectez-vous</Link> pour exporter les
-            données en CSV.
+            {t.stats.loginPrefix}
+            <Link to="/connexion?retour=%2Fstatistiques">{t.stats.loginLink}</Link>
+            {t.stats.loginSuffix}
           </p>
         )}
       </div>
@@ -160,8 +185,8 @@ export default function Stats() {
       <Row className="g-4">
         <Col xs={12}>
           <ChartCard
-            title="Sessions par mois"
-            description="Nombre de sessions de surf enregistrées chaque mois."
+            title={t.stats.sessionsByMonthTitle}
+            description={t.stats.sessionsByMonthDesc}
             data={sessionsData}
             loading={sessions.loading}
             error={sessions.error}
@@ -170,14 +195,15 @@ export default function Stats() {
         </Col>
         <Col xs={12} lg={6}>
           <ChartCard
-            title="Produits et pollutions par spot"
-            description="Nombre de sessions où chaque produit a été utilisé ou observé."
+            title={t.stats.bySpotTitle}
+            description={t.stats.bySpotDesc}
             horizontal
             filter={
               spots.length > 0 && (
                 <FilterSelect
                   id="filtre-spot"
-                  label="Spot"
+                  label={t.stats.spotFilterLabel}
+                  allLabel={t.common.all}
                   options={spots}
                   value={spot}
                   onChange={setSpot}
@@ -192,14 +218,15 @@ export default function Stats() {
         </Col>
         <Col xs={12} lg={6}>
           <ChartCard
-            title="Produits et pollutions par surfeur"
-            description="Les surfeurs sont affichés « Prénom N. »."
+            title={t.stats.byUserTitle}
+            description={t.stats.byUserDesc}
             horizontal
             filter={
               surfers.length > 0 && (
                 <FilterSelect
                   id="filtre-surfeur"
-                  label="Surfeur"
+                  label={t.stats.userFilterLabel}
+                  allLabel={t.common.all}
                   options={surfers}
                   value={surfer}
                   onChange={setSurfer}
@@ -214,13 +241,7 @@ export default function Stats() {
         </Col>
       </Row>
 
-      <p className="small text-body-secondary mt-4 mb-0">
-        La qualité officielle des eaux de baignade est publiée par le ministère de la Santé sur{" "}
-        <a href="https://baignades.sante.gouv.fr" rel="noopener noreferrer">
-          baignades.sante.gouv.fr
-        </a>
-        .
-      </p>
+      <p className="small text-body-secondary mt-4 mb-0">{t.stats.dataDisclaimer}</p>
     </>
   );
 }

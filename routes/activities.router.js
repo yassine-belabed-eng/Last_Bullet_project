@@ -9,7 +9,7 @@ const activitiesRouter = express.Router();
 // POST /api/v1/activities : enregistre une session
 activitiesRouter.post("/", auth, validateBody(activitySchema, activityCheck), Activity.add);
 
-// GET /api/v1/activities/export : export CSV pour Surfrider
+// GET /api/v1/activities/export : export CSV des activités (sans données personnelles)
 activitiesRouter.get("/export", auth, exportActivities);
 
 export default activitiesRouter;

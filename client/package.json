@@ -1,5 +1,6 @@
 {
   "name": "surfclean-client",
+  "description": "Frontend React + TypeScript bilingue (FR/AR) de SurfClean Tunisia par l'équipe Last_Bullet.",
   "private": true,
   "version": "2.0.0",
   "type": "module",

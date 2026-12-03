@@ -1,9 +1,11 @@
+import Button from "react-bootstrap/Button";
 import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
 import NavDropdown from "react-bootstrap/NavDropdown";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+import { useI18n } from "../i18n/useI18n";
 import { useToast } from "./useToast";
 import logo from "../assets/surfclean-logo.webp";
 
@@ -11,10 +13,11 @@ import logo from "../assets/surfclean-logo.webp";
 export default function AppNavbar() {
   const { user, logout } = useAuth();
   const { notify } = useToast();
+  const { locale, toggleLocale, t } = useI18n();
 
   async function handleLogout() {
     await logout(); // revient à l'accueil
-    notify("Vous êtes déconnecté.", "info");
+    notify(t.nav.loggedOutToast, "info");
   }
 
   return (
@@ -22,22 +25,32 @@ export default function AppNavbar() {
       <Container>
         <Navbar.Brand as={Link} to="/" className="d-flex align-items-center gap-2">
           <img src={logo} width={56} height={45} alt="" />
-          <span className="fw-bold">SurfClean</span>
+          <span className="fw-bold">{t.siteName}</span>
         </Navbar.Brand>
-        <Navbar.Toggle aria-controls="navbar-principale" aria-label="Ouvrir le menu" />
+        <Navbar.Toggle aria-controls="navbar-principale" aria-label={t.nav.openMenu} />
         <Navbar.Collapse id="navbar-principale">
           <Nav className="me-auto">
             <Nav.Link as={NavLink} to="/" end>
-              Accueil
+              {t.nav.home}
             </Nav.Link>
             <Nav.Link as={NavLink} to="/activite">
-              Mon activité
+              {t.nav.activity}
             </Nav.Link>
             <Nav.Link as={NavLink} to="/statistiques">
-              Statistiques
+              {t.nav.stats}
             </Nav.Link>
           </Nav>
-          <Nav>
+          <Nav className="align-items-md-center gap-md-2">
+            <Button
+              variant="outline-light"
+              size="sm"
+              className="my-2 my-md-0"
+              onClick={toggleLocale}
+              aria-label={t.nav.languageLabel}
+              lang={locale === "fr" ? "ar" : "fr"}
+            >
+              {locale === "fr" ? t.nav.switchToAr : t.nav.switchToFr}
+            </Button>
             {user ? (
               <NavDropdown
                 title={`${user.firstName} ${user.lastName}`}
@@ -45,20 +58,20 @@ export default function AppNavbar() {
                 align="end"
               >
                 <NavDropdown.Item as={Link} to="/compte">
-                  Mon compte
+                  {t.nav.account}
                 </NavDropdown.Item>
                 <NavDropdown.Divider />
                 <NavDropdown.Item as="button" onClick={handleLogout}>
-                  Déconnexion
+                  {t.nav.logout}
                 </NavDropdown.Item>
               </NavDropdown>
             ) : (
               <>
                 <Nav.Link as={NavLink} to="/connexion">
-                  Connexion
+                  {t.nav.login}
                 </Nav.Link>
                 <Nav.Link as={NavLink} to="/inscription">
-                  Inscription
+                  {t.nav.signup}
                 </Nav.Link>
               </>
             )}

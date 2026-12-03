@@ -1,56 +1,48 @@
 import { Link } from "react-router-dom";
 import ReviewNotice from "../components/ReviewNotice";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useI18n } from "../i18n/useI18n";
+
+const REPO_URL = "https://github.com/yassine-belabed-eng/Last_Bullet_project";
 
 export default function LegalNotice() {
-  usePageMeta(
-    "Mentions légales",
-    "Mentions légales du site SurfClean : éditeur, hébergeur, propriété intellectuelle.",
-  );
+  const { t } = useI18n();
+  usePageMeta(t.legal.metaTitle, t.legal.metaDescription);
   return (
     <article className="sc-prose">
-      <h1>Mentions légales</h1>
+      <h1>{t.legal.title}</h1>
       <ReviewNotice />
 
-      <h2>Éditeur du site</h2>
+      <h2>{t.legal.publisherTitle}</h2>
       <p>
-        SurfClean est un projet étudiant réalisé lors de la Nuit de l'Info 2020 par l'équipe
-        BigEight (UFR Sciences et Techniques, université de Franche-Comté).
+        {t.legal.publisherP1}
         <br />
-        Responsable de la publication : [nom et prénom].
+        {t.legal.publisherDirector}
         <br />
-        Contact : [adresse mail de contact].
+        {t.legal.publisherContact}
       </p>
 
-      <h2>Hébergement</h2>
-      <p>[Nom, raison sociale, adresse et téléphone de l'hébergeur.]</p>
+      <h2>{t.legal.hostingTitle}</h2>
+      <p>{t.legal.hostingBody}</p>
 
-      <h2>Propriété intellectuelle</h2>
+      <h2>{t.legal.ipTitle}</h2>
       <p>
-        Le code source de SurfClean est publié sur{" "}
-        <a href="https://github.com/nathanaelhoun/ndi-2020-bigeight" rel="noopener noreferrer">
-          GitHub
+        {t.legal.ipBeforeLink}
+        <a href={REPO_URL} rel="noopener noreferrer">
+          {t.legal.ipLink}
         </a>
-        . [Préciser la licence.] Les logos et marques cités (université de Franche-Comté, Surfrider
-        Foundation Europe) appartiennent à leurs propriétaires respectifs ; SurfClean n'est affilié
-        à aucune de ces organisations.
+        {t.legal.ipAfterLink}
       </p>
 
-      <h2>Données personnelles et cookies</h2>
+      <h2>{t.legal.privacyTitle}</h2>
       <p>
-        Le traitement des données personnelles et l'unique cookie utilisé sont décrits dans la{" "}
-        <Link to="/confidentialite">politique de confidentialité</Link>.
+        {t.legal.privacyBeforeLink}
+        <Link to="/confidentialite">{t.legal.privacyLink}</Link>
+        {t.legal.privacyAfterLink}
       </p>
 
-      <h2>Responsabilité</h2>
-      <p>
-        Les observations publiées sur SurfClean sont saisies par les utilisateurs et n'ont aucune
-        valeur officielle. Pour la qualité des eaux de baignade, consultez{" "}
-        <a href="https://baignades.sante.gouv.fr" rel="noopener noreferrer">
-          baignades.sante.gouv.fr
-        </a>
-        .
-      </p>
+      <h2>{t.legal.liabilityTitle}</h2>
+      <p>{t.legal.liabilityBody}</p>
     </article>
   );
 }

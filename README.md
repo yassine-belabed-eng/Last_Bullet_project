@@ -1,39 +1,30 @@
-# SurfClean, par l'équipe BigEight
+# SurfClean Tunisia, par l'équipe Last_Bullet
 
-![Logo SurfClean](client/src/assets/surfclean-hero.webp)
+![Logo SurfClean Tunisia](client/src/assets/surfclean-hero.webp)
 
-SurfClean est une application web pour les surfeurs qui veulent protéger leurs
-spots. Depuis un téléphone ou un ordinateur, ils peuvent :
+SurfClean Tunisia est une application web bilingue (**français** / **arabe RTL**) dédiée aux surfeurs et usagers du littoral tunisien qui souhaitent recenser les pollutions côtières et suivre les produits utilisés sur leurs plages. Depuis un téléphone ou un ordinateur, ils peuvent :
 
 - créer un compte, se connecter et supprimer leur compte ;
-- enregistrer une session de surf : spot, horaires, fréquentation de la plage,
-  produits qu'ils ont utilisés (crème solaire, essence…) et pollutions qu'ils
-  ont observées (cigarettes, peintures…) ;
-- consulter les statistiques de la communauté : sessions par mois, produits et
-  pollutions par spot et par surfeur ;
-- exporter les activités en CSV, par exemple pour une association comme
-  Surfrider Foundation Europe.
+- enregistrer une session sur un spot tunisien (La Marsa, Gammarth, Bizerte, Hammamet, Djerba…) : lieu, horaires, fréquentation de la plage, produits utilisés (crème solaire, essence…) et pollutions observées (cigarettes, peintures…) ;
+- consulter les statistiques de la communauté : sessions par mois, produits et pollutions par spot et par participant ;
+- exporter les activités en CSV sans données personnelles ;
+- basculer à tout moment entre le français (LTR) et l'arabe (RTL).
 
-Projet créé pendant la Nuit de l'Info 2020, puis sécurisé et refondu
-(API JSON + frontend React) : voir le [CHANGELOG](CHANGELOG.md).
+Projet adapté pour la Nuit de l'Info par l'équipe **Last_Bullet** (`https://github.com/yassine-belabed-eng/Last_Bullet_project`), à partir de la base open source SurfClean créée par l'équipe BigEight (licence MIT, voir [CHANGELOG](CHANGELOG.md)).
+
+> **Données de démonstration** : les observations fournies dans `database/sample_data.sql` sont uniquement des données d'exemple pour l'environnement de développement et ne constituent pas des mesures environnementales officielles.
 
 | Accueil | Suppression du compte |
 | --- | --- |
 | ![Page d'accueil](docs/captures/accueil.webp) | ![Modale de suppression du compte](docs/captures/suppression-compte.webp) |
 
-## L'équipe BigEight
+## L'équipe Last_Bullet
 
-Fière de représenter la région bisontine, l'équipe Big Eight est composée d'une
-bande de joyeux lurons :
+Ce dépôt est maintenu et localisé pour le contexte tunisien par l'équipe **Last_Bullet** dans le cadre de la Nuit de l'Info :
 
-- [Nathanaël Houn](https://nathanaelhoun.fr)
-- [Cynthia Maillard](https://www.linkedin.com/in/cynthia-maillard/)
-- [François Poguet](https://francois.poguet.com)
-- Lancelot Vega
-- Éléa Jacquin
-- Marie-Almina Gindre
-- Loïc Grandperrin
-- [Jérémy Thiébaud](https://www.linkedin.com/in/j%C3%A9r%C3%A9my-thi%C3%A9baud-60b9281b8/)
+- Dépôt GitHub : <https://github.com/yassine-belabed-eng/Last_Bullet_project>
+
+Attribution d'origine (base open source v1/v2 sous licence MIT) : équipe BigEight (Nuit de l'Info 2020).
 
 ## Sommaire
 
@@ -114,7 +105,7 @@ npm run migrate:passwords   # hache en bcrypt les mots de passe encore stockés 
 
 Les deux scripts sont idempotents. `npm run migrate` :
 
-- signale les spots en double (« Saint-Malo » et « saint malo ») sans les fusionner ;
+- signale les spots en double (« La Marsa » et « la marsa ») sans les fusionner ;
 - **supprime définitivement la colonne `User.us_age`** (version 2.0.0).
 
 ### 6. Lancer en développement
@@ -293,8 +284,8 @@ posé par `login` ou `signup`.
 {
   "dateBegin": "202306011000",
   "dateEnd": "202306011200",
-  "spotName": "Saint-Malo",
-  "spotAdress": "Plage du Sillon",
+  "spotName": "La Marsa",
+  "spotAdress": "Plage de La Marsa, Tunis",
   "nbBathers": 4,
   "nbFishingBoat": 1,
   "nbPleasureBoat": 0,
@@ -308,7 +299,7 @@ posé par `login` ou `signup`.
 - Les dates sont au format `AAAAMMJJHHmm`, et la fin doit être après le début.
 - Les compteurs sont des entiers de 0 à 100 000.
 - `products` et `detectedProducts` doivent être des noms existants de la bonne catégorie.
-- Le spot est retrouvé par son nom normalisé : « saint malo » réutilise « Saint-Malo ».
+- Le spot est retrouvé par son nom normalisé : « la marsa » réutilise « La Marsa ».
 
 ## Changements d'API
 
@@ -390,8 +381,9 @@ Nouvelles routes : `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`,
   - les spots ne sont jamais supprimés (ils sont partagés, y compris après la
     suppression d'un compte) ;
   - les doublons signalés par `npm run migrate` sont à fusionner à la main.
-- **Qualité de l'eau** : SurfClean n'a pas de données officielles ; la page
-  Statistiques renvoie vers baignades.sante.gouv.fr.
+- **Qualité de l'eau** : SurfClean Tunisia repose sur les déclarations des
+  utilisateurs et des données de démonstration, et ne fournit pas de mesures
+  officielles de la qualité des eaux.
 - **Base mal encodée** : une base importée sans
   `--default-character-set=utf8mb4` affiche des noms mal encodés
   (« Cr├¿me solaire »). Il faut corriger les données ou réimporter la base.

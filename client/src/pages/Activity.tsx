@@ -5,27 +5,30 @@ import { useAuth } from "../auth/useAuth";
 import ActivityForm from "../components/ActivityForm";
 import { useToast } from "../components/useToast";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
 
 export default function Activity() {
-  usePageMeta("Mon activité", "Enregistrez votre session de surf et les pollutions observées.");
+  const { t } = useI18n();
+  usePageMeta(t.activityPage.metaTitle, t.activityPage.metaDescription);
   const { user, sessionExpired } = useAuth();
   const { notify } = useToast();
 
   return (
     <>
-      <h1 className="mb-2">Mon activité</h1>
+      <h1 className="mb-2">{t.activityPage.title}</h1>
       <p className="lead mb-4">
-        {user?.firstName}, racontez-nous votre dernière session. Vos observations alimentent les{" "}
-        <Link to="/statistiques">statistiques de la communauté</Link>.
+        {t.activityPage.introBeforeLink(user?.firstName ?? "")}
+        <Link to="/statistiques">{t.activityPage.introLink}</Link>
+        {t.activityPage.introAfterLink}
       </p>
       <Card className="shadow-sm">
         <Card.Body className="p-3 p-md-4">
           <ActivityForm
-            onSaved={() => notify("Session enregistrée. Merci pour votre contribution !")}
+            onSaved={() => notify(t.activityPage.savedToast)}
             onError={(err) => {
               if (err instanceof ApiError && err.status === 401) sessionExpired();
-              notify(errorMessage(err), "danger");
+              notify(errorMessage(err, t.errors), "danger");
             }}
           />
         </Card.Body>

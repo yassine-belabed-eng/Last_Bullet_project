@@ -13,6 +13,7 @@ import {
 } from "chart.js";
 import type { ChartData, ChartOptions, Plugin } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import { useI18n } from "../i18n/useI18n";
 import ErrorState from "./ErrorState";
 import LoadingState from "./LoadingState";
 
@@ -78,8 +79,9 @@ export default function ChartCard({
   error,
   onRetry,
   horizontal = false,
-  emptyMessage = "Aucune donnée pour le moment.",
+  emptyMessage,
 }: Props) {
+  const { t } = useI18n();
   const [showTable, setShowTable] = useState(false);
   const titleId = useId();
   const multi = (data?.datasets.length ?? 0) > 1;
@@ -129,7 +131,7 @@ export default function ChartCard({
               aria-pressed={showTable}
               onClick={() => setShowTable((s) => !s)}
             >
-              {showTable ? "Voir le graphique" : "Voir le tableau"}
+              {showTable ? t.chart.seeChart : t.chart.seeTable}
             </Button>
           )}
         </div>
@@ -137,7 +139,9 @@ export default function ChartCard({
 
         {loading && <LoadingState />}
         {error && <ErrorState message={error} onRetry={onRetry} />}
-        {!loading && !error && empty && <p className="text-body-secondary mb-0">{emptyMessage}</p>}
+        {!loading && !error && empty && (
+          <p className="text-body-secondary mb-0">{emptyMessage ?? t.chart.empty}</p>
+        )}
         {!loading &&
           !error &&
           !empty &&
@@ -146,7 +150,7 @@ export default function ChartCard({
             <Table size="sm" striped responsive className="mb-0" aria-labelledby={titleId}>
               <thead>
                 <tr>
-                  <th scope="col">{horizontal ? "Produit" : "Période"}</th>
+                  <th scope="col">{horizontal ? t.chart.colProduct : t.chart.colPeriod}</th>
                   {data.datasets.map((ds) => (
                     <th scope="col" key={ds.label} className="text-end">
                       {ds.label}
@@ -175,7 +179,7 @@ export default function ChartCard({
                 data={data}
                 options={options}
                 plugins={[valueLabels]}
-                aria-label={`${title} : graphique en barres (vue tableau disponible)`}
+                aria-label={t.chart.ariaLabel(title)}
                 role="img"
               />
             </div>

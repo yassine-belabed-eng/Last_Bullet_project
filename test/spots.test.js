@@ -9,11 +9,11 @@ import app from "../app.js";
 import { useFakeDb } from "./fakeDb.js";
 
 test("slugify : même slug pour les variantes d'un même nom", () => {
-  const variants = ["Saint-Malo", "saint malo", "SAINT  MALO", " Saint_Malo ", "Saint-Maló"];
+  const variants = ["La Marsa", "la marsa", "LA  MARSA", " La_Marsa ", "La Marsá"];
   for (const v of variants) {
-    assert.equal(slugify(v), "saint-malo", v);
+    assert.equal(slugify(v), "la-marsa", v);
   }
-  assert.equal(slugify("Plage de l'Écluse"), "plage-de-l-ecluse");
+  assert.equal(slugify("Sidi Bou Saïd"), "sidi-bou-said");
   assert.equal(slugify("!!!"), "");
 });
 
@@ -26,9 +26,9 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
         return [{ pr_id: 1, pr_category: "detecte" }];
       if (sql.startsWith("SELECT sp_id, sp_name, sp_slug"))
         return [
-          { sp_id: 1, sp_name: "Saint-Malo", sp_slug: null },
-          { sp_id: 2, sp_name: "saint malo", sp_slug: null },
-          { sp_id: 3, sp_name: "La Seine", sp_slug: "la-seine" },
+          { sp_id: 1, sp_name: "La Marsa", sp_slug: null },
+          { sp_id: 2, sp_name: "la marsa", sp_slug: null },
+          { sp_id: 3, sp_name: "Hammamet", sp_slug: "hammamet" },
         ];
       if (sql.startsWith("ALTER TABLE User DROP COLUMN us_age")) return {};
       if (sql.startsWith("UPDATE Spot")) {
@@ -41,7 +41,7 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
 
   const log = await migrate(fake);
 
-  assert.deepEqual(updates, [["saint-malo", 1]], "seul le spot 1 reçoit le slug");
+  assert.deepEqual(updates, [["la-marsa", 1]], "seul le spot 1 reçoit le slug");
   assert.ok(log.some((l) => l.includes("spot n°2") && l.includes("doublon")));
   assert.ok(
     log.some((l) => l.includes("us_age")),
@@ -54,7 +54,7 @@ const session = () => sessionCookie("a@b.fr");
 const activity = {
   dateBegin: "202306011000",
   dateEnd: "202306011200",
-  spotAdress: "Plage du Sillon",
+  spotAdress: "Plage de La Marsa, Tunis",
   nbBathers: 1,
   nbFishingBoat: 0,
   nbPleasureBoat: 0,
@@ -80,12 +80,12 @@ function spotDb(existing) {
   return { state, spotsInserted };
 }
 
-test("ajout d'activité : « saint malo » réutilise le spot « Saint-Malo »", async () => {
-  const { spotsInserted, state } = spotDb({ "saint-malo": 7 });
+test("ajout d'activité : « la marsa » réutilise le spot « La Marsa »", async () => {
+  const { spotsInserted, state } = spotDb({ "la-marsa": 7 });
   const res = await request(app)
     .post("/api/v1/activities")
     .set("Cookie", session())
-    .send({ ...activity, spotName: "saint malo" });
+    .send({ ...activity, spotName: "la marsa" });
   assert.equal(res.status, 200);
   assert.equal(spotsInserted.length, 0);
   const insertActivity = state.calls.find((c) => c.sql.includes("INSERT INTO Activity"));
@@ -97,9 +97,9 @@ test("ajout d'activité : un nouveau spot est créé avec son slug", async () =>
   const res = await request(app)
     .post("/api/v1/activities")
     .set("Cookie", session())
-    .send({ ...activity, spotName: "Plage de l'Écluse" });
+    .send({ ...activity, spotName: "Sidi Bou Saïd" });
   assert.equal(res.status, 200);
-  assert.deepEqual(spotsInserted, [["Plage de l'Écluse", "Plage du Sillon", "plage-de-l-ecluse"]]);
+  assert.deepEqual(spotsInserted, [["Sidi Bou Saïd", "Plage de La Marsa, Tunis", "sidi-bou-said"]]);
 });
 
 test("ajout d'activité : un nom de spot sans lettre ni chiffre est refusé", async () => {
@@ -116,12 +116,19 @@ test("GET /api/v1/spots liste les spots", async () => {
   useFakeDb([
     [
       /FROM Spot/,
-      () => [{ sp_id: 1, sp_name: "Saint-Malo", sp_address: "Sillon", sp_slug: "saint-malo" }],
+      () => [
+        {
+          sp_id: 1,
+          sp_name: "La Marsa",
+          sp_address: "Plage de La Marsa, Tunis",
+          sp_slug: "la-marsa",
+        },
+      ],
     ],
   ]);
   const res = await request(app).get("/api/v1/spots");
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, {
-    spots: [{ id: 1, name: "Saint-Malo", address: "Sillon", slug: "saint-malo" }],
+    spots: [{ id: 1, name: "La Marsa", address: "Plage de La Marsa, Tunis", slug: "la-marsa" }],
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Normalise un nom de spot pour détecter les doublons :
- * « Saint-Malo », « saint malo » et « SAINT  MALO » donnent tous
- * « saint-malo ». Minuscules, accents retirés, tout ce qui n'est pas
+ * « La Marsa », « la marsa » et « LA  MARSA » donnent tous
+ * « la-marsa ». Minuscules, accents retirés, tout ce qui n'est pas
  * lettre ou chiffre devient un tiret unique.
  * @param {string} name
  * @return {string}

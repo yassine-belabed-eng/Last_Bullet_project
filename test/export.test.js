@@ -8,8 +8,8 @@ import { useFakeDb } from "./fakeDb.js";
 import { csvCell, toCsv } from "../utils/csv.js";
 
 test("csvCell échappe séparateurs, guillemets et formules", () => {
-  assert.equal(csvCell("Saint-Malo"), "Saint-Malo");
-  assert.equal(csvCell('Plage "du" Sillon; nord'), '"Plage ""du"" Sillon; nord"');
+  assert.equal(csvCell("La Marsa"), "La Marsa");
+  assert.equal(csvCell('Plage "de" La Marsa; nord'), '"Plage ""de"" La Marsa; nord"');
   assert.equal(csvCell('=HYPERLINK("http://x")'), '"\'=HYPERLINK(""http://x"")"');
   assert.equal(csvCell("+33"), "'+33");
   assert.equal(csvCell("@SUM(A1)"), "'@SUM(A1)");
@@ -35,7 +35,7 @@ test("export avec token : CSV des activités sans données personnelles", async 
       () => [
         {
           ac_id: 1,
-          sp_name: "Saint-Malo",
+          sp_name: "La Marsa",
           sp_address: "=cmd|' /C calc'!A0",
           ac_startDate: "202003081000",
           ac_endDate: "202003081400",
@@ -68,7 +68,7 @@ test("export avec token : CSV des activités sans données personnelles", async 
   assert.ok(lines[0].startsWith("Activité;Spot;Adresse;Début;Fin;"));
   assert.equal(
     lines[1],
-    "1;Saint-Malo;'=cmd|' /C calc'!A0;2020-03-08 10:00;2020-03-08 14:00;7;2;1;5;Crème solaire, Essence;\"Autre (Filet; pêche)\"",
+    "1;La Marsa;'=cmd|' /C calc'!A0;2020-03-08 10:00;2020-03-08 14:00;7;2;1;5;Crème solaire, Essence;\"Autre (Filet; pêche)\"",
   );
   assert.ok(!res.text.includes("@"), "aucun email");
 });

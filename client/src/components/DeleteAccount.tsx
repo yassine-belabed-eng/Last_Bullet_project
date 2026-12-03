@@ -7,6 +7,7 @@ import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/useAuth";
+import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
 import { useToast } from "./useToast";
 
@@ -14,6 +15,7 @@ import { useToast } from "./useToast";
 export default function DeleteAccount() {
   const { deleteAccount } = useAuth();
   const { notify } = useToast();
+  const { t } = useI18n();
   const [show, setShow] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -29,18 +31,18 @@ export default function DeleteAccount() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!password) {
-      setError("Saisissez votre mot de passe pour confirmer.");
+      setError(t.deleteAccount.passwordRequired);
       return;
     }
     setSending(true);
     try {
       await deleteAccount(password);
-      notify("Votre compte et vos sessions ont été supprimés.", "info");
+      notify(t.deleteAccount.deletedToast, "info");
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "INVALID_CREDENTIALS"
-          ? "Mot de passe incorrect."
-          : errorMessage(err),
+          ? t.deleteAccount.wrongPassword
+          : errorMessage(err, t.errors),
       );
       setSending(false);
     }
@@ -49,19 +51,20 @@ export default function DeleteAccount() {
   return (
     <>
       <Button variant="outline-danger" onClick={() => setShow(true)}>
-        Supprimer mon compte
+        {t.deleteAccount.button}
       </Button>
       <Modal show={show} onHide={close} centered aria-labelledby="titre-suppression">
         <Form noValidate onSubmit={handleSubmit}>
-          <Modal.Header closeButton closeLabel="Annuler">
+          <Modal.Header closeButton closeLabel={t.common.cancel}>
             <Modal.Title id="titre-suppression" as="h2" className="h5">
-              Supprimer mon compte
+              {t.deleteAccount.modalTitle}
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <p>
-              Votre compte et <strong>toutes vos sessions</strong> seront supprimés définitivement.
-              Cette action est irréversible.
+              {t.deleteAccount.warningBeforeStrong}
+              <strong>{t.deleteAccount.warningStrong}</strong>
+              {t.deleteAccount.warningAfterStrong}
             </p>
             {error && (
               <Alert variant="danger" role="alert">
@@ -69,7 +72,7 @@ export default function DeleteAccount() {
               </Alert>
             )}
             <Form.Group controlId="deletePassword">
-              <Form.Label>Mot de passe</Form.Label>
+              <Form.Label>{t.deleteAccount.passwordLabel}</Form.Label>
               <Form.Control
                 type="password"
                 autoComplete="current-password"
@@ -81,13 +84,13 @@ export default function DeleteAccount() {
           </Modal.Body>
           <Modal.Footer>
             <Button variant="secondary" onClick={close} disabled={sending}>
-              Annuler
+              {t.common.cancel}
             </Button>
             <Button type="submit" variant="danger" disabled={sending}>
               {sending && (
                 <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
               )}
-              Supprimer définitivement
+              {t.deleteAccount.confirmButton}
             </Button>
           </Modal.Footer>
         </Form>

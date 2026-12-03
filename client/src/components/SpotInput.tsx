@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Form from "react-bootstrap/Form";
 import { api } from "../api/client";
 import type { Spot } from "../api/types";
+import { useI18n } from "../i18n/useI18n";
 import { slugify } from "../utils/slug";
 
 interface Props {
@@ -12,10 +13,11 @@ interface Props {
 
 /**
  * Champ « spot » avec suggestions des spots existants. Un nom saisi
- * différemment (« saint malo ») est reconnu comme le spot existant
- * (« Saint-Malo ») grâce à la même normalisation que le serveur.
+ * différemment (« la marsa ») est reconnu comme le spot existant
+ * (« La Marsa ») grâce à la même normalisation que le serveur.
  */
 export default function SpotInput({ value, onChange, error }: Props) {
+  const { t } = useI18n();
   const [spots, setSpots] = useState<Spot[]>([]);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function SpotInput({ value, onChange, error }: Props) {
 
   return (
     <Form.Group className="mb-3" controlId="spotName">
-      <Form.Label>Spot</Form.Label>
+      <Form.Label>{t.activityForm.spotLabel}</Form.Label>
       <Form.Control
         list="spots-existants"
         value={value}
@@ -55,8 +57,8 @@ export default function SpotInput({ value, onChange, error }: Props) {
       <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
       <Form.Text id="spotName-aide">
         {match && match.name !== value.trim()
-          ? `Spot existant reconnu : « ${match.name} ».`
-          : "Choisissez un spot existant ou saisissez-en un nouveau."}
+          ? t.activityForm.spotMatched(match.name)
+          : t.activityForm.spotHint}
       </Form.Text>
     </Form.Group>
   );

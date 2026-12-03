@@ -1,7 +1,7 @@
 {
   "name": "bigeight",
   "version": "1.0.0",
-  "description": "",
+  "description": "SurfClean Tunisia — Plateforme citoyenne d'observation côtière (FR/AR) par l'équipe Last_Bullet, basée sur SurfClean (BigEight, licence MIT).",
   "main": "index.js",
   "type": "module",
   "scripts": {

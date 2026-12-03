@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-
-const SITE = "SurfClean";
+import { useI18n } from "../i18n/useI18n";
 
 function setMeta(selector: string, attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -14,11 +13,14 @@ function setMeta(selector: string, attr: "name" | "property", key: string, conte
 
 /** Titre, description et balises Open Graph de la page courante. */
 export function usePageMeta(title: string, description: string) {
+  const { t } = useI18n();
+
   useEffect(() => {
-    const fullTitle = title === SITE ? title : `${title} · ${SITE}`;
+    const fullTitle = title === t.siteName ? title : `${title} · ${t.siteName}`;
     document.title = fullTitle;
     setMeta('meta[name="description"]', "name", "description", description);
+    setMeta('meta[property="og:site_name"]', "property", "og:site_name", t.siteName);
     setMeta('meta[property="og:title"]', "property", "og:title", fullTitle);
     setMeta('meta[property="og:description"]', "property", "og:description", description);
-  }, [title, description]);
+  }, [title, description, t.siteName]);
 }

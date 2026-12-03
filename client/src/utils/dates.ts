@@ -1,3 +1,6 @@
+import { fr } from "../i18n/fr";
+import type { Messages } from "../i18n/types";
+
 /** "2023-06-01" + "10:30" -> "202306011030" (format de l'API). */
 export function toDate12(date: string, time: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}/.test(time)) return "";
@@ -10,23 +13,8 @@ export function todayIso(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-const MONTHS = [
-  "janv.",
-  "févr.",
-  "mars",
-  "avr.",
-  "mai",
-  "juin",
-  "juil.",
-  "août",
-  "sept.",
-  "oct.",
-  "nov.",
-  "déc.",
-];
-
-/** "2020-03" -> "mars 2020" */
-export function formatMonth(month: string): string {
+/** "2020-03" -> "mars 2020" (ou "مارس 2020") */
+export function formatMonth(month: string, months: Messages["months"] = fr.months): string {
   const [year, m] = month.split("-");
-  return `${MONTHS[Number(m) - 1] ?? m} ${year}`;
+  return `${months[Number(m) - 1] ?? m} ${year}`;
 }

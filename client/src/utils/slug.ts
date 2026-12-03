@@ -1,6 +1,6 @@
 /**
  * Normalise un nom de spot, comme le serveur (utils/slug.js) :
- * « Saint-Malo », « saint malo » et « SAINT  MALO » donnent « saint-malo ».
+ * « La Marsa », « la marsa » et « LA  MARSA » donnent « la-marsa ».
  */
 export function slugify(name: string): string {
   return String(name)

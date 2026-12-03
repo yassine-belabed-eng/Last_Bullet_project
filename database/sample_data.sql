@@ -1,5 +1,5 @@
--- Données d'exemple. Les trois comptes ont le mot de passe « 1234 »
--- (stocké haché avec bcrypt).
+-- Données de démonstration uniquement (environnement local, ne représentent pas des mesures officielles).
+-- Les trois comptes de test ont le mot de passe « 1234 » (stocké haché avec bcrypt).
 INSERT INTO `Product` (`pr_name`, `pr_category`)
 VALUES ("Crème solaire", "utilise"),
     ("Parfum / Déodorant", "utilise"),
@@ -24,9 +24,13 @@ VALUES (
     ),
     ('Nath', 'Houn', 'nath@houn.fr', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'),
     ('Loic', 'GrandPerrin', 'loic@gmail.com', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy');
+-- Spots côtiers tunisiens de démonstration
 INSERT INTO `Spot` (`sp_name`, `sp_address`, `sp_slug`)
-VALUES ("Jardin de Fabian", "Franois", "jardin-de-fabian"),
-    ("La Seine", "Paris", "la-seine");
+VALUES ("La Marsa", "Plage de La Marsa, Tunis", "la-marsa"),
+    ("Gammarth", "Côte de Gammarth, Tunis", "gammarth"),
+    ("Bizerte", "Plage de Sidi Salem, Bizerte", "bizerte"),
+    ("Hammamet", "Plage d'Hammamet, Nabeul", "hammamet"),
+    ("Djerba", "Plage de Sidi Mahrez, Djerba", "djerba");
 INSERT INTO `Activity`(
         `sp_id`,
         `us_email`,
@@ -48,7 +52,7 @@ VALUES (
         5
     ),
     (
-        1,
+        3,
         'nath@houn.fr',
         '202003101000',
         '202003101430',
@@ -58,7 +62,7 @@ VALUES (
         0
     ),
     (
-        1,
+        4,
         'francois@poguet.com',
         '202003081700',
         '202003082000',

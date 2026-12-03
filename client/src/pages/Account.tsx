@@ -3,26 +3,28 @@ import { Link } from "react-router-dom";
 import DeleteAccount from "../components/DeleteAccount";
 import { useAuth } from "../auth/useAuth";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useI18n } from "../i18n/useI18n";
 
 export default function Account() {
-  usePageMeta("Mon compte", "Informations de votre compte SurfClean.");
+  const { t } = useI18n();
+  usePageMeta(t.account.metaTitle, t.account.metaDescription);
   const { user } = useAuth();
   if (!user) return null;
 
   return (
     <>
-      <h1 className="mb-4">Mon compte</h1>
+      <h1 className="mb-4">{t.account.title}</h1>
       <Card className="shadow-sm mb-4">
         <Card.Body>
           <Card.Title as="h2" className="h5">
-            Mes informations
+            {t.account.infoTitle}
           </Card.Title>
           <dl className="row mb-0">
-            <dt className="col-sm-3">Prénom</dt>
+            <dt className="col-sm-3">{t.account.firstName}</dt>
             <dd className="col-sm-9">{user.firstName}</dd>
-            <dt className="col-sm-3">Nom</dt>
+            <dt className="col-sm-3">{t.account.lastName}</dt>
             <dd className="col-sm-9">{user.lastName}</dd>
-            <dt className="col-sm-3">Adresse mail</dt>
+            <dt className="col-sm-3">{t.account.email}</dt>
             <dd className="col-sm-9 mb-0">{user.email}</dd>
           </dl>
         </Card.Body>
@@ -30,12 +32,12 @@ export default function Account() {
       <Card className="shadow-sm border-danger-subtle">
         <Card.Body>
           <Card.Title as="h2" className="h5">
-            Supprimer mon compte
+            {t.account.deleteTitle}
           </Card.Title>
           <Card.Text>
-            La suppression efface votre compte et toutes vos sessions. Les statistiques sont mises à
-            jour immédiatement. Voir la{" "}
-            <Link to="/confidentialite">politique de confidentialité</Link>.
+            {t.account.deleteTextBeforeLink}
+            <Link to="/confidentialite">{t.account.deletePrivacyLink}</Link>
+            {t.account.deleteTextAfterLink}
           </Card.Text>
           <DeleteAccount />
         </Card.Body>

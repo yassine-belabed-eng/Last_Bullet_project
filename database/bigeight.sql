@@ -1,4 +1,4 @@
--- Schéma de la base SurfClean.
+-- Schéma de la base SurfClean Tunisia.
 -- À importer dans la base déjà créée : mysql -u bigeight -p bigeight < database/bigeight.sql
 -- ATTENTION : supprime les tables existantes.
 SET FOREIGN_KEY_CHECKS = 0;
@@ -14,7 +14,7 @@ CREATE TABLE `Spot` (
   `sp_id` int(11) PRIMARY KEY NOT NULL AUTO_INCREMENT,
   `sp_name` varchar(64) NOT NULL,
   `sp_address` varchar(126) NOT NULL,
-  -- nom normalisé (voir utils/slug.js) : empêche « Saint-Malo » / « saint malo »
+  -- nom normalisé (voir utils/slug.js) : empêche « La Marsa » / « la marsa »
   `sp_slug` varchar(64) UNIQUE
 );
 CREATE TABLE `Activity` (

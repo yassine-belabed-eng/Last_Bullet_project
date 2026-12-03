@@ -6,7 +6,7 @@
 //  1. Product.pr_category (produit utilisé / pollution détectée)
 //  2. pollutions par défaut présentes et classées « detecte »
 //  3. table DetectedProduct
-//  4. Spot.sp_slug (nom normalisé, unique) : évite « Saint-Malo » / « saint malo »
+//  4. Spot.sp_slug (nom normalisé, unique) : évite « La Marsa » / « la marsa »
 //  5. suppression de User.us_age (minimisation des données, v2.0.0)
 import "dotenv/config";
 import { pathToFileURL } from "node:url";

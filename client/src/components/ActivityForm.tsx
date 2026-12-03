@@ -7,6 +7,7 @@ import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
 import { api } from "../api/client";
 import type { ActivityPayload, Product } from "../api/types";
+import { useI18n } from "../i18n/useI18n";
 import { todayIso } from "../utils/dates";
 import { errorMessage, fieldErrors } from "../utils/messages";
 import { COUNT_FIELDS, OTHER_PRODUCT, validateActivity } from "../utils/validateActivity";
@@ -45,10 +46,11 @@ interface Props {
 
 /** Formulaire d'enregistrement d'une session de surf. */
 export default function ActivityForm({ submit = api.addActivity, onSaved, onError }: Props) {
+  const { locale, t, productLabel } = useI18n();
   const [values, setValues] = useState<ActivityFormValues>(emptyValues);
   const [errors, setErrors] = useState<ActivityErrors>({});
   const [products, setProducts] = useState<Product[] | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [rawLoadError, setRawLoadError] = useState<unknown>(null);
   const [sending, setSending] = useState(false);
 
   const [attempt, setAttempt] = useState(0);
@@ -56,12 +58,13 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
     api
       .products()
       .then(({ products }) => setProducts(products))
-      .catch((err) => setLoadError(errorMessage(err)));
+      .catch((err) => setRawLoadError(err));
   }, [attempt]);
   const loadProducts = () => {
-    setLoadError(null);
+    setRawLoadError(null);
     setAttempt((a) => a + 1);
   };
+  const loadError = rawLoadError ? errorMessage(rawLoadError, t.errors) : null;
 
   const set = <K extends keyof ActivityFormValues>(key: K, value: ActivityFormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -73,7 +76,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const result = validateActivity(values);
+    const result = validateActivity(values, t.validation);
     if (result.errors) {
       setErrors(result.errors);
       const first = Object.keys(result.errors)[0];
@@ -87,7 +90,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
       setErrors({});
       onSaved?.();
     } catch (err) {
-      const fields = fieldErrors(err);
+      const fields = fieldErrors(err, locale);
       setErrors(
         Object.fromEntries(
           Object.entries(fields).map(([f, m]) => [SERVER_FIELD[f] ?? f, m]),
@@ -103,12 +106,12 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
   const detected = products?.filter((p) => p.category === "detecte") ?? [];
 
   return (
-    <Form noValidate onSubmit={handleSubmit} aria-label="Enregistrer une session">
+    <Form noValidate onSubmit={handleSubmit} aria-label={t.activityForm.formAriaLabel}>
       <fieldset className="mb-4">
-        <legend className="h5">Quand ?</legend>
+        <legend className="h5">{t.activityForm.whenLegend}</legend>
         <Row>
           <Form.Group as={Col} xs={12} sm={4} className="mb-3" controlId="date">
-            <Form.Label>Date</Form.Label>
+            <Form.Label>{t.activityForm.date}</Form.Label>
             <Form.Control
               type="date"
               value={values.date}
@@ -120,7 +123,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
             <Form.Control.Feedback type="invalid">{errors.date}</Form.Control.Feedback>
           </Form.Group>
           <Form.Group as={Col} xs={6} sm={4} className="mb-3" controlId="timeBegin">
-            <Form.Label>Début</Form.Label>
+            <Form.Label>{t.activityForm.timeBegin}</Form.Label>
             <Form.Control
               type="time"
               value={values.timeBegin}
@@ -131,7 +134,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
             <Form.Control.Feedback type="invalid">{errors.timeBegin}</Form.Control.Feedback>
           </Form.Group>
           <Form.Group as={Col} xs={6} sm={4} className="mb-3" controlId="timeEnd">
-            <Form.Label>Fin</Form.Label>
+            <Form.Label>{t.activityForm.timeEnd}</Form.Label>
             <Form.Control
               type="time"
               value={values.timeEnd}
@@ -145,7 +148,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
       </fieldset>
 
       <fieldset className="mb-4">
-        <legend className="h5">Où ?</legend>
+        <legend className="h5">{t.activityForm.whereLegend}</legend>
         <Row>
           <Col xs={12} md={6}>
             <SpotInput
@@ -158,7 +161,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
             />
           </Col>
           <Form.Group as={Col} xs={12} md={6} className="mb-3" controlId="spotAdress">
-            <Form.Label>Adresse ou plage</Form.Label>
+            <Form.Label>{t.activityForm.spotAddress}</Form.Label>
             <Form.Control
               value={values.spotAdress}
               maxLength={126}
@@ -172,11 +175,11 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
       </fieldset>
 
       <fieldset className="mb-4">
-        <legend className="h5">Fréquentation observée</legend>
+        <legend className="h5">{t.activityForm.attendanceLegend}</legend>
         <Row>
-          {COUNT_FIELDS.map(([field, label]) => (
+          {COUNT_FIELDS.map((field) => (
             <Form.Group key={field} as={Col} xs={6} md={3} className="mb-3" controlId={field}>
-              <Form.Label>{label}</Form.Label>
+              <Form.Label>{t.activityForm.counts[field]}</Form.Label>
               <Form.Control
                 type="number"
                 inputMode="numeric"
@@ -194,17 +197,17 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
       </fieldset>
 
       {loadError && <ErrorState message={loadError} onRetry={loadProducts} />}
-      {!products && !loadError && <LoadingState label="Chargement des produits…" />}
+      {!products && !loadError && <LoadingState label={t.common.loadingProducts} />}
       {products && (
         <Row>
           <Col xs={12} md={6}>
             <fieldset className="mb-4">
-              <legend className="h5">Produits que j'ai utilisés</legend>
+              <legend className="h5">{t.activityForm.usedLegend}</legend>
               {used.map((p) => (
                 <Form.Check
                   key={p.id}
                   id={`utilise-${p.id}`}
-                  label={p.name}
+                  label={productLabel(p.name)}
                   checked={values.products.includes(p.name)}
                   onChange={(e) => toggle("products", p.name, e.target.checked)}
                 />
@@ -213,19 +216,19 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
           </Col>
           <Col xs={12} md={6}>
             <fieldset className="mb-4">
-              <legend className="h5">Pollutions que j'ai observées</legend>
+              <legend className="h5">{t.activityForm.detectedLegend}</legend>
               {detected.map((p) => (
                 <Form.Check
                   key={p.id}
                   id={`detecte-${p.id}`}
-                  label={p.name}
+                  label={productLabel(p.name)}
                   checked={values.detectedProducts.includes(p.name)}
                   onChange={(e) => toggle("detectedProducts", p.name, e.target.checked)}
                 />
               ))}
               {values.detectedProducts.includes(OTHER_PRODUCT) && (
                 <Form.Group className="mt-2" controlId="detectedOther">
-                  <Form.Label>Précisez « Autre »</Form.Label>
+                  <Form.Label>{t.activityForm.otherLabel}</Form.Label>
                   <Form.Control
                     value={values.detectedOther}
                     maxLength={255}
@@ -244,7 +247,7 @@ export default function ActivityForm({ submit = api.addActivity, onSaved, onErro
 
       <Button type="submit" disabled={sending} className="px-4">
         {sending && <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />}
-        Enregistrer la session
+        {t.activityForm.submit}
       </Button>
     </Form>
   );

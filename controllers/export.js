@@ -23,7 +23,7 @@ const HEADERS = [
 
 /**
  * GET /api/v1/activities/export (authentifié) : toutes les activités,
- * pour l'association Surfrider. Aucune donnée personnelle (ni email ni nom).
+ * pour l'analyse environnementale. Aucune donnée personnelle (ni email ni nom).
  */
 export async function exportActivities(req, res) {
   try {

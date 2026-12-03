@@ -11,6 +11,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useToast } from "../components/useToast";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useI18n } from "../i18n/useI18n";
 import { errorMessage, fieldErrors } from "../utils/messages";
 import { validateSignup } from "../utils/validateSignup";
 import type { SignupErrors, SignupFields } from "../utils/validateSignup";
@@ -19,7 +20,8 @@ type Fields = SignupFields;
 type Errors = SignupErrors;
 
 export default function Signup() {
-  usePageMeta("Inscription", "Créez votre compte SurfClean pour partager vos observations.");
+  const { locale, t } = useI18n();
+  usePageMeta(t.signup.metaTitle, t.signup.metaDescription);
   const { user, signup } = useAuth();
   const { notify } = useToast();
   const navigate = useNavigate();
@@ -45,7 +47,7 @@ export default function Signup() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const errs = validateSignup(values, consent);
+    const errs = validateSignup(values, consent, t.validation);
     setErrors(errs);
     setError(null);
     if (Object.keys(errs).length > 0) {
@@ -61,11 +63,11 @@ export default function Signup() {
         userEmail: values.userEmail.trim(),
         consent,
       });
-      notify(`Bienvenue ${u.firstName} ! Votre compte est créé.`);
+      notify(t.signup.createdToast(u.firstName));
       navigate("/activite", { replace: true });
     } catch (err) {
-      setErrors(fieldErrors(err));
-      setError(errorMessage(err));
+      setErrors(fieldErrors(err, locale));
+      setError(errorMessage(err, t.errors));
       setSending(false);
     }
   }
@@ -88,7 +90,7 @@ export default function Signup() {
   return (
     <Card className="sc-form-card sc-form-card-wide mx-auto shadow-sm">
       <Card.Body className="p-4">
-        <h1 className="h3 mb-4">Inscription</h1>
+        <h1 className="h3 mb-4">{t.signup.title}</h1>
         {error && (
           <Alert variant="danger" role="alert">
             {error}
@@ -96,26 +98,14 @@ export default function Signup() {
         )}
         <Form noValidate onSubmit={handleSubmit}>
           <Row>
-            <Col sm={6}>{field("userFirstName", "Prénom", "text", "given-name")}</Col>
-            <Col sm={6}>{field("userLastName", "Nom", "text", "family-name")}</Col>
+            <Col sm={6}>{field("userFirstName", t.signup.firstName, "text", "given-name")}</Col>
+            <Col sm={6}>{field("userLastName", t.signup.lastName, "text", "family-name")}</Col>
           </Row>
-          {field("userEmail", "Adresse mail", "email", "email")}
+          {field("userEmail", t.signup.email, "email", "email")}
           <Row>
+            <Col sm={6}>{field("userPassword", t.signup.password, "password", "new-password")}</Col>
             <Col sm={6}>
-              {field(
-                "userPassword",
-                "Mot de passe (8 caractères minimum)",
-                "password",
-                "new-password",
-              )}
-            </Col>
-            <Col sm={6}>
-              {field(
-                "userPasswordConf",
-                "Confirmation du mot de passe",
-                "password",
-                "new-password",
-              )}
+              {field("userPasswordConf", t.signup.passwordConf, "password", "new-password")}
             </Col>
           </Row>
           <Form.Group className="mb-4" controlId="consent">
@@ -132,11 +122,11 @@ export default function Signup() {
               }}
               label={
                 <>
-                  J'ai lu la{" "}
+                  {t.signup.consentBeforeLink}
                   <Link to="/confidentialite" target="_blank" rel="noopener">
-                    politique de confidentialité
-                  </Link>{" "}
-                  et j'accepte que mes données soient traitées pour le fonctionnement de SurfClean.
+                    {t.signup.consentLink}
+                  </Link>
+                  {t.signup.consentAfterLink}
                 </>
               }
             />
@@ -145,11 +135,11 @@ export default function Signup() {
             {sending && (
               <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
             )}
-            Créer mon compte
+            {t.signup.submit}
           </Button>
         </Form>
         <p className="mt-4 mb-0 text-center">
-          Déjà inscrit ? <Link to="/connexion">Connectez-vous</Link>
+          {t.signup.alreadyRegistered} <Link to="/connexion">{t.signup.loginLink}</Link>
         </p>
       </Card.Body>
     </Card>

@@ -21,7 +21,14 @@ vi.mock("../api/client", async (importOriginal) => {
         ],
       }),
       spots: vi.fn().mockResolvedValue({
-        spots: [{ id: 3, name: "Saint-Malo", address: "Plage du Sillon", slug: "saint-malo" }],
+        spots: [
+          {
+            id: 3,
+            name: "La Marsa",
+            address: "Plage de La Marsa, Tunis",
+            slug: "la-marsa",
+          },
+        ],
       }),
     },
   };
@@ -90,9 +97,9 @@ describe("formulaire d'activité", () => {
   test("formulaire valide : envoie l'activité au format de l'API", async () => {
     const user = await setup();
     setTimes("10:00", "12:30");
-    await user.type(screen.getByLabelText("Spot"), "saint malo");
-    expect(screen.getByText("Spot existant reconnu : « Saint-Malo ».")).toBeInTheDocument();
-    expect(screen.getByLabelText("Adresse ou plage")).toHaveValue("Plage du Sillon");
+    await user.type(screen.getByLabelText("Spot"), "la marsa");
+    expect(screen.getByText("Spot existant reconnu : « La Marsa ».")).toBeInTheDocument();
+    expect(screen.getByLabelText("Adresse ou plage")).toHaveValue("Plage de La Marsa, Tunis");
     fireEvent.change(screen.getByLabelText("Baigneurs"), { target: { value: "4" } });
     await user.click(screen.getByLabelText("Crème solaire"));
     await user.click(screen.getByLabelText("Cigarette"));
@@ -100,8 +107,8 @@ describe("formulaire d'activité", () => {
     expect(submit).toHaveBeenCalledWith({
       dateBegin: "202306011000",
       dateEnd: "202306011230",
-      spotName: "saint malo",
-      spotAdress: "Plage du Sillon",
+      spotName: "la marsa",
+      spotAdress: "Plage de La Marsa, Tunis",
       nbBathers: 4,
       nbFishingBoat: 0,
       nbPleasureBoat: 0,
@@ -121,7 +128,7 @@ describe("formulaire d'activité", () => {
     );
     const user = await setup();
     setTimes("10:00", "12:00");
-    await user.type(screen.getByLabelText("Spot"), "Saint-Malo");
+    await user.type(screen.getByLabelText("Spot"), "La Marsa");
     await send(user);
     expect(await screen.findByText("la fin doit être après le début")).toBeInTheDocument();
   });

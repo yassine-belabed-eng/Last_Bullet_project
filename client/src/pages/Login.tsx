@@ -9,11 +9,13 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useToast } from "../components/useToast";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
 import { safeReturnPath } from "../utils/returnPath";
 
 export default function Login() {
-  usePageMeta("Connexion", "Connectez-vous à SurfClean pour enregistrer vos sessions de surf.");
+  const { t } = useI18n();
+  usePageMeta(t.login.metaTitle, t.login.metaDescription);
   const { user, login } = useAuth();
   const { notify } = useToast();
   const navigate = useNavigate();
@@ -30,17 +32,17 @@ export default function Login() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError("Indiquez votre adresse mail et votre mot de passe.");
+      setError(t.login.missingFields);
       return;
     }
     setSending(true);
     setError(null);
     try {
       const u = await login(email.trim(), password);
-      notify(`Bonjour ${u.firstName} !`);
+      notify(t.login.welcomeToast(u.firstName));
       navigate(retour, { replace: true });
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorMessage(err, t.errors));
       setSending(false);
     }
   }
@@ -48,7 +50,7 @@ export default function Login() {
   return (
     <Card className="sc-form-card mx-auto shadow-sm">
       <Card.Body className="p-4">
-        <h1 className="h3 mb-4">Connexion</h1>
+        <h1 className="h3 mb-4">{t.login.title}</h1>
         {error && (
           <Alert variant="danger" role="alert">
             {error}
@@ -56,7 +58,7 @@ export default function Login() {
         )}
         <Form noValidate onSubmit={handleSubmit}>
           <Form.Group className="mb-3" controlId="loginEmail">
-            <Form.Label>Adresse mail</Form.Label>
+            <Form.Label>{t.login.emailLabel}</Form.Label>
             <Form.Control
               type="email"
               autoComplete="email"
@@ -66,7 +68,7 @@ export default function Login() {
             />
           </Form.Group>
           <Form.Group className="mb-4" controlId="loginPassword">
-            <Form.Label>Mot de passe</Form.Label>
+            <Form.Label>{t.login.passwordLabel}</Form.Label>
             <Form.Control
               type="password"
               autoComplete="current-password"
@@ -79,11 +81,11 @@ export default function Login() {
             {sending && (
               <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
             )}
-            Se connecter
+            {t.login.submit}
           </Button>
         </Form>
         <p className="mt-4 mb-0 text-center">
-          Pas encore de compte ? <Link to="/inscription">Inscrivez-vous</Link>
+          {t.login.noAccount} <Link to="/inscription">{t.login.signupLink}</Link>
         </p>
       </Card.Body>
     </Card>

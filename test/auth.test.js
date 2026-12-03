@@ -14,8 +14,8 @@ const tokenFor = (email, opts = { expiresIn: "1h" }, key = KEY) =>
 const validActivity = {
   dateBegin: "202306011000",
   dateEnd: "202306011200",
-  spotName: "Saint-Malo",
-  spotAdress: "Plage du Sillon",
+  spotName: "La Marsa",
+  spotAdress: "Plage de La Marsa, Tunis",
   nbBathers: 4,
   nbFishingBoat: "1",
   nbPleasureBoat: 0,
