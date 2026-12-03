@@ -1,6 +1,11 @@
 import db from "../database/database.js";
 import { slugify } from "../utils/slug.js";
 import {
+  CATEGORY_USED,
+  CATEGORY_DETECTED,
+  OTHER_PRODUCT,
+} from "../utils/products.js";
+import {
   string,
   integer,
   date12,
@@ -19,7 +24,11 @@ export const activitySchema = {
   nbFishingBoat: count(),
   nbPleasureBoat: count(),
   nbSailBoat: count(),
+  // Produits utilisés et pollutions observées : noms de la table Product
   products: arrayOf(string({ max: 128 }), { max: 50 }),
+  detectedProducts: arrayOf(string({ max: 128 }), { max: 50 }),
+  // Précision libre quand la pollution « Autre » est cochée
+  detectedOther: string({ max: 255, optional: true }),
 };
 
 /** La fin doit être après le début (le format AAAAMMJJHHmm se compare comme du texte). */
@@ -36,6 +45,27 @@ class InvalidActivityError extends Error {
     super(message);
     this.field = field;
   }
+}
+
+/**
+ * Résout des noms de produits en ids, en vérifiant qu'ils existent et
+ * qu'ils appartiennent à la bonne catégorie.
+ * @return {Promise<Map<string, number>>} nom -> pr_id
+ */
+async function resolveProducts(query, names, category, field) {
+  const ids = new Map();
+  if (!names.length) return ids;
+  // mysql développe un tableau en liste : IN (?, ?, ...)
+  const rows = await query(
+    "SELECT pr_id, pr_name FROM Product WHERE pr_category = ? AND pr_name IN (?)",
+    [category, names]
+  );
+  rows.forEach((r) => ids.set(r.pr_name, r.pr_id));
+  const unknown = names.filter((n) => !ids.has(n));
+  if (unknown.length) {
+    throw new InvalidActivityError(field, `produit inconnu : ${unknown.join(", ")}`);
+  }
+  return ids;
 }
 
 /**
@@ -65,7 +95,8 @@ const Activity = {};
 
 /**
  * Enregistre une activité, son spot (créé s'il n'existe pas, sans doublon
- * de nom) et les produits utilisés, dans une seule transaction.
+ * de nom), les produits utilisés et les pollutions observées, dans une
+ * seule transaction.
  */
 Activity.add = async function (req, res) {
   const {
@@ -78,12 +109,26 @@ Activity.add = async function (req, res) {
     nbFishingBoat,
     nbBathers,
     products,
+    detectedProducts,
+    detectedOther,
   } = req.validated;
   // L'auteur de l'activité est l'utilisateur du token, jamais le body
   const userEmail = req.user.email;
 
   try {
-    await db.transaction(async (query) => {
+    const activityId = await db.transaction(async (query) => {
+      const usedIds = await resolveProducts(
+        query,
+        products,
+        CATEGORY_USED,
+        "products"
+      );
+      const detectedIds = await resolveProducts(
+        query,
+        detectedProducts,
+        CATEGORY_DETECTED,
+        "detectedProducts"
+      );
       const spotId = await findOrCreateSpot(query, spotName, spotAdress);
 
       // Activité : l'id vient de insertId (et non plus de SELECT MAX,
@@ -105,31 +150,25 @@ Activity.add = async function (req, res) {
       );
       const activityId = activity.insertId;
 
-      // Produits : chaque produit est lié à l'activité, qu'il existe déjà
-      // ou non (auparavant seuls les nouveaux produits étaient liés)
-      for (const product of products) {
-        const found = await query(
-          "SELECT pr_id FROM Product WHERE pr_name = ?",
-          [product]
-        );
-        let productId;
-        if (found[0]) {
-          productId = found[0].pr_id;
-        } else {
-          const inserted = await query(
-            "INSERT INTO Product (pr_name) VALUES (?)",
-            [product]
-          );
-          productId = inserted.insertId;
-        }
+      // Chaque produit est lié à l'activité (auparavant, seuls les
+      // produits nouvellement créés l'étaient)
+      for (const productId of usedIds.values()) {
         await query("INSERT INTO UsedProduct (ac_id, pr_id) VALUES (?, ?)", [
           activityId,
           productId,
         ]);
       }
+      for (const [name, productId] of detectedIds) {
+        await query(
+          "INSERT INTO DetectedProduct (ac_id, pr_id, dp_comment) VALUES (?, ?, ?)",
+          [activityId, productId, name === OTHER_PRODUCT ? detectedOther : null]
+        );
+      }
+
+      return activityId;
     });
 
-    res.status(200).json({ ok: "ok" });
+    res.status(200).json({ ok: "ok", activityId });
   } catch (err) {
     if (err instanceof InvalidActivityError) {
       res.status(400).json({

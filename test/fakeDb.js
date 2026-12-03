@@ -30,3 +30,21 @@ export function useFakeDb(handlers = []) {
 export function allSql(state) {
   return state.calls.map((c) => c.sql).join("\n");
 }
+
+/** Produits de la base d'exemple : [pr_id, pr_name, pr_category]. */
+export const PRODUCTS = [
+  [1, "Crème solaire", "utilise"],
+  [2, "Parfum / Déodorant", "utilise"],
+  [5, "Essence", "utilise"],
+  [6, "Cigarette", "detecte"],
+  [9, "Autre", "detecte"],
+];
+
+/** Handler qui simule « SELECT ... FROM Product WHERE pr_category = ? AND pr_name IN (?) ». */
+export const productLookup = [
+  /FROM Product WHERE pr_category = \? AND pr_name IN \(\?\)/,
+  ([category, names]) =>
+    PRODUCTS.filter(([, name, cat]) => cat === category && names.includes(name)).map(
+      ([pr_id, pr_name]) => ({ pr_id, pr_name })
+    ),
+];
