@@ -23,7 +23,7 @@ test("toCsv : BOM, séparateur ; et fins de ligne CRLF", () => {
 
 test("export sans token : 401", async () => {
   const state = useFakeDb();
-  const res = await request(app).get("/api/v1/export/activities.csv");
+  const res = await request(app).get("/api/v1/activities/export");
   assert.equal(res.status, 401);
   assert.equal(state.calls.length, 0);
 });
@@ -45,7 +45,7 @@ test("export avec token : CSV des activités sans données personnelles", async 
   const token = jwt.sign({ userEmail: "a@b.fr" }, process.env.PRIVATE_TOKEN_KEY, { expiresIn: "1h" });
 
   const res = await request(app)
-    .get("/api/v1/export/activities.csv")
+    .get("/api/v1/activities/export")
     .set("Authorization", `Bearer ${token}`);
 
   assert.equal(res.status, 200);

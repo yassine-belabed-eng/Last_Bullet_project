@@ -54,10 +54,10 @@ function activityDb() {
   return { state, inserted };
 }
 
-describe("accès protégé (POST /activity/add)", () => {
+describe("accès protégé (POST /api/v1/activities)", () => {
   test("sans token : 401", async () => {
     const { state } = activityDb();
-    const res = await request(app).post("/activity/add").send(validActivity);
+    const res = await request(app).post("/api/v1/activities").send(validActivity);
     assert.equal(res.status, 401);
     assert.equal(res.body.code, "UNAUTHORIZED_CONNECTION");
     assert.equal(state.calls.length, 0);
@@ -66,7 +66,7 @@ describe("accès protégé (POST /activity/add)", () => {
   test("en-tête mal formé : 401", async () => {
     activityDb();
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", tokenFor("a@b.fr")) // sans « Bearer »
       .send(validActivity);
     assert.equal(res.status, 401);
@@ -75,7 +75,7 @@ describe("accès protégé (POST /activity/add)", () => {
   test("token signé avec une autre clé : 401", async () => {
     activityDb();
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", `Bearer ${tokenFor("a@b.fr", {}, "une-autre-cle-pas-la-bonne-000000")}`)
       .send(validActivity);
     assert.equal(res.status, 401);
@@ -88,7 +88,7 @@ describe("accès protégé (POST /activity/add)", () => {
       KEY
     );
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", `Bearer ${expired}`)
       .send(validActivity);
     assert.equal(res.status, 401);
@@ -98,7 +98,7 @@ describe("accès protégé (POST /activity/add)", () => {
     activityDb();
     const unsigned = jwt.sign({ userEmail: "a@b.fr" }, null, { algorithm: "none" });
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", `Bearer ${unsigned}`)
       .send(validActivity);
     assert.equal(res.status, 401);
@@ -107,7 +107,7 @@ describe("accès protégé (POST /activity/add)", () => {
   test("token valide : l'activité est enregistrée au nom du token, pas du body", async () => {
     const { inserted } = activityDb();
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", `Bearer ${tokenFor("vrai@example.fr")}`)
       .send({ ...validActivity, userEmail: "usurpation@example.fr" });
 
@@ -120,7 +120,7 @@ describe("accès protégé (POST /activity/add)", () => {
   test("activité invalide (fin avant début) : 400", async () => {
     activityDb();
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
       .send({ ...validActivity, dateEnd: "202306010900" });
     assert.equal(res.status, 400);
@@ -130,7 +130,7 @@ describe("accès protégé (POST /activity/add)", () => {
   test("pollutions détectées enregistrées, avec la précision pour « Autre »", async () => {
     const { inserted } = activityDb();
     const res = await request(app)
-      .post("/activity/add")
+      .post("/api/v1/activities")
       .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
       .send({
         ...validActivity,
@@ -155,7 +155,7 @@ describe("accès protégé (POST /activity/add)", () => {
       { detectedProducts: ["Crème solaire"] },
     ]) {
       const res = await request(app)
-        .post("/activity/add")
+        .post("/api/v1/activities")
         .set("Authorization", `Bearer ${tokenFor("a@b.fr")}`)
         .send({ ...validActivity, ...body });
       assert.equal(res.status, 400, JSON.stringify(body));

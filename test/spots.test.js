@@ -80,7 +80,7 @@ function spotDb(existing) {
 test("ajout d'activité : « saint malo » réutilise le spot « Saint-Malo »", async () => {
   const { spotsInserted, state } = spotDb({ "saint-malo": 7 });
   const res = await request(app)
-    .post("/activity/add")
+    .post("/api/v1/activities")
     .set("Authorization", bearer())
     .send({ ...activity, spotName: "saint malo" });
   assert.equal(res.status, 200);
@@ -92,7 +92,7 @@ test("ajout d'activité : « saint malo » réutilise le spot « Saint-Malo »",
 test("ajout d'activité : un nouveau spot est créé avec son slug", async () => {
   const { spotsInserted } = spotDb({});
   const res = await request(app)
-    .post("/activity/add")
+    .post("/api/v1/activities")
     .set("Authorization", bearer())
     .send({ ...activity, spotName: "Plage de l'Écluse" });
   assert.equal(res.status, 200);
@@ -104,7 +104,7 @@ test("ajout d'activité : un nouveau spot est créé avec son slug", async () =>
 test("ajout d'activité : un nom de spot sans lettre ni chiffre est refusé", async () => {
   spotDb({});
   const res = await request(app)
-    .post("/activity/add")
+    .post("/api/v1/activities")
     .set("Authorization", bearer())
     .send({ ...activity, spotName: "---" });
   assert.equal(res.status, 400);

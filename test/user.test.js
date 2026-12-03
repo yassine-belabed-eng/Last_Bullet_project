@@ -38,12 +38,12 @@ function userTable(users = {}) {
   ]);
 }
 
-describe("inscription (POST /user/signup)", () => {
+describe("inscription (POST /api/v1/auth/signup)", () => {
   test("crée le compte avec un mot de passe haché et renvoie un token", async () => {
     const users = {};
     userTable(users);
 
-    const res = await request(app).post("/user/signup").send(validSignup);
+    const res = await request(app).post("/api/v1/auth/signup").send(validSignup);
 
     assert.equal(res.status, 200);
     assert.ok(res.body.token);
@@ -58,7 +58,7 @@ describe("inscription (POST /user/signup)", () => {
     const state = userTable();
     const { userLastName, ...body } = validSignup;
 
-    const res = await request(app).post("/user/signup").send(body);
+    const res = await request(app).post("/api/v1/auth/signup").send(body);
 
     assert.equal(res.status, 400);
     assert.equal(res.body.code, "INVALID_FIELD");
@@ -72,7 +72,7 @@ describe("inscription (POST /user/signup)", () => {
   test("refuse un champ qui n'est pas une chaîne (400 au lieu d'un plantage)", async () => {
     userTable();
     const res = await request(app)
-      .post("/user/signup")
+      .post("/api/v1/auth/signup")
       .send({ ...validSignup, userFirstName: { $gt: "" } });
     assert.equal(res.status, 400);
     assert.equal(res.body.fields[0].field, "userFirstName");
@@ -81,7 +81,7 @@ describe("inscription (POST /user/signup)", () => {
   test("refuse un âge non numérique, un email invalide et un mot de passe court", async () => {
     userTable();
     const res = await request(app)
-      .post("/user/signup")
+      .post("/api/v1/auth/signup")
       .send({
         ...validSignup,
         userAge: "vingt",
@@ -99,7 +99,7 @@ describe("inscription (POST /user/signup)", () => {
   test("refuse une confirmation de mot de passe différente", async () => {
     userTable();
     const res = await request(app)
-      .post("/user/signup")
+      .post("/api/v1/auth/signup")
       .send({ ...validSignup, userPasswordConf: "autrechose123" });
     assert.equal(res.status, 400);
     assert.equal(res.body.fields[0].field, "userPasswordConf");
@@ -107,7 +107,7 @@ describe("inscription (POST /user/signup)", () => {
 
   test("refuse un email déjà utilisé", async () => {
     userTable({ "camille@example.fr": { password: "x" } });
-    const res = await request(app).post("/user/signup").send(validSignup);
+    const res = await request(app).post("/api/v1/auth/signup").send(validSignup);
     assert.equal(res.status, 400);
     assert.equal(res.body.code, "EMAIL_ALREADY_USED");
   });
@@ -123,20 +123,20 @@ describe("inscription (POST /user/signup)", () => {
         },
       ],
     ]);
-    const res = await request(app).post("/user/signup").send(validSignup);
+    const res = await request(app).post("/api/v1/auth/signup").send(validSignup);
     assert.equal(res.status, 500);
     assert.deepEqual(res.body, { error: "Erreur serveur" });
   });
 });
 
-describe("connexion (POST /user/login)", () => {
+describe("connexion (POST /api/v1/auth/login)", () => {
   test("renvoie un token signé qui expire", async () => {
     userTable({
       "camille@example.fr": { password: await hashPassword("motdepasse123") },
     });
 
     const res = await request(app)
-      .post("/user/login")
+      .post("/api/v1/auth/login")
       .send({ userEmail: "camille@example.fr", userPassword: "motdepasse123" });
 
     assert.equal(res.status, 200);
@@ -152,10 +152,10 @@ describe("connexion (POST /user/login)", () => {
     });
 
     const wrong = await request(app)
-      .post("/user/login")
+      .post("/api/v1/auth/login")
       .send({ userEmail: "camille@example.fr", userPassword: "mauvais" });
     const unknown = await request(app)
-      .post("/user/login")
+      .post("/api/v1/auth/login")
       .send({ userEmail: "inconnu@example.fr", userPassword: "mauvais" });
 
     assert.equal(wrong.status, 401);
@@ -167,14 +167,14 @@ describe("connexion (POST /user/login)", () => {
   test("refuse un mot de passe stocké en clair (compte non migré)", async () => {
     userTable({ "camille@example.fr": { password: "1234" } });
     const res = await request(app)
-      .post("/user/login")
+      .post("/api/v1/auth/login")
       .send({ userEmail: "camille@example.fr", userPassword: "1234" });
     assert.equal(res.status, 401);
   });
 
   test("refuse un JSON mal formé sans exposer de stack trace", async () => {
     const res = await request(app)
-      .post("/user/login")
+      .post("/api/v1/auth/login")
       .set("Content-Type", "application/json")
       .send('{"userEmail": ');
     assert.equal(res.status, 400);
@@ -186,7 +186,7 @@ describe("connexion (POST /user/login)", () => {
 describe("injection SQL", () => {
   test("' OR '1'='1 comme email est refusé avant toute requête", async () => {
     const state = userTable();
-    for (const route of ["/user/login", "/user/signup"]) {
+    for (const route of ["/api/v1/auth/login", "/api/v1/auth/signup"]) {
       const res = await request(app)
         .post(route)
         .send({ ...validSignup, userEmail: "' OR '1'='1", userPassword: "' OR '1'='1" });
@@ -202,7 +202,7 @@ describe("injection SQL", () => {
     const malicious = `x'OR'1'='1'--@example.fr`;
 
     const res = await request(app)
-      .post("/user/login")
+      .post("/api/v1/auth/login")
       .send({ userEmail: malicious, userPassword: "motdepasse123" });
 
     assert.equal(res.status, 401, "pas de connexion");
@@ -222,7 +222,7 @@ describe("injection SQL", () => {
       userFirstName: `Robert'); DROP TABLE User;--`,
       userEmail: `bobby"--@example.fr`,
     };
-    const res = await request(app).post("/user/signup").send(body);
+    const res = await request(app).post("/api/v1/auth/signup").send(body);
     assert.equal(res.status, 200);
     const sql = allSql(state);
     assert.ok(!sql.includes("DROP TABLE"));
