@@ -1,24 +1,30 @@
 # SurfClean, par l'équipe BigEight
 
-![Logo SurfClean](client/src/assets/surfclean-logo.png)
+![Logo SurfClean](client/src/assets/surfclean-hero.webp)
 
-## SurfClean, l'application pour les surfeurs qui veulent être propres
+SurfClean est une application web pour les surfeurs qui veulent protéger leurs
+spots. Depuis un téléphone ou un ordinateur, ils peuvent :
 
-Cette application leur permet, depuis un téléphone ou un ordinateur,
+- créer un compte, se connecter et supprimer leur compte ;
+- enregistrer une session de surf : spot, horaires, fréquentation de la plage,
+  produits qu'ils ont utilisés (crème solaire, essence…) et pollutions qu'ils
+  ont observées (cigarettes, peintures…) ;
+- consulter les statistiques de la communauté : sessions par mois, produits et
+  pollutions par spot et par surfeur ;
+- exporter les activités en CSV, par exemple pour une association comme
+  Surfrider Foundation Europe.
 
-- de s'inscrire et de se connecter,
-- de consulter des statistiques sur la qualité de l'eau de leur plage préférée\* ,
-- de consulter les produits récupérés par les autres utilisateurs de Surfclean,
-  avec des graphiques (produits par spot, par utilisateur, sessions par mois)
-- d'enregistrer une activité via un formulaire (spot, horaires, fréquentation,
-  produits utilisés) et de déclarer les pollutions observées
-- d'exporter les activités au format CSV pour l'association Surfrider.
+Projet créé pendant la Nuit de l'Info 2020, puis sécurisé et refondu
+(API JSON + frontend React) : voir le [CHANGELOG](CHANGELOG.md).
 
-\* (à Saint-Malo uniquement)
+| Accueil | Suppression du compte |
+| --- | --- |
+| ![Page d'accueil](docs/captures/accueil.webp) | ![Modale de suppression du compte](docs/captures/suppression-compte.webp) |
 
 ## L'équipe BigEight
 
-Fière de représenter la région bisontine, l'équipe Big Eight est composée d'une bande de joyeux lurons :
+Fière de représenter la région bisontine, l'équipe Big Eight est composée d'une
+bande de joyeux lurons :
 
 - [Nathanaël Houn](https://nathanaelhoun.fr)
 - [Cynthia Maillard](https://www.linkedin.com/in/cynthia-maillard/)
@@ -29,21 +35,34 @@ Fière de représenter la région bisontine, l'équipe Big Eight est composée d
 - Loïc Grandperrin
 - [Jérémy Thiébaud](https://www.linkedin.com/in/j%C3%A9r%C3%A9my-thi%C3%A9baud-60b9281b8/)
 
-## Installation de l'application
+## Sommaire
 
-### Prérequis
+- [Prérequis](#prérequis)
+- [Installation pas à pas](#installation-pas-à-pas)
+- [Variables d'environnement](#variables-denvironnement)
+- [Commandes](#commandes)
+- [Production](#production)
+- [Architecture](#architecture)
+- [Décisions techniques](#décisions-techniques)
+- [API](#api)
+- [Changements d'API](#changements-dapi)
+- [Sécurité](#sécurité)
+- [Limites connues](#limites-connues)
 
-- `node` >= 18 (testé avec Node 24) et `npm`
-- un serveur `mysql` >= 5.7 (ou MariaDB)
+## Prérequis
+
+- **Node.js 20.19+ ou 22.12+** (exigence de Vite 8 ; testé avec Node 24) et npm ;
+- **MySQL 5.7+** ou MariaDB 10.3+.
+
+## Installation pas à pas
 
 ### 1. Créer l'utilisateur et la base MySQL
 
-Dans un client `mysql` connecté en administrateur (`mysql -u root -p`). Pour générer un mot de passe : `openssl rand -base64 16`.
+Dans un client `mysql` connecté en administrateur (`mysql -u root -p`). Pour
+générer un mot de passe : `openssl rand -base64 16`.
 
 ```sql
 CREATE USER 'bigeight'@'localhost' IDENTIFIED BY 'PASSWORD_HERE';
--- si MySQL >= 8.0 (le module node « mysql » ne gère pas caching_sha2_password) :
-ALTER USER 'bigeight'@'localhost' IDENTIFIED WITH mysql_native_password BY 'PASSWORD_HERE';
 CREATE DATABASE bigeight CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 GRANT ALL PRIVILEGES ON bigeight.* TO 'bigeight'@'localhost';
 ```
@@ -58,8 +77,12 @@ mysql --default-character-set=utf8mb4 -u bigeight -p bigeight < database/sample_
 > `--default-character-set=utf8mb4` est indispensable sous Windows : sans lui,
 > la console envoie les accents en cp850 et « Crème solaire » est enregistré
 > « Cr├¿me solaire ».
+>
+> `bigeight.sql` supprime puis recrée les tables : ne jamais le relancer sur
+> une base de production.
 
-> `bigeight.sql` supprime puis recrée les tables : ne pas le relancer sur une base de production.
+Les comptes d'exemple (`francois@poguet.com`, `nath@houn.fr`,
+`loic@gmail.com`) ont pour mot de passe `1234` : à n'utiliser qu'en local.
 
 ### 3. Configurer l'application
 
@@ -67,103 +90,204 @@ mysql --default-character-set=utf8mb4 -u bigeight -p bigeight < database/sample_
 cp .env.example .env
 ```
 
-Puis remplir `.env`, en particulier :
-
-- `DB_PASSWORD` : le mot de passe choisi à l'étape 1 ;
-- `PRIVATE_TOKEN_KEY` (**obligatoire**, l'application refuse de démarrer sans) : clé secrète qui signe les tokens de connexion. Générer une valeur avec
-  ```sh
-  node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-  ```
-
-### 4. Installer et démarrer
+Puis remplir `.env` (voir [Variables d'environnement](#variables-denvironnement)),
+au minimum `DB_PASSWORD` et `PRIVATE_TOKEN_KEY` :
 
 ```sh
-npm install
-npm start        # équivalent à « node . »
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-L'application est accessible sur <http://localhost:12000>.
-
-### Mise à jour d'une base existante
-
-Sur une base créée avec une ancienne version du schéma, appliquer les
-migrations (catégories de produits, table `DetectedProduct`, nom normalisé
-des spots) :
+### 4. Installer les dépendances
 
 ```sh
-npm run migrate
+npm install    # installe le serveur et le frontend (workspace client/)
 ```
 
-Le script est idempotent. S'il trouve des spots en double (« Saint-Malo » et
-« saint malo »), il les signale sans les fusionner : à corriger à la main.
+### 5. Mettre à jour une base existante
 
-Les mots de passe sont désormais hachés avec bcrypt. Sur une base créée avant
-cette version, les comptes existants ne peuvent plus se connecter tant que
-leurs mots de passe n'ont pas été migrés :
+Sur une base créée avec une version précédente, appliquer les migrations :
 
 ```sh
-npm run migrate:passwords
+npm run migrate             # catégories de produits, DetectedProduct, slugs des spots, suppression de l'âge
+npm run migrate:passwords   # hache en bcrypt les mots de passe encore stockés en clair
 ```
 
-Le script est idempotent : il ne touche pas aux mots de passe déjà hachés.
+Les deux scripts sont idempotents. `npm run migrate` :
 
-### Tests
+- signale les spots en double (« Saint-Malo » et « saint malo ») sans les fusionner ;
+- **supprime définitivement la colonne `User.us_age`** (version 2.0.0).
+
+### 6. Lancer en développement
 
 ```sh
-npm test
+npm run dev
 ```
 
-Les tests n'ont pas besoin de MySQL : la base est simulée.
+- API Express : <http://localhost:12000> (redémarre à chaque modification) ;
+- frontend Vite : <http://localhost:5173>. C'est l'adresse à ouvrir : Vite relaie
+  `/api` vers le port 12000.
 
-## Changements d'API
+## Variables d'environnement
 
-Changements par rapport à la version d'origine (Nuit de l'Info 2020).
+| Variable | Obligatoire | Défaut | Rôle |
+| --- | --- | --- | --- |
+| `PORT` | non | `12000` | Port du serveur Express |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_DATABASE` | oui | `DB_PORT` : `3306` | Connexion MySQL |
+| `PRIVATE_TOKEN_KEY` | **oui** | | Clé de signature des sessions (JWT HS256), 32 caractères minimum ; le serveur refuse de démarrer sinon |
+| `JWT_EXPIRES_IN` | non | `2h` | Durée d'une session (et du cookie) |
+| `CORS_ORIGIN` | non | `http://localhost:5173,http://localhost:12000` | Origines autorisées (CORS et vérification de l'en-tête `Origin`), séparées par des virgules |
+| `AUTH_RATE_LIMIT` | non | `10` | Requêtes d'authentification par IP et par 15 minutes |
+| `NODE_ENV` | non | | `production` : sert `client/dist` et marque le cookie `Secure` |
 
-### Sécurité et validation (toutes les routes)
+Le fichier `.env` est ignoré par git ; `.env.example` sert de modèle.
 
-| Avant | Maintenant |
+## Commandes
+
+Toutes les commandes se lancent à la racine.
+
+| Commande | Effet |
 | --- | --- |
-| Champ manquant ou mal typé : plantage (500 ou pas de réponse) | `400 { code: "INVALID_FIELD", error, fields: [{ field, message }] }` |
-| Body absent / pas un objet JSON | `400 { code: "INVALID_BODY" }`, JSON mal formé : `400 { code: "INVALID_JSON" }` |
-| Erreur SQL renvoyée au client (`{ error: <erreur mysql> }`) | `500 { error: "Erreur serveur" }` |
-| CORS ouvert à toutes les origines | Origines de `CORS_ORIGIN` uniquement |
+| `npm run dev` | API (`node --watch`) et frontend Vite en parallèle |
+| `npm test` | Tests du serveur (`node:test` + Supertest, base simulée), puis du frontend (Vitest + React Testing Library) |
+| `npm run lint` | ESLint sur le serveur et le frontend (aucun avertissement toléré) |
+| `npm run format` / `npm run format:check` | Prettier : formate / vérifie |
+| `npm run build` | Build Vite (`client/dist`), puis démarre le serveur en production pour vérifier qu'il sert le frontend et l'API |
+| `npm start` | Démarre le serveur (`node index.js`) |
+| `npm run migrate`, `npm run migrate:passwords` | Migrations de la base |
+| `npm run images` | Régénère le logo WebP, les favicons et l'image Open Graph (sharp) |
 
-### `POST /user/signup`
+Les tests n'ont pas besoin de MySQL. `npm run build` non plus : sans base,
+`/api/v1/health` répond 503 et la vérification passe quand même.
 
-- Règles : `userFirstName` et `userLastName` ≤ 32 caractères, `userAge`
-  entier entre 1 et 120 (nombre ou chaîne), `userEmail` valide ≤ 128,
-  `userPassword` de 8 caractères (min.) à 72 octets (max.), `userPasswordConf`
-  identique (ce n'était pas vérifié).
-- `501 { error: "Can't subscribe" }` devient `500 { error: "Erreur serveur" }`.
-- Limitée à `AUTH_RATE_LIMIT` requêtes / 15 min / IP : `429 { code: "TOO_MANY_REQUESTS" }`.
+## Production
 
-### `POST /user/login`
+```sh
+npm ci
+npm run build
+NODE_ENV=production npm start     # ou NODE_ENV=production dans .env
+```
 
-- `401 { code: "USER_NOT_FOUND" }` et `401 { code: "INVALID_PASSWORD" }` sont
-  remplacés par une réponse unique `401 { code: "INVALID_CREDENTIALS" }`
-  (ne révèle plus quels emails sont inscrits).
-- Le token expire après `JWT_EXPIRES_IN` (2 h par défaut) : se reconnecter
-  après expiration.
-- Même limitation de débit que `/user/signup`.
+En production, le serveur Express sert sur le même port :
 
-### `POST /activity/add`
+- l'API sous `/api/v1` ;
+- le build React (`client/dist`), avec un cache long pour `/assets` ;
+- `index.html` pour toute autre URL (fallback SPA ; React Router affiche la
+  page ou la 404).
 
-- **Authentification obligatoire** : en-tête `Authorization: Bearer <token>`,
-  sinon `401 { code: "UNAUTHORIZED_CONNECTION" }`.
-- `userEmail` dans le body est **ignoré** : l'activité est enregistrée au nom
-  de l'utilisateur du token.
-- Dates au format `AAAAMMJJHHmm` (12 chiffres), fin après début ; compteurs
-  entiers ≥ 0 (nombres ou chaînes de chiffres).
-- `products` doit contenir des noms de produits **existants** de la catégorie
-  « utilise » : un nom inconnu n'est plus inséré dans `Product` mais renvoie un 400.
-- Nouveaux champs optionnels : `detectedProducts` (noms de pollutions :
-  `Cigarette`, `Engrais / pesticides`, `Peintures`, `Autre`) et `detectedOther`
-  (précision libre pour « Autre », 255 caractères max).
-- Le spot est retrouvé par son nom normalisé : « saint malo » réutilise le spot
-  « Saint-Malo » au lieu d'en créer un nouveau.
-- Réponse : `200 { ok: "ok", activityId }` (ajout de `activityId`).
+Points à respecter :
 
-Exemple :
+- **HTTPS obligatoire** : le cookie de session est `Secure` en production
+  (derrière un proxy, terminer le TLS sur le proxy) ;
+- `CORS_ORIGIN` doit contenir l'URL publique du site ;
+- supervision : `GET /api/v1/health` (200 si la base répond, 503 sinon).
+
+## Architecture
+
+```
+                 navigateur
+                     │
+   développement     │     production
+ ┌───────────────────┼─────────────────────────────────────────┐
+ │ Vite :5173        │                                         │
+ │  ├─ client React  │          Express :12000                 │
+ │  └─ proxy /api ───┼──────►   ├─ helmet (CSP), CORS, cookies │
+ │                   │          ├─ /api/v1/*  ── controllers ──┼──► MySQL
+ │                   │          ├─ anciens chemins → 308/301   │   (pool mysql2)
+ │                   │          └─ client/dist + fallback SPA  │
+ └───────────────────┴─────────────────────────────────────────┘
+```
+
+```
+├── index.js, app.js, config.js   serveur : démarrage, application Express, configuration
+├── routes/                       api.route.js, auth.router.js, activities.router.js, legacy.router.js
+├── controllers/                  auth, activity, export (CSV), stats, spot, product, api (status, health)
+├── middleware/                   auth (cookie JWT), origin (CSRF), validate, rateLimit
+├── database/                     pool MySQL, schéma, données d'exemple, migrations
+├── utils/                        password (bcrypt), session (cookie), slug, csv, products
+├── test/                         tests du serveur (base simulée)
+├── scripts/                      check-start.mjs (vérification du build), optimize-images.mjs
+├── client/                       frontend (workspace npm)
+│   ├── index.html                métadonnées, Open Graph, favicons
+│   ├── public/                   favicons, image Open Graph
+│   └── src/
+│       ├── api/                  client fetch typé (ApiError), types
+│       ├── auth/                 AuthProvider, useAuth
+│       ├── components/           navbar, footer, ProtectedRoute, toasts, ChartCard, SpotInput, formulaires
+│       ├── pages/                une page par route (chargées avec React.lazy)
+│       ├── hooks/, utils/        usePageMeta, useApi, validation, dates, slug
+│       └── styles/theme.css      palette et surcharges Bootstrap
+└── docs/captures/                captures d'écran du README
+```
+
+## Décisions techniques
+
+- **API JSON sous `/api/v1` et frontend séparé** : le frontend React (Vite +
+  TypeScript) ne dépend que de l'API ; le serveur ne génère plus de HTML.
+- **Bootstrap 5 + react-bootstrap** : composants accessibles prêts à l'emploi
+  (navigation, formulaires, modales, toasts) et thème piloté par des variables
+  CSS, ce qui permet une interface cohérente sans écrire de design system.
+- **Palette** (`client/src/styles/theme.css`) : bleu océan `#1d5fbf`, vert
+  `#1f7a4d`, sable `#f7efe1`, bleu nuit `#0b2f5c`. Les textes et boutons ont un
+  contraste d'au moins 4,5:1. Dans les graphiques, le bleu `#257de0` et
+  l'orange `#f47230` sont toujours accompagnés des valeurs affichées et d'une
+  vue tableau (l'orange seul n'atteint pas 3:1 sur fond blanc).
+- **Session par cookie HttpOnly** (`sc_session`, `SameSite=Strict`, `Secure`
+  en production, limité à `/api`) plutôt qu'un token en `localStorage` : un
+  script injecté ne peut pas voler la session. Les requêtes qui modifient des
+  données vérifient en plus l'en-tête `Origin` (protection CSRF).
+- **Chart.js** (react-chartjs-2), alimenté par l'API interne, remplace les
+  iframes Toucan Toco, qui imposaient un domaine tiers dans la CSP.
+- **Minimisation des données** : l'âge n'est plus collecté, les statistiques
+  publiques n'affichent que « Prénom N. » et l'export CSV ne contient aucune
+  donnée personnelle.
+- **Tests** : `node:test` + Supertest pour le serveur (aucune dépendance de
+  test supplémentaire, base simulée) ; Vitest + React Testing Library pour le
+  frontend (même configuration que Vite).
+- **Workspaces npm** : un seul `npm install` et un seul `package-lock.json`
+  pour le serveur et le frontend.
+
+## API
+
+Toutes les routes répondent en JSON, y compris les erreurs (404 pour une
+route inconnue sous `/api`). Les routes marquées « session » exigent le cookie
+posé par `login` ou `signup`.
+
+| Méthode et route | Session | Réponse |
+| --- | --- | --- |
+| `POST /api/v1/auth/signup` | | `{ user: { email, firstName, lastName } }` + cookie |
+| `POST /api/v1/auth/login` | | `{ user }` + cookie ; `401 INVALID_CREDENTIALS` |
+| `GET /api/v1/auth/me` | oui | `{ user }` ; `401` sans session |
+| `POST /api/v1/auth/logout` | | `204`, cookie effacé |
+| `DELETE /api/v1/auth/me` | oui | body `{ password }` ; `204`, compte et activités supprimés |
+| `POST /api/v1/activities` | oui | `{ ok: "ok", activityId }` |
+| `GET /api/v1/activities/export` | oui | CSV (`;`, UTF-8 avec BOM), sans données personnelles |
+| `GET /api/v1/stats/sessions-by-month` | | `{ records: [{ month: "2020-03", count }] }` |
+| `GET /api/v1/stats/products-by-spot` | | `{ records: [{ spotId, spot, product, category, count }] }` |
+| `GET /api/v1/stats/products-by-user` | | `{ records: [{ userId, user, product, category, count }] }` (`user` = « Prénom N. ») |
+| `GET /api/v1/stats/activities` | | obsolète, gardée pour compatibilité (noms en « Prénom N. ») |
+| `GET /api/v1/spots` | | `{ spots: [{ id, name, address, slug }] }` |
+| `GET /api/v1/products` | | `{ products: [{ id, name, category }] }` (`utilise` ou `detecte`) |
+| `GET /api/v1/health` | | `200 { status: "ok", database: "ok" }` ou `503 { status: "degraded", database: "error" }` |
+| `GET /api/v1/status` | | `{ status: "online" }` |
+
+**Erreurs :**
+
+- `400 { code: "INVALID_FIELD", error, fields: [{ field, message }] }` ;
+- `400 INVALID_BODY`, `400 INVALID_JSON` ;
+- `401 UNAUTHORIZED_CONNECTION` ;
+- `403 FORBIDDEN_ORIGIN` ;
+- `413 PAYLOAD_TOO_LARGE` ;
+- `429 TOO_MANY_REQUESTS` ;
+- `500 { error: "Erreur serveur" }`, sans détail technique.
+
+**Inscription** :
+
+- `userFirstName` et `userLastName` font au plus 32 caractères ;
+- `userEmail` doit être une adresse valide d'au plus 128 caractères ;
+- `userPassword` fait de 8 caractères à 72 octets, et `userPasswordConf` doit être identique ;
+- `consent: true` est obligatoire (acceptation de la politique de confidentialité).
+
+**Activité** (exemple) :
 
 ```json
 {
@@ -181,21 +305,97 @@ Exemple :
 }
 ```
 
-### Nouvelles routes
+- Les dates sont au format `AAAAMMJJHHmm`, et la fin doit être après le début.
+- Les compteurs sont des entiers de 0 à 100 000.
+- `products` et `detectedProducts` doivent être des noms existants de la bonne catégorie.
+- Le spot est retrouvé par son nom normalisé : « saint malo » réutilise « Saint-Malo ».
 
-| Route | Auth | Réponse |
-| --- | --- | --- |
-| `GET /api/v1/spots` | non | `{ spots: [{ id, name, address, slug }] }` |
-| `GET /api/v1/products` | non | `{ products: [{ id, name, category }] }` (`category` : `utilise` ou `detecte`) |
-| `GET /api/v1/stats/products-by-spot` | non | `{ records: [{ spotId, spot, product, category, count }] }` |
-| `GET /api/v1/stats/products-by-user` | non | `{ records: [{ userId, user, product, category, count }] }` (`user` = « Prénom N. », aucun email) |
-| `GET /api/v1/stats/sessions-by-month` | non | `{ records: [{ month: "2020-03", count }] }` |
-| `GET /api/v1/export/activities.csv` | **oui** | CSV (`;`, UTF-8 avec BOM), sans données personnelles |
+## Changements d'API
 
-`GET /api/v1/stats/activities` garde son format, mais ses comptes sont
-corrigés (les quantités réelles apparaissaient en double à côté de zéros).
+### Version 2.0.0 (refonte) : changements incompatibles
 
-### Schéma
+| Avant (1.x) | Maintenant (2.0) |
+| --- | --- |
+| `POST /user/signup` | `POST /api/v1/auth/signup` (l'ancien chemin redirige en **308**, méthode et corps conservés) |
+| `POST /user/login` | `POST /api/v1/auth/login` (308) |
+| `POST /activity/add` | `POST /api/v1/activities` (308) |
+| `GET /api/v1/export/activities.csv` | `GET /api/v1/activities/export` (301) |
+| `login` et `signup` renvoient `{ token }` | Renvoient `{ user }` ; le token est dans le cookie HttpOnly `sc_session` |
+| En-tête `Authorization: Bearer <token>` | **Plus accepté** : cookie de session uniquement (un client hors navigateur réutilise le cookie reçu au login) |
+| `userAge` obligatoire à l'inscription | Supprimé (ignoré s'il est envoyé) ; colonne `us_age` supprimée par `npm run migrate` |
+| Pas de consentement | `consent: true` obligatoire à l'inscription |
+| `GET /api/v1/stats/activities` : noms complets | « Prénom N. » (route obsolète) |
+| Pages HTML servies par Express (`/`, `/activite`, `/donnees`…) | Frontend React : en production, toute URL hors `/api` renvoie `index.html` ; `/donnees` redirige vers `/statistiques` |
+| `/vendor/chart.js` | Supprimé (Chart.js est dans le bundle) |
 
-- `Product.pr_category` (`utilise` / `detecte`), table `DetectedProduct
-  (ac_id, pr_id, dp_comment)`, `Spot.sp_slug` (unique). Voir `npm run migrate`.
+Les redirections portent l'en-tête `Deprecation: true` ; leur liste est dans
+`routes/legacy.router.js`.
+
+Nouvelles routes : `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`,
+`DELETE /api/v1/auth/me`, `GET /api/v1/health`.
+
+### Version 1.1.0 (sécurisation)
+
+- **Validation** : un champ manquant ou mal typé renvoie `400 INVALID_FIELD`
+  au lieu de faire planter le serveur. Le corps de requête est limité à 100 Ko.
+- **Erreurs SQL** : elles ne sont plus renvoyées au client
+  (`500 { error: "Erreur serveur" }`).
+- **Connexion** :
+  - `USER_NOT_FOUND` et `INVALID_PASSWORD` sont fusionnés en
+    `INVALID_CREDENTIALS` ;
+  - les tokens expirent ;
+  - les mots de passe sont hachés avec bcrypt ;
+  - le nombre de tentatives est limité (`429`).
+- **Ajout d'activité** :
+  - l'authentification est obligatoire ;
+  - l'email est pris dans la session, jamais dans le body ;
+  - les produits doivent exister dans la base ;
+  - les pollutions observées sont ajoutées.
+- **Nouvelles routes** : spots, produits, statistiques et export CSV.
+- **Schéma** : `Product.pr_category`, table `DetectedProduct`, `Spot.sp_slug`.
+
+## Sécurité
+
+- **Requêtes SQL paramétrées** partout ; pool `mysql2` avec
+  `multipleStatements: false`.
+- **Mots de passe** : bcrypt (coût 12), et temps de réponse identique que le
+  compte existe ou non.
+- **Session** : JWT HS256 avec expiration, dans un cookie HttpOnly
+  `SameSite=Strict`, plus une vérification de l'en-tête `Origin`.
+- **CSP stricte** (helmet) :
+  - `script-src 'self'` et `style-src 'self'`, sans `unsafe-inline` ni
+    `unsafe-eval`, et aucun domaine externe ;
+  - `frame-ancestors 'none'`, `object-src 'none'`.
+  Le build Vite ne contient aucun script inline (vérifié dans Chrome :
+  aucune violation de CSP).
+- Rate limit sur l'authentification, CORS limité à `CORS_ORIGIN`, en-tête
+  `X-Powered-By` retiré.
+- **`npm audit`** (décembre 2026) : 0 vulnérabilité, que ce soit pour le
+  serveur, le frontend ou les dépendances de développement.
+- **Secrets** : `.env` est ignoré par git. L'historique ne contient que des
+  valeurs d'exemple (`PASSWORD_HERE`) et la clé des tests.
+
+## Limites connues
+
+- **Pages juridiques** : textes génériques à faire relire par une personne
+  compétente ; les mentions entre crochets (éditeur, hébergeur, contact) sont
+  à compléter.
+- **Rate limit en mémoire** : il est remis à zéro au redémarrage et n'est pas
+  partagé entre plusieurs instances du serveur.
+- **Comptes** :
+  - pas de vérification de l'adresse mail ;
+  - pas de réinitialisation du mot de passe ;
+  - pas de modification du profil.
+- **Données** :
+  - les spots ne sont jamais supprimés (ils sont partagés, y compris après la
+    suppression d'un compte) ;
+  - les doublons signalés par `npm run migrate` sont à fusionner à la main.
+- **Qualité de l'eau** : SurfClean n'a pas de données officielles ; la page
+  Statistiques renvoie vers baignades.sante.gouv.fr.
+- **Base mal encodée** : une base importée sans
+  `--default-character-set=utf8mb4` affiche des noms mal encodés
+  (« Cr├¿me solaire »). Il faut corriger les données ou réimporter la base.
+- **Partage** : `og:image` utilise une URL relative ; certains réseaux
+  sociaux exigent une URL absolue, à adapter au domaine de production.
+- **Statistiques** : elles sont publiques et calculées à chaque requête
+  (pas de cache ni de pagination).

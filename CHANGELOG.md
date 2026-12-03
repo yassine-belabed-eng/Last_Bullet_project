@@ -1,0 +1,95 @@
+# Changelog
+
+Les changements notables de SurfClean. Le détail des changements d'API est
+dans le [README](README.md#changements-dapi).
+
+## [2.0.0] - 2026-12-03 : refonte React
+
+### Changements incompatibles
+
+- **API sous `/api/v1`** : les anciens chemins `/user/*` et `/activity/add`
+  redirigent en 308, et `/api/v1/export/activities.csv` en 301.
+- **Session** : un cookie HttpOnly `sc_session` remplace le token renvoyé dans
+  le JSON. L'en-tête `Authorization: Bearer` n'est plus accepté.
+- **Âge** : il n'est plus collecté. `npm run migrate` supprime la colonne
+  `User.us_age` et les âges déjà enregistrés.
+- **Consentement** : `consent: true` est obligatoire à l'inscription.
+- **Pages HTML** : celles du dossier `public/` sont remplacées par le
+  frontend React.
+
+### Ajouts
+
+- **Frontend React** (Vite, TypeScript, React Router, react-bootstrap,
+  Chart.js) :
+  - pages Accueil (avec une présentation de Surfrider), Connexion,
+    Inscription, Mon activité, Statistiques, Mon compte, Mentions légales,
+    Confidentialité et 404 ;
+  - pages chargées à la demande ;
+  - formulaire d'activité validé côté client ;
+  - suggestions de spots ;
+  - graphiques avec vue tableau ;
+  - notifications.
+- **Routes** : `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`,
+  `DELETE /api/v1/auth/me` (suppression du compte et de ses activités) et
+  `GET /api/v1/health`.
+- **Design** : Bootstrap 5, palette bleu, vert et sable en variables CSS,
+  favicon, Open Graph, images WebP. Le site est accessible (labels, focus
+  visible, contrastes AA) et sans défilement horizontal de 375 à 1280 px.
+- **Qualité** :
+  - ESLint et Prettier (`npm run lint`, `npm run format`) ;
+  - tests du frontend (Vitest, React Testing Library) ;
+  - `npm run dev` lance le serveur et le frontend ;
+  - `npm run build` construit le frontend puis vérifie le démarrage en
+    production.
+- **Documentation** : Mentions légales et politique de confidentialité
+  (textes génériques à faire relire).
+
+### Modifications
+
+- Pool `mysql2/promise` à la place du module `mysql`, et transactions sans
+  `throw` dans des callbacks.
+- CSP stricte : ni `unsafe-inline`, ni `unsafe-eval`, ni CDN, ni iframe. Les
+  iframes Toucan Toco sont retirées.
+- `/api/v1/stats/activities` affiche les noms en « Prénom N. » ; la route est
+  marquée obsolète.
+- Le serveur ne s'arrête plus quand la base est injoignable :
+  `/api/v1/health` répond 503.
+- Les erreurs sous `/api` sont toujours en JSON, y compris le 404.
+
+### Suppressions
+
+- Le jeu inspiré d'Among Us, ses musiques et ses images (environ 8 Mo).
+- Les pages HTML statiques, jQuery et les CDN.
+
+## [1.1.0] - 2026-12 : sécurité et fonctionnalités
+
+### Sécurité
+
+- Requêtes SQL paramétrées et `multipleStatements` désactivé.
+- Mots de passe hachés avec bcrypt (`npm run migrate:passwords` pour les
+  bases existantes).
+- Validation des entrées, erreurs sans détail technique et corps de requête
+  limité.
+- Tokens JWT avec expiration ; refus de démarrer sans `PRIVATE_TOKEN_KEY`.
+- Ajout d'activité réservé aux utilisateurs connectés, au nom du token.
+- Helmet (CSP), CORS limité, rate limit sur la connexion et l'inscription.
+- Réponse de connexion identique que le compte existe ou non.
+
+### Ajouts
+
+- Pollutions détectées, séparées des produits utilisés.
+- Spots sans doublon de nom (slug).
+- Statistiques par spot, par utilisateur et par mois, avec graphiques
+  Chart.js.
+- Export CSV des activités, sans données personnelles.
+- Tests automatisés (`node:test` et Supertest).
+- Migrations (`npm run migrate`).
+
+## [1.0.0] - 2020-12 : Nuit de l'Info
+
+Version d'origine, réalisée en une nuit par l'équipe BigEight :
+
+- inscription et connexion ;
+- formulaire d'activité (non fonctionnel) ;
+- statistiques via des iframes Toucan Toco ;
+- jeu inspiré d'Among Us.
