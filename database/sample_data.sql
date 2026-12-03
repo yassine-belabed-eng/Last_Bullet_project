@@ -1,15 +1,15 @@
 -- Données d'exemple. Les trois comptes ont le mot de passe « 1234 »
 -- (stocké haché avec bcrypt).
-INSERT INTO `Product` (`pr_name`)
-VALUES ("Crème solaire"),
-    ("Parfum / Déodorant"),
-    ("Crème hydratante"),
-    ("Maquillage"),
-    ("Essence"),
-    ("Cigarette"),
-    ("Engrais / pesticides"),
-    ("Peintures"),
-    ("Autre");
+INSERT INTO `Product` (`pr_name`, `pr_category`)
+VALUES ("Crème solaire", "utilise"),
+    ("Parfum / Déodorant", "utilise"),
+    ("Crème hydratante", "utilise"),
+    ("Maquillage", "utilise"),
+    ("Essence", "utilise"),
+    ("Cigarette", "detecte"),
+    ("Engrais / pesticides", "detecte"),
+    ("Peintures", "detecte"),
+    ("Autre", "detecte");
 INSERT INTO `User` (
         `us_firstname`,
         `us_lastname`,
@@ -26,9 +26,9 @@ VALUES (
     ),
     ('Nath', 'Houn', 20, 'nath@houn.fr', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'),
     ('Loic', 'GrandPerrin', 22, 'loic@gmail.com', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy');
-INSERT INTO `Spot` (`sp_name`, `sp_address`)
-VALUES ("Jardin de Fabian", "Franois"),
-    ("La Seine", "Paris");
+INSERT INTO `Spot` (`sp_name`, `sp_address`, `sp_slug`)
+VALUES ("Jardin de Fabian", "Franois", "jardin-de-fabian"),
+    ("La Seine", "Paris", "la-seine");
 INSERT INTO `Activity`(
         `sp_id`,
         `us_email`,
@@ -75,6 +75,11 @@ VALUES (1, 1),
     (1, 3),
     (2, 2),
     (2, 5),
-    (2, 6),
     (3, 1),
     (3, 2);
+-- Pollutions observées (Cigarette = 6, Engrais = 7, Autre = 9)
+INSERT INTO `DetectedProduct` (`ac_id`, `pr_id`, `dp_comment`)
+VALUES (1, 6, NULL),
+    (2, 6, NULL),
+    (2, 9, "Filet de pêche abandonné"),
+    (3, 7, NULL);
