@@ -1,76 +1,128 @@
 // Construction de l'application Express (sans démarrer le serveur,
 // pour pouvoir la tester avec supertest).
 import express from "express";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import { corsOrigins } from "./config.js";
+import { corsOrigins, isProduction } from "./config.js";
 import { checkOrigin } from "./middleware/origin.js";
 
 import apiRouter from "./routes/api.route.js";
-import pageRouter from "./routes/pages.router.js";
 
-const app = express();
+/** Build du frontend React (client/dist), servi en production. */
+export const DEFAULT_CLIENT_DIST = fileURLToPath(
+  new URL("./client/dist/", import.meta.url),
+);
 
-// En-têtes de sécurité. La CSP autorise les CDN utilisés par les pages
-// (Bootstrap, jQuery, Chart.js) et les graphiques Toucan Toco embarqués.
-// TODO : 'unsafe-inline' reste nécessaire tant que les pages contiennent
-// des <script> et des onclick inline dans les pages HTML.
-const CDN = ["https://cdn.jsdelivr.net", "https://code.jquery.com"];
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", ...CDN],
-        scriptSrcAttr: ["'unsafe-inline'"],
-        styleSrc: ["'self'", "'unsafe-inline'", ...CDN],
-        imgSrc: ["'self'", "data:"],
-        fontSrc: ["'self'", "data:", ...CDN],
-        connectSrc: ["'self'"],
-        frameSrc: ["https://nuit-info-2020.toucantoco.com"],
-        objectSrc: ["'none'"],
-        // Permet un déploiement en HTTP simple (ex. réseau local)
-        upgradeInsecureRequests: null,
+/**
+ * Crée l'application.
+ * @param {{ serveClient?: boolean, clientDist?: string }} [options]
+ *   serveClient : sert le build React et le fallback SPA (par défaut en
+ *   production) ; clientDist : dossier du build.
+ */
+export function createApp({
+  serveClient = isProduction(),
+  clientDist = DEFAULT_CLIENT_DIST,
+} = {}) {
+  const app = express();
+
+  // En-têtes de sécurité. La CSP autorise les CDN utilisés par les pages
+  // (Bootstrap, jQuery, Chart.js) et les graphiques Toucan Toco embarqués.
+  // TODO : 'unsafe-inline' reste nécessaire tant que les pages contiennent
+  // des <script> et des onclick inline dans les pages HTML.
+  const CDN = ["https://cdn.jsdelivr.net", "https://code.jquery.com"];
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'", ...CDN],
+          scriptSrcAttr: ["'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'", ...CDN],
+          imgSrc: ["'self'", "data:"],
+          fontSrc: ["'self'", "data:", ...CDN],
+          connectSrc: ["'self'"],
+          frameSrc: ["https://nuit-info-2020.toucantoco.com"],
+          objectSrc: ["'none'"],
+          // Permet un déploiement en HTTP simple (ex. réseau local)
+          upgradeInsecureRequests: null,
+        },
       },
-    },
-  })
-);
-app.disable("x-powered-by");
+    }),
+  );
+  app.disable("x-powered-by");
 
-app.use(cors({ origin: corsOrigins(), credentials: true }));
-app.use(cookieParser());
-app.use(express.json({ limit: "100kb" }));
+  app.use(cors({ origin: corsOrigins(), credentials: true }));
+  app.use(cookieParser());
+  app.use(express.json({ limit: "100kb" }));
 
-// Configuration d'express pour utiliser le répertoire "public"
-app.use(express.static("public"));
-// Chart.js servi localement (pas de CDN supplémentaire dans la CSP)
-app.use(
-  "/vendor/chart.js",
-  express.static(
-    fileURLToPath(new URL("./node_modules/chart.js/dist/", import.meta.url))
-  )
-);
+  app.use("/api", checkOrigin);
+  app.use("/api/v1", apiRouter);
+  // Toute autre URL sous /api : 404 en JSON (jamais la page React)
+  app.use("/api", (req, res) => {
+    res.status(404).json({ code: "NOT_FOUND", error: "Route d'API inconnue" });
+  });
 
-app.use("/api", checkOrigin);
-app.use("/api/v1", apiRouter);
-app.use("/", pageRouter);
-
-// Gestionnaire d'erreurs : jamais de détail technique (stack, SQL) renvoyé
-// au client. Sans lui, Express renvoie la stack trace en HTML.
-// eslint-disable-next-line no-unused-vars
-app.use(function (err, req, res, next) {
-  if (err.type === "entity.parse.failed") {
-    res.status(400).json({ code: "INVALID_JSON", error: "JSON invalide" });
-    return;
+  if (serveClient) {
+    const indexHtml = path.join(clientDist, "index.html");
+    if (!existsSync(indexHtml)) {
+      console.warn(
+        `Build du frontend introuvable (${indexHtml}) : lancer « npm run build ».`,
+      );
+    }
+    // Fichiers du build ; les assets ont un hash dans leur nom : cache long
+    app.use(
+      express.static(clientDist, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader(
+              "Cache-Control",
+              "public, max-age=31536000, immutable",
+            );
+          }
+        },
+      }),
+    );
+    // Fallback SPA : les routes React (/activite, /statistiques...) renvoient
+    // index.html ; React Router affiche la bonne page (ou la page 404).
+    app.get("*", (req, res) => {
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(indexHtml);
+    });
+  } else {
+    // En développement, le frontend est servi par Vite (npm run dev)
+    app.use((req, res) => {
+      res.status(404).json({
+        code: "NOT_FOUND",
+        error:
+          "Frontend servi par Vite en développement (http://localhost:5173)",
+      });
+    });
   }
-  if (err.type === "entity.too.large") {
-    res.status(413).json({ code: "PAYLOAD_TOO_LARGE", error: "Requête trop volumineuse" });
-    return;
-  }
-  console.error("Erreur non gérée :", err.code || err.message);
-  res.status(500).json({ error: "Erreur serveur" });
-});
 
-export default app;
+  // Gestionnaire d'erreurs : jamais de détail technique (stack, SQL) renvoyé
+  // au client. Sans lui, Express renvoie la stack trace en HTML.
+  // eslint-disable-next-line no-unused-vars
+  app.use(function (err, req, res, next) {
+    if (err.type === "entity.parse.failed") {
+      res.status(400).json({ code: "INVALID_JSON", error: "JSON invalide" });
+      return;
+    }
+    if (err.type === "entity.too.large") {
+      res
+        .status(413)
+        .json({ code: "PAYLOAD_TOO_LARGE", error: "Requête trop volumineuse" });
+      return;
+    }
+    console.error("Erreur non gérée :", err.code || err.message);
+    res.status(500).json({ error: "Erreur serveur" });
+  });
+
+  return app;
+}
+
+export default createApp();
