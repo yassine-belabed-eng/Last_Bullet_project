@@ -12,4 +12,15 @@ activitiesRouter.post("/", auth, validateBody(activitySchema, activityCheck), Ac
 // GET /api/v1/activities/export : export CSV des activités (sans données personnelles)
 activitiesRouter.get("/export", auth, exportActivities);
 
+// Activités de l'utilisateur connecté (toujours filtrées par son email)
+activitiesRouter.get("/mine", auth, Activity.listMine);
+activitiesRouter.get("/:id(\\d+)", auth, Activity.getMine);
+activitiesRouter.put(
+  "/:id(\\d+)",
+  auth,
+  validateBody(activitySchema, activityCheck),
+  Activity.update,
+);
+activitiesRouter.delete("/:id(\\d+)", auth, Activity.remove);
+
 export default activitiesRouter;
