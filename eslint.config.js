@@ -36,6 +36,12 @@ export default tseslint.config(
     },
   },
 
+  // Tests du frontend : pas de Fast Refresh
+  {
+    files: ["client/**/*.test.{ts,tsx}", "client/src/test/**"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+
   // Désactive les règles de mise en forme (gérées par Prettier)
   prettier,
 );

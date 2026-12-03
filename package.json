@@ -5,14 +5,18 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "node .",
-    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
-    "migrate": "node database/migrate.js",
-    "migrate:passwords": "node database/migrate_passwords.js",
-    "images": "node scripts/optimize-images.mjs",
+    "start": "node index.js",
+    "dev": "concurrently -k -n api,web -c blue,green \"node --watch index.js\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && node scripts/check-start.mjs",
+    "test": "npm run test:server && npm run test:client",
+    "test:server": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "test:client": "npm run test -w client",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "migrate": "node database/migrate.js",
+    "migrate:passwords": "node database/migrate_passwords.js",
+    "images": "node scripts/optimize-images.mjs"
   },
   "author": "",
   "contributors": [
@@ -39,6 +43,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "concurrently": "^10.1.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",

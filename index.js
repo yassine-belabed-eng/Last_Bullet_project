@@ -19,9 +19,10 @@ app.listen(PORT, function () {
   console.info(`Se connecter à l'application en local : http://localhost:${PORT}`);
 });
 
+// Base injoignable : le serveur reste démarré (GET /api/v1/health répond
+// 503) et les requêtes qui en ont besoin renvoient 500.
 db.ping()
-  .then(() => console.log("Database connected !"))
+  .then(() => console.log("Base de données connectée."))
   .catch((err) => {
-    console.error("Can't connect to the database.", err.code || err.message);
-    process.exit(1);
+    console.error("Base de données injoignable :", err.code || err.message);
   });
