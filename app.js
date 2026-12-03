@@ -2,6 +2,7 @@
 // pour pouvoir la tester avec supertest).
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { corsOrigins } from "./config.js";
 
 import userRouter from "./routes/user.router.js";
@@ -10,6 +11,32 @@ import activityRouter from "./routes/activity.router.js";
 import pageRouter from "./routes/pages.router.js";
 
 const app = express();
+
+// En-têtes de sécurité. La CSP autorise les CDN utilisés par les pages
+// (Bootstrap, jQuery, Chart.js) et les graphiques Toucan Toco embarqués.
+// TODO : 'unsafe-inline' reste nécessaire tant que les pages contiennent
+// des <script> et des onclick inline (jeu Among Us notamment).
+const CDN = ["https://cdn.jsdelivr.net", "https://code.jquery.com"];
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", ...CDN],
+        scriptSrcAttr: ["'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", ...CDN],
+        imgSrc: ["'self'", "data:"],
+        fontSrc: ["'self'", "data:", ...CDN],
+        connectSrc: ["'self'"],
+        frameSrc: ["https://nuit-info-2020.toucantoco.com"],
+        objectSrc: ["'none'"],
+        // Permet un déploiement en HTTP simple (ex. réseau local)
+        upgradeInsecureRequests: null,
+      },
+    },
+  })
+);
+app.disable("x-powered-by");
 
 app.use(cors({ origin: corsOrigins() }));
 app.use(express.json({ limit: "100kb" }));
