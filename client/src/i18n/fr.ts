@@ -267,7 +267,10 @@ export const fr: Messages = {
   },
   reviewNotice: {
     strong: "Texte générique, à faire relire.",
-    body: "Cette page a été rédigée comme point de départ : elle doit être vérifiée et complétée par une personne compétente avant toute mise en ligne publique. Les mentions entre crochets sont à compléter.",
+    body: "Cette page a été rédigée comme point de départ : elle doit être vérifiée et complétée par une personne compétente avant toute mise en ligne publique.",
+    missingInfo:
+      "Certaines informations sur l'exploitant ou l'hébergeur du site ne sont pas encore renseignées par son exploitant.",
+    notProvided: "non renseigné",
   },
   legal: {
     metaTitle: "Mentions légales",
@@ -277,10 +280,13 @@ export const fr: Messages = {
     publisherTitle: "Éditeur du site",
     publisherP1:
       "SurfClean Tunisia est un projet étudiant adapté pour la Nuit de l'Info par l'équipe Last_Bullet, à partir de l'application SurfClean créée lors de la Nuit de l'Info 2020 par l'équipe BigEight.",
-    publisherDirector: "Responsable de la publication : [nom et prénom].",
-    publisherContact: "Contact : [adresse mail de contact].",
+    publisherDirector: "Responsable de la publication : ",
+    publisherContact: "Contact : ",
+    publisherName: "Éditeur : ",
     hostingTitle: "Hébergement",
-    hostingBody: "[Nom, raison sociale, adresse et téléphone de l'hébergeur.]",
+    hostingName: "Hébergeur : ",
+    hostingAddress: "Adresse : ",
+    hostingPhone: "Téléphone : ",
     ipTitle: "Propriété intellectuelle",
     ipBeforeLink: "Le code source de SurfClean Tunisia est publié sur ",
     ipLink: "GitHub",
@@ -301,7 +307,7 @@ export const fr: Messages = {
       "Données collectées par SurfClean Tunisia, durée de conservation et droits des utilisateurs.",
     title: "Politique de confidentialité",
     controllerTitle: "Responsable du traitement",
-    controllerBody: "Équipe Last_Bullet — [Nom et coordonnées du responsable du traitement].",
+    controllerBody: "Le responsable du traitement est l'éditeur du site : ",
     collectedTitle: "Données collectées",
     collectedIntro:
       "SurfClean Tunisia collecte uniquement les données nécessaires à son fonctionnement :",
@@ -324,7 +330,7 @@ export const fr: Messages = {
     visibilityNoSale: "Les données ne sont ni vendues ni transmises à des tiers.",
     retentionTitle: "Durée de conservation",
     retentionBody:
-      "Les données sont conservées tant que votre compte existe. Elles sont supprimées définitivement lorsque vous supprimez votre compte. [Préciser, le cas échéant, la durée au-delà de laquelle un compte inactif est supprimé.]",
+      "Les données sont conservées tant que votre compte existe. Elles sont supprimées définitivement lorsque vous supprimez votre compte.",
     cookieTitle: "Cookie",
     cookieBody:
       "SurfClean Tunisia dépose un seul cookie, « sc_session », strictement nécessaire : il maintient votre connexion pendant deux heures au plus. Il est inaccessible au JavaScript (HttpOnly) et n'est jamais envoyé à un autre site. Il disparaît à la déconnexion.",
@@ -336,7 +342,7 @@ export const fr: Messages = {
     rightsAccountAfter: ".",
     rightsDelete:
       "Vous pouvez supprimer votre compte et toutes vos sessions à tout moment depuis cette même page ; la suppression est immédiate et définitive.",
-    rightsContact: "Pour toute autre demande : [adresse mail de contact].",
+    rightsContact: "Pour toute autre demande, écrivez à : ",
   },
   validation: {
     firstNameRequired: "Indiquez votre prénom.",

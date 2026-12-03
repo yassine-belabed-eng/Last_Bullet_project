@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import LegalValue from "../components/LegalValue";
+import { useLegalInfo } from "../hooks/useLegalInfo";
 import ReviewNotice from "../components/ReviewNotice";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
@@ -6,13 +8,18 @@ import { useI18n } from "../i18n/useI18n";
 export default function Privacy() {
   const { t } = useI18n();
   usePageMeta(t.privacy.metaTitle, t.privacy.metaDescription);
+  const { legal, missing } = useLegalInfo();
   return (
     <article className="sc-prose">
       <h1>{t.privacy.title}</h1>
-      <ReviewNotice />
+      <ReviewNotice missingInfo={missing} />
 
       <h2>{t.privacy.controllerTitle}</h2>
-      <p>{t.privacy.controllerBody}</p>
+      <p>
+        {t.privacy.controllerBody}
+        <LegalValue value={legal?.publisherName} /> (
+        <LegalValue value={legal?.contactEmail} email />)
+      </p>
 
       <h2>{t.privacy.collectedTitle}</h2>
       <p>{t.privacy.collectedIntro}</p>
@@ -51,7 +58,10 @@ export default function Privacy() {
           {t.privacy.rightsAccountAfter}
         </li>
         <li>{t.privacy.rightsDelete}</li>
-        <li>{t.privacy.rightsContact}</li>
+        <li>
+          {t.privacy.rightsContact}
+          <LegalValue value={legal?.contactEmail} email />
+        </li>
       </ul>
     </article>
   );

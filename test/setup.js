@@ -4,3 +4,9 @@ process.env.PRIVATE_TOKEN_KEY = "cle-de-test-uniquement-0123456789abcdef";
 process.env.JWT_EXPIRES_IN = "2h";
 process.env.AUTH_RATE_LIMIT = "1000";
 process.env.CORS_ORIGIN = "http://localhost:5173,http://localhost:12000";
+
+// Tests indépendants du .env local : pas de proxy ni d'informations légales
+delete process.env.TRUST_PROXY;
+for (const name of Object.keys(process.env).filter((n) => n.startsWith("LEGAL_"))) {
+  delete process.env[name];
+}

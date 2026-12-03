@@ -115,3 +115,13 @@ export interface FieldError {
   field: string;
   message: string;
 }
+
+/** Informations légales publiques (GET /site-info) ; null = non renseigné. */
+export interface LegalInfo {
+  publisherName: string | null;
+  director: string | null;
+  contactEmail: string | null;
+  hostName: string | null;
+  hostAddress: string | null;
+  hostPhone: string | null;
+}

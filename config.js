@@ -12,6 +12,11 @@ export const MIN_TOKEN_KEY_LENGTH = 32;
  */
 export function checkConfig(env = process.env) {
   const problems = [];
+  try {
+    trustProxy(env);
+  } catch (err) {
+    problems.push(err.message);
+  }
   if (!env.PRIVATE_TOKEN_KEY) {
     problems.push("PRIVATE_TOKEN_KEY est absente");
   } else if (env.PRIVATE_TOKEN_KEY.length < MIN_TOKEN_KEY_LENGTH) {
@@ -50,4 +55,60 @@ export function corsOrigins(env = process.env) {
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
+}
+
+/**
+ * Réglage « trust proxy » d'Express (TRUST_PROXY), selon le déploiement :
+ *  - absent ou « false » : aucun proxy (accès direct au serveur Node) ;
+ *  - un nombre (ex. 1) : nombre de proxys devant l'application (ex. un
+ *    Nginx ou un hébergeur PaaS) ;
+ *  - des adresses ou mots-clés Express (« loopback », « 10.0.0.0/8 »...),
+ *    séparés par des virgules.
+ * « true » (faire confiance à tout X-Forwarded-For) est refusé : n'importe
+ * quel client pourrait alors choisir son adresse IP et contourner la
+ * limite de tentatives de connexion.
+ */
+export function trustProxy(env = process.env) {
+  const raw = (env.TRUST_PROXY || "").trim();
+  if (!raw || raw === "false" || raw === "0") return false;
+  if (raw === "true") {
+    throw new Error("TRUST_PROXY=true est refusé : indiquer le nombre de proxys ou leurs adresses");
+  }
+  if (/^\d+$/.test(raw)) return Number(raw);
+  return raw
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/** Variables des informations légales (publiques) de l'exploitant du site. */
+export const LEGAL_ENV = {
+  publisherName: "LEGAL_PUBLISHER_NAME",
+  director: "LEGAL_DIRECTOR",
+  contactEmail: "LEGAL_CONTACT_EMAIL",
+  hostName: "LEGAL_HOST_NAME",
+  hostAddress: "LEGAL_HOST_ADDRESS",
+  hostPhone: "LEGAL_HOST_PHONE",
+};
+
+/**
+ * Informations légales affichées dans les mentions légales et la politique
+ * de confidentialité. Une valeur absente vaut null : l'interface affiche
+ * « non renseigné », rien n'est inventé.
+ */
+export function legalInfo(env = process.env) {
+  const info = {};
+  for (const [key, name] of Object.entries(LEGAL_ENV)) {
+    const value = (env[name] || "").trim().slice(0, 200);
+    info[key] = value || null;
+  }
+  return info;
+}
+
+/** Noms des variables légales manquantes (avertissement au démarrage). */
+export function missingLegalInfo(env = process.env) {
+  const info = legalInfo(env);
+  return Object.entries(LEGAL_ENV)
+    .filter(([key]) => info[key] === null)
+    .map(([, name]) => name);
 }

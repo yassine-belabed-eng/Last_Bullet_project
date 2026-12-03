@@ -261,7 +261,9 @@ export const ar: Messages = {
   },
   reviewNotice: {
     strong: "نص تمهيدي للمراجعة.",
-    body: "تم إعداد هذه الصفحة كنقطة انطلاق: يجب مراجعتها واستكمال المعلومات الموضوعة بين معقوفتين قبل أي نشر عمومي.",
+    body: "تم إعداد هذه الصفحة كنقطة انطلاق: يجب مراجعتها من قبل شخص مختص قبل أي نشر عمومي.",
+    missingInfo: "لم يُدخل مستغلّ الموقع بعد بعض المعلومات المتعلقة به أو بمزوّد الاستضافة.",
+    notProvided: "غير محدّد",
   },
   legal: {
     metaTitle: "الإشعارات القانونية",
@@ -271,10 +273,13 @@ export const ar: Messages = {
     publisherTitle: "الجهة الناشرة",
     publisherP1:
       "SurfClean Tunisia مشروع طلابي مكيّف لمسابقة ليلة المعلومات من طرف فريق Last_Bullet، انطلاقًا من تطبيق SurfClean الذي أنشأه فريق BigEight سنة 2020.",
-    publisherDirector: "المسؤول عن النشر: [الاسم واللقب].",
-    publisherContact: "البريد الإلكتروني للتواصل: [عنوان البريد الإلكتروني].",
+    publisherDirector: "المسؤول عن النشر: ",
+    publisherContact: "التواصل: ",
+    publisherName: "الناشر: ",
     hostingTitle: "الاستضافة",
-    hostingBody: "[اسم وعنوان وهاتف مزوّد الاستضافة.]",
+    hostingName: "مزوّد الاستضافة: ",
+    hostingAddress: "العنوان: ",
+    hostingPhone: "الهاتف: ",
     ipTitle: "الملكية الفكرية",
     ipBeforeLink: "الشيفرة المصدرية لمنصة SurfClean Tunisia منشورة على ",
     ipLink: "GitHub",
@@ -292,7 +297,7 @@ export const ar: Messages = {
     metaDescription: "البيانات التي تجمعها منصة SurfClean Tunisia ومدة حفظها وحقوق المستخدمين.",
     title: "سياسة الخصوصية",
     controllerTitle: "المسؤول عن المعالجة",
-    controllerBody: "فريق Last_Bullet — [اسم وبيانات المسؤول عن المعالجة].",
+    controllerBody: "المسؤول عن معالجة البيانات هو ناشر الموقع: ",
     collectedTitle: "البيانات المجمّعة",
     collectedIntro: "لا تجمع منصة SurfClean Tunisia إلا البيانات الضرورية لتشغيلها:",
     collectedAccountStrong: "الحساب",
@@ -313,8 +318,7 @@ export const ar: Messages = {
       "تصدير CSV المخصص للمستخدمين المسجّلين لا يتضمن أي معطيات شخصية (لا الاسم ولا البريد الإلكتروني).",
     visibilityNoSale: "لا تُباع البيانات ولا تُنقل إلى أطراف تجارية ثالثة.",
     retentionTitle: "مدة الاحتفاظ",
-    retentionBody:
-      "تُحفظ البيانات ما دام حسابك قائمًا وتُحذف نهائيًا عند حذف حسابك. [يُحدَّد عند الاقتضاء أجل حذف الحسابات غير النشطة.]",
+    retentionBody: "تُحفظ البيانات ما دام حسابك قائمًا وتُحذف نهائيًا عند حذف حسابك.",
     cookieTitle: "ملف الارتباط (Cookie)",
     cookieBody:
       "تضع SurfClean Tunisia ملف ارتباط واحد ضروري فقط (« sc_session ») للحفاظ على جلستك لمدة ساعتين كحد أقصى، وهو غير قابل للوصول عبر JavaScript (HttpOnly) ويُحذف عند تسجيل الخروج.",
@@ -325,7 +329,7 @@ export const ar: Messages = {
     rightsAccountAfter: ".",
     rightsDelete:
       "يمكنك حذف حسابك وجميع حصصك في أي وقت من الصفحة نفسها؛ ويكون الحذف فوريًا ونهائيًا.",
-    rightsContact: "لأي طلب آخر: [عنوان البريد الإلكتروني للتواصل].",
+    rightsContact: "لأي طلب آخر، راسلنا على: ",
   },
   validation: {
     firstNameRequired: "أدخل اسمك.",

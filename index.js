@@ -2,7 +2,7 @@
 import "dotenv/config";
 import app from "./app.js";
 import db from "./database/database.js";
-import { checkConfig } from "./config.js";
+import { checkConfig, isProduction, missingLegalInfo } from "./config.js";
 
 const problems = checkConfig();
 if (problems.length) {
@@ -10,6 +10,13 @@ if (problems.length) {
   problems.forEach((p) => console.error(` - ${p}`));
   console.error("Voir .env.example et la section Installation du README.");
   process.exit(1);
+}
+
+const missingLegal = missingLegalInfo();
+if (isProduction() && missingLegal.length) {
+  console.warn(
+    `Informations légales non renseignées : ${missingLegal.join(", ")} (voir .env.example).`,
+  );
 }
 
 const PORT = process.env.PORT || 12000;

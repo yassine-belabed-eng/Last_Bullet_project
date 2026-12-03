@@ -1,5 +1,6 @@
 import db from "../database/database.js";
 import { displayName } from "./stats.js";
+import { legalInfo } from "../config.js";
 
 export async function status(req, res) {
   let response = {
@@ -8,6 +9,14 @@ export async function status(req, res) {
   };
 
   res.status(200).json(response);
+}
+
+/**
+ * GET /api/v1/site-info : informations légales publiques de l'exploitant
+ * (variables LEGAL_*). Les valeurs absentes valent null.
+ */
+export function siteInfo(req, res) {
+  res.status(200).json({ legal: legalInfo() });
 }
 
 /**

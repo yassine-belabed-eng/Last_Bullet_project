@@ -2,7 +2,7 @@ import express from "express";
 
 import authRouter from "./auth.router.js";
 import activitiesRouter from "./activities.router.js";
-import { status, health, statsActivities } from "../controllers/api.js";
+import { status, health, siteInfo, statsActivities } from "../controllers/api.js";
 import { listSpots } from "../controllers/spot.js";
 import { listProducts } from "../controllers/product.js";
 import {
@@ -18,6 +18,7 @@ const apiRouter = express.Router();
 
 apiRouter.get("/status", status);
 apiRouter.get("/health", health);
+apiRouter.get("/site-info", siteInfo);
 
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/activities", activitiesRouter);

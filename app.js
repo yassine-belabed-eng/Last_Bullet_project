@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import { corsOrigins, isProduction } from "./config.js";
+import { corsOrigins, isProduction, trustProxy } from "./config.js";
 import { checkOrigin } from "./middleware/origin.js";
 
 import apiRouter from "./routes/api.route.js";
@@ -54,6 +54,9 @@ export function createApp({ serveClient = isProduction(), clientDist = DEFAULT_C
     }),
   );
   app.disable("x-powered-by");
+  // Derrière un proxy (TRUST_PROXY), req.ip est l'adresse réelle du client :
+  // utilisée par la limite de tentatives de connexion.
+  app.set("trust proxy", trustProxy());
 
   app.use(cors({ origin: corsOrigins(), credentials: true }));
   app.use(cookieParser());

@@ -235,6 +235,8 @@ export interface Messages {
   reviewNotice: {
     strong: string;
     body: string;
+    missingInfo: string;
+    notProvided: string;
   };
   legal: {
     metaTitle: string;
@@ -244,8 +246,11 @@ export interface Messages {
     publisherP1: string;
     publisherDirector: string;
     publisherContact: string;
+    publisherName: string;
     hostingTitle: string;
-    hostingBody: string;
+    hostingName: string;
+    hostingAddress: string;
+    hostingPhone: string;
     ipTitle: string;
     ipBeforeLink: string;
     ipLink: string;

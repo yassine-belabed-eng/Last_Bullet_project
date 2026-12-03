@@ -1,6 +1,7 @@
 import type {
   ActivityPayload,
   AttendanceBySpotRecord,
+  LegalInfo,
   PollutionComment,
   StatsFilter,
   FieldError,
@@ -91,6 +92,7 @@ export const api = {
   deleteAccount: (password: string) =>
     apiFetch<void>("/auth/me", { method: "DELETE", body: { password } }),
 
+  siteInfo: () => apiFetch<{ legal: LegalInfo }>("/site-info"),
   products: () => apiFetch<{ products: Product[] }>("/products"),
   spots: () => apiFetch<{ spots: Spot[] }>("/spots"),
   addActivity: (payload: ActivityPayload) =>
