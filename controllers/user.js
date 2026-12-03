@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "../utils/password.js";
 import dotenv from "dotenv";
 import db from "../database/database.js";
 dotenv.config();
@@ -36,8 +36,7 @@ User.signup = function (req, res) {
   const sql = "SELECT COUNT(*) AS found FROM User WHERE us_email = ?";
 
   db.query(sql, [userEmail])
-    .then((sqlres) => {
-      //console.table(sqlres);
+    .then(async (sqlres) => {
       if (sqlres[0]["found"]) {
         console.debug("Email already used");
         res.status(400).json({ code: "EMAIL_ALREADY_USED" });
@@ -46,6 +45,7 @@ User.signup = function (req, res) {
         // Good
 
         console.debug("registering new user");
+        const passwordHash = await hashPassword(userPassword);
         const sql =
           "INSERT INTO User (us_firstname, us_lastname, us_age, us_email, us_password) VALUES (?, ?, ?, ?, ?)";
 
@@ -54,7 +54,7 @@ User.signup = function (req, res) {
           userLastName,
           userAge,
           userEmail,
-          userPassword,
+          passwordHash,
         ])
           .then(() => {
             console.debug("Now login the new user");
@@ -89,13 +89,17 @@ User.login = function (req, res) {
   const sql = "SELECT us_password FROM User WHERE us_email = ?";
 
   db.query(sql, [userEmail])
-    .then((sqlres) => {
+    .then(async (sqlres) => {
       if (!sqlres || !sqlres[0] || !sqlres[0]["us_password"]) {
         res.status(401).json({ code: "USER_NOT_FOUND" });
         return;
       }
 
-      if (userPassword != sqlres[0]["us_password"]) {
+      const valid = await verifyPassword(
+        userPassword,
+        sqlres[0]["us_password"]
+      );
+      if (!valid) {
         res.status(401).json({ code: "INVALID_PASSWORD" });
         return;
       }

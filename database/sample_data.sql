@@ -1,3 +1,5 @@
+-- Données d'exemple. Les trois comptes ont le mot de passe « 1234 »
+-- (stocké haché avec bcrypt).
 INSERT INTO `Product` (`pr_name`)
 VALUES ("Crème solaire"),
     ("Parfum / Déodorant"),
@@ -20,10 +22,10 @@ VALUES (
         'Poguet',
         20,
         'francois@poguet.com',
-        '1234'
+        '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'
     ),
-    ('Nath', 'Houn', 20, 'nath@houn.fr', '1234'),
-    ('Loic', 'GrandPerrin', 22, 'loic@gmail.com', '1234');
+    ('Nath', 'Houn', 20, 'nath@houn.fr', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy'),
+    ('Loic', 'GrandPerrin', 22, 'loic@gmail.com', '$2a$12$nJFR6P6T6Uk1dZ19WvTM4eIJm/T.ZixVOgsetXVHQFOMBzavc6Ujy');
 INSERT INTO `Spot` (`sp_name`, `sp_address`)
 VALUES ("Jardin de Fabian", "Franois"),
     ("La Seine", "Paris");
