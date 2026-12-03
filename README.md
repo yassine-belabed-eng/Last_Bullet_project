@@ -49,9 +49,13 @@ GRANT ALL PRIVILEGES ON bigeight.* TO 'bigeight'@'localhost';
 ### 2. Importer le schéma et les données d'exemple
 
 ```sh
-mysql -u bigeight -p bigeight < database/bigeight.sql
-mysql -u bigeight -p bigeight < database/sample_data.sql   # optionnel
+mysql --default-character-set=utf8mb4 -u bigeight -p bigeight < database/bigeight.sql
+mysql --default-character-set=utf8mb4 -u bigeight -p bigeight < database/sample_data.sql   # optionnel
 ```
+
+> `--default-character-set=utf8mb4` est indispensable sous Windows : sans lui,
+> la console envoie les accents en cp850 et « Crème solaire » est enregistré
+> « Cr├¿me solaire ».
 
 > `bigeight.sql` supprime puis recrée les tables : ne pas le relancer sur une base de production.
 
