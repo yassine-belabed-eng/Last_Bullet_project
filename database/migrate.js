@@ -12,16 +12,13 @@ import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import db from "./database.js";
 import { slugify } from "../utils/slug.js";
-import {
-  CATEGORY_DETECTED,
-  DEFAULT_DETECTED_PRODUCTS,
-} from "../utils/products.js";
+import { CATEGORY_DETECTED, DEFAULT_DETECTED_PRODUCTS } from "../utils/products.js";
 
 async function columnExists(database, table, column) {
   const rows = await database.query(
     `SELECT COUNT(*) AS n FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
-    [table, column]
+    [table, column],
   );
   return rows[0].n > 0;
 }
@@ -30,7 +27,7 @@ async function tableExists(database, table) {
   const rows = await database.query(
     `SELECT COUNT(*) AS n FROM information_schema.TABLES
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`,
-    [table]
+    [table],
   );
   return rows[0].n > 0;
 }
@@ -39,7 +36,7 @@ async function indexExists(database, table, index) {
   const rows = await database.query(
     `SELECT COUNT(*) AS n FROM information_schema.STATISTICS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?`,
-    [table, index]
+    [table, index],
   );
   return rows[0].n > 0;
 }
@@ -55,28 +52,27 @@ export async function migrate(database = db) {
   if (!(await columnExists(database, "Product", "pr_category"))) {
     await database.query(
       `ALTER TABLE Product ADD COLUMN pr_category
-       ENUM('utilise', 'detecte') NOT NULL DEFAULT 'utilise'`
+       ENUM('utilise', 'detecte') NOT NULL DEFAULT 'utilise'`,
     );
     log.push("Product.pr_category ajoutée");
   }
 
   // 2. Pollutions par défaut
   for (const name of DEFAULT_DETECTED_PRODUCTS) {
-    const found = await database.query(
-      "SELECT pr_id, pr_category FROM Product WHERE pr_name = ?",
-      [name]
-    );
+    const found = await database.query("SELECT pr_id, pr_category FROM Product WHERE pr_name = ?", [
+      name,
+    ]);
     if (!found.length) {
-      await database.query(
-        "INSERT INTO Product (pr_name, pr_category) VALUES (?, ?)",
-        [name, CATEGORY_DETECTED]
-      );
+      await database.query("INSERT INTO Product (pr_name, pr_category) VALUES (?, ?)", [
+        name,
+        CATEGORY_DETECTED,
+      ]);
       log.push(`produit « ${name} » ajouté`);
     } else if (found.some((p) => p.pr_category !== CATEGORY_DETECTED)) {
-      await database.query(
-        "UPDATE Product SET pr_category = ? WHERE pr_name = ?",
-        [CATEGORY_DETECTED, name]
-      );
+      await database.query("UPDATE Product SET pr_category = ? WHERE pr_name = ?", [
+        CATEGORY_DETECTED,
+        name,
+      ]);
       log.push(`produit « ${name} » classé en pollution détectée`);
     }
   }
@@ -91,7 +87,7 @@ export async function migrate(database = db) {
          PRIMARY KEY (ac_id, pr_id),
          FOREIGN KEY (pr_id) REFERENCES Product (pr_id),
          FOREIGN KEY (ac_id) REFERENCES Activity (ac_id)
-       )`
+       )`,
     );
     log.push("table DetectedProduct créée");
   }
@@ -101,30 +97,23 @@ export async function migrate(database = db) {
     await database.query("ALTER TABLE Spot ADD COLUMN sp_slug varchar(64)");
     log.push("Spot.sp_slug ajoutée");
   }
-  const spots = await database.query(
-    "SELECT sp_id, sp_name, sp_slug FROM Spot ORDER BY sp_id"
-  );
+  const spots = await database.query("SELECT sp_id, sp_name, sp_slug FROM Spot ORDER BY sp_id");
   const owner = new Map(); // slug -> sp_id du premier spot qui le porte
   for (const spot of spots) {
     const slug = slugify(spot.sp_name) || null;
     if (slug && owner.has(slug)) {
       // Doublon existant : on ne fusionne pas automatiquement les données
       if (spot.sp_slug !== null) {
-        await database.query("UPDATE Spot SET sp_slug = NULL WHERE sp_id = ?", [
-          spot.sp_id,
-        ]);
+        await database.query("UPDATE Spot SET sp_slug = NULL WHERE sp_id = ?", [spot.sp_id]);
       }
       log.push(
-        `ATTENTION : le spot n°${spot.sp_id} « ${spot.sp_name} » est un doublon du spot n°${owner.get(slug)} ; à fusionner manuellement`
+        `ATTENTION : le spot n°${spot.sp_id} « ${spot.sp_name} » est un doublon du spot n°${owner.get(slug)} ; à fusionner manuellement`,
       );
       continue;
     }
     if (slug) owner.set(slug, spot.sp_id);
     if (spot.sp_slug !== slug) {
-      await database.query("UPDATE Spot SET sp_slug = ? WHERE sp_id = ?", [
-        slug,
-        spot.sp_id,
-      ]);
+      await database.query("UPDATE Spot SET sp_slug = ? WHERE sp_id = ?", [slug, spot.sp_id]);
       log.push(`spot n°${spot.sp_id} : slug « ${slug} »`);
     }
   }

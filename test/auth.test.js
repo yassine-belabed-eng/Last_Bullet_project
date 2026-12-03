@@ -92,10 +92,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
 
   test("token expiré : 401", async () => {
     activityDb();
-    const expired = jwt.sign(
-      { userEmail: "a@b.fr", exp: Math.floor(Date.now() / 1000) - 60 },
-      KEY
-    );
+    const expired = jwt.sign({ userEmail: "a@b.fr", exp: Math.floor(Date.now() / 1000) - 60 }, KEY);
     const res = await request(app)
       .post("/api/v1/activities")
       .set("Cookie", `sc_session=${expired}`)
@@ -149,7 +146,10 @@ describe("accès protégé (POST /api/v1/activities)", () => {
       });
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, { ok: "ok", activityId: 42 });
-    assert.deepEqual(inserted.used, [[42, 1], [42, 5]]);
+    assert.deepEqual(inserted.used, [
+      [42, 1],
+      [42, 5],
+    ]);
     assert.deepEqual(inserted.detected, [
       [42, 6, null],
       [42, 9, "Filet de pêche"],
@@ -175,9 +175,7 @@ describe("accès protégé (POST /api/v1/activities)", () => {
 });
 
 test("GET /api/v1/products liste les produits avec leur catégorie", async () => {
-  useFakeDb([
-    [/FROM Product/, () => [{ pr_id: 6, pr_name: "Cigarette", pr_category: "detecte" }]],
-  ]);
+  useFakeDb([[/FROM Product/, () => [{ pr_id: 6, pr_name: "Cigarette", pr_category: "detecte" }]]]);
   const res = await request(app).get("/api/v1/products");
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, {

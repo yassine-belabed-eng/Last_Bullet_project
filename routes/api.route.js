@@ -5,11 +5,7 @@ import activitiesRouter from "./activities.router.js";
 import { status, health, statsActivities } from "../controllers/api.js";
 import { listSpots } from "../controllers/spot.js";
 import { listProducts } from "../controllers/product.js";
-import {
-  productsBySpot,
-  productsByUser,
-  sessionsByMonth,
-} from "../controllers/stats.js";
+import { productsBySpot, productsByUser, sessionsByMonth } from "../controllers/stats.js";
 
 /** Routeur de l'API JSON, monté sur /api/v1. */
 const apiRouter = express.Router();

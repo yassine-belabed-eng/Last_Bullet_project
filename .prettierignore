@@ -1,0 +1,8 @@
+node_modules
+client/dist
+package-lock.json
+database/*.sql
+*.md
+.env*
+*.log
+client/design-src

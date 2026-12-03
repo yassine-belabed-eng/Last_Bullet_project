@@ -84,12 +84,9 @@ export const api = {
       body: payload,
     }),
 
-  sessionsByMonth: () =>
-    apiFetch<{ records: SessionsByMonthRecord[] }>("/stats/sessions-by-month"),
-  productsBySpot: () =>
-    apiFetch<{ records: ProductsBySpotRecord[] }>("/stats/products-by-spot"),
-  productsByUser: () =>
-    apiFetch<{ records: ProductsByUserRecord[] }>("/stats/products-by-user"),
+  sessionsByMonth: () => apiFetch<{ records: SessionsByMonthRecord[] }>("/stats/sessions-by-month"),
+  productsBySpot: () => apiFetch<{ records: ProductsBySpotRecord[] }>("/stats/products-by-spot"),
+  productsByUser: () => apiFetch<{ records: ProductsByUserRecord[] }>("/stats/products-by-user"),
 };
 
 /** URL de l'export CSV (téléchargé avec le cookie de session). */

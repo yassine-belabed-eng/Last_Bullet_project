@@ -76,7 +76,9 @@ export default function Login() {
             />
           </Form.Group>
           <Button type="submit" className="w-100" disabled={sending}>
-            {sending && <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />}
+            {sending && (
+              <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+            )}
             Se connecter
           </Button>
         </Form>

@@ -8,6 +8,8 @@ interface Props extends LinkProps {
 
 /** Lien interne présenté comme un bouton Bootstrap. */
 export default function LinkButton({ variant = "primary", size, className = "", ...props }: Props) {
-  const classes = ["btn", `btn-${variant}`, size && `btn-${size}`, className].filter(Boolean).join(" ");
+  const classes = ["btn", `btn-${variant}`, size && `btn-${size}`, className]
+    .filter(Boolean)
+    .join(" ");
   return <Link {...props} className={classes} />;
 }

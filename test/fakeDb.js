@@ -48,6 +48,6 @@ export const productLookup = [
   /FROM Product WHERE pr_category = \? AND pr_name IN \(\?\)/,
   ([category, names]) =>
     PRODUCTS.filter(([, name, cat]) => cat === category && names.includes(name)).map(
-      ([pr_id, pr_name]) => ({ pr_id, pr_name })
+      ([pr_id, pr_name]) => ({ pr_id, pr_name }),
     ),
 ];

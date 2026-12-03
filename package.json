@@ -9,7 +9,10 @@
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
     "migrate": "node database/migrate.js",
     "migrate:passwords": "node database/migrate_passwords.js",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "author": "",
   "contributors": [

@@ -6,9 +6,7 @@ import db from "../database/database.js";
  */
 export async function listProducts(req, res) {
   try {
-    const rows = await db.query(
-      "SELECT pr_id, pr_name, pr_category FROM Product ORDER BY pr_id"
-    );
+    const rows = await db.query("SELECT pr_id, pr_name, pr_category FROM Product ORDER BY pr_id");
     res.status(200).json({
       products: rows.map((r) => ({
         id: r.pr_id,

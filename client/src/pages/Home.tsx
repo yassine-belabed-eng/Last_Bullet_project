@@ -112,7 +112,10 @@ export default function Home() {
         </p>
       </section>
 
-      <section aria-labelledby="partenaire" className="d-flex flex-column flex-md-row align-items-center gap-4">
+      <section
+        aria-labelledby="partenaire"
+        className="d-flex flex-column flex-md-row align-items-center gap-4"
+      >
         <a href="https://www.univ-fcomte.fr/" rel="noopener noreferrer">
           <img
             src={ufrst}
@@ -127,8 +130,8 @@ export default function Home() {
             Un projet étudiant
           </h2>
           <p className="mb-0">
-            SurfClean a été imaginé pendant la Nuit de l'Info 2020 par une équipe d'étudiants
-            de l'UFR Sciences et Techniques de l'université de Franche-Comté.
+            SurfClean a été imaginé pendant la Nuit de l'Info 2020 par une équipe d'étudiants de
+            l'UFR Sciences et Techniques de l'université de Franche-Comté.
           </p>
         </div>
       </section>

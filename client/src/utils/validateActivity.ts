@@ -27,7 +27,9 @@ export const COUNT_FIELDS = [
 
 export const OTHER_PRODUCT = "Autre";
 
-export type ActivityErrors = Partial<Record<keyof ActivityFormValues | "dateBegin" | "dateEnd", string>>;
+export type ActivityErrors = Partial<
+  Record<keyof ActivityFormValues | "dateBegin" | "dateEnd", string>
+>;
 
 /**
  * Valide le formulaire côté client (mêmes règles que le serveur) et
@@ -50,7 +52,8 @@ export function validateActivity(
   const spotName = v.spotName.trim();
   if (!spotName) errors.spotName = "Indiquez le spot.";
   else if (spotName.length > 64) errors.spotName = "64 caractères maximum.";
-  else if (!slugify(spotName)) errors.spotName = "Le nom doit contenir au moins une lettre ou un chiffre.";
+  else if (!slugify(spotName))
+    errors.spotName = "Le nom doit contenir au moins une lettre ou un chiffre.";
 
   const spotAdress = v.spotAdress.trim();
   if (!spotAdress) errors.spotAdress = "Indiquez l'adresse ou la plage.";

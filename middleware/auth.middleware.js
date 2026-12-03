@@ -22,7 +22,7 @@ function auth(req, res, next) {
     }
     req.user = { email: decodedToken.userEmail };
     next();
-  } catch (e) {
+  } catch {
     res.status(401).json({ code: "UNAUTHORIZED_CONNECTION" });
   }
 }

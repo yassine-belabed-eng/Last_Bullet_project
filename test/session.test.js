@@ -106,7 +106,7 @@ describe("suppression de compte (DELETE /api/v1/auth/me)", () => {
     const deletes = state.calls.filter((c) => c.sql.startsWith("DELETE"));
     assert.deepEqual(
       deletes.map((c) => c.sql.match(/^DELETE FROM (\w+)/)[1]),
-      ["DetectedProduct", "UsedProduct", "Activity", "User"]
+      ["DetectedProduct", "UsedProduct", "Activity", "User"],
     );
     assert.ok(deletes.every((c) => c.values[0] === "camille@example.fr"));
     assert.match(sessionFromResponse(res).raw, /Expires=Thu, 01 Jan 1970/);

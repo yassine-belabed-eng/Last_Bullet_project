@@ -9,7 +9,7 @@ import jwt from "jsonwebtoken";
 export function sessionCookie(
   email,
   opts = { expiresIn: "1h" },
-  key = process.env.PRIVATE_TOKEN_KEY
+  key = process.env.PRIVATE_TOKEN_KEY,
 ) {
   return `sc_session=${jwt.sign({ userEmail: email }, key, opts)}`;
 }

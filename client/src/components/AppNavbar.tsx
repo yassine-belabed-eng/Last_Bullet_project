@@ -41,7 +41,11 @@ export default function AppNavbar() {
           </Nav>
           <Nav>
             {user ? (
-              <NavDropdown title={`${user.firstName} ${user.lastName}`} id="menu-compte" align="end">
+              <NavDropdown
+                title={`${user.firstName} ${user.lastName}`}
+                id="menu-compte"
+                align="end"
+              >
                 <NavDropdown.Item as={Link} to="/compte">
                   Mon compte
                 </NavDropdown.Item>

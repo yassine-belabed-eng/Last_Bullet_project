@@ -7,7 +7,7 @@ import db from "../database/database.js";
 export async function listSpots(req, res) {
   try {
     const rows = await db.query(
-      "SELECT sp_id, sp_name, sp_address, sp_slug FROM Spot ORDER BY sp_name"
+      "SELECT sp_id, sp_name, sp_address, sp_slug FROM Spot ORDER BY sp_name",
     );
     res.status(200).json({
       spots: rows.map((r) => ({

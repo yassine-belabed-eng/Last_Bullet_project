@@ -20,10 +20,11 @@ export async function migratePasswords(database = db) {
     const hash = await hashPassword(user.us_password);
     // Condition sur l'ancienne valeur : ne pas écraser un mot de passe
     // modifié entre-temps.
-    await database.query(
-      "UPDATE User SET us_password = ? WHERE us_email = ? AND us_password = ?",
-      [hash, user.us_email, user.us_password]
-    );
+    await database.query("UPDATE User SET us_password = ? WHERE us_email = ? AND us_password = ?", [
+      hash,
+      user.us_email,
+      user.us_password,
+    ]);
     migrated++;
   }
 

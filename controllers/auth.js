@@ -37,18 +37,12 @@ export const loginSchema = {
 };
 
 User.signup = async function (req, res) {
-  const {
-    userFirstName,
-    userLastName,
-    userEmail,
-    userPassword,
-  } = req.validated;
+  const { userFirstName, userLastName, userEmail, userPassword } = req.validated;
 
   try {
-    const found = await db.query(
-      "SELECT COUNT(*) AS found FROM User WHERE us_email = ?",
-      [userEmail]
-    );
+    const found = await db.query("SELECT COUNT(*) AS found FROM User WHERE us_email = ?", [
+      userEmail,
+    ]);
     if (found[0]["found"]) {
       res.status(400).json({ code: "EMAIL_ALREADY_USED" });
       return;
@@ -57,7 +51,7 @@ User.signup = async function (req, res) {
     const passwordHash = await hashPassword(userPassword);
     await db.query(
       "INSERT INTO User (us_firstname, us_lastname, us_email, us_password) VALUES (?, ?, ?, ?)",
-      [userFirstName, userLastName, userEmail, passwordHash]
+      [userFirstName, userLastName, userEmail, passwordHash],
     );
   } catch (err) {
     console.error("Erreur lors de l'inscription :", err.code || err.message);
@@ -75,7 +69,7 @@ User.login = async function (req, res) {
   try {
     const sqlres = await db.query(
       "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?",
-      [userEmail]
+      [userEmail],
     );
     // Même réponse (et même temps de calcul bcrypt) que le compte existe
     // ou non : on ne révèle pas quels emails sont inscrits.
@@ -97,10 +91,9 @@ User.login = async function (req, res) {
 /** GET /api/v1/auth/me : utilisateur de la session, ou 401. */
 User.me = async function (req, res) {
   try {
-    const rows = await db.query(
-      "SELECT us_firstname, us_lastname FROM User WHERE us_email = ?",
-      [req.user.email]
-    );
+    const rows = await db.query("SELECT us_firstname, us_lastname FROM User WHERE us_email = ?", [
+      req.user.email,
+    ]);
     if (!rows[0]) {
       // Compte supprimé depuis l'ouverture de la session
       clearSessionCookie(res);
@@ -127,11 +120,8 @@ export const deleteAccountSchema = {
 User.deleteMe = async function (req, res) {
   const email = req.user.email;
   try {
-    const rows = await db.query("SELECT us_password FROM User WHERE us_email = ?", [
-      email,
-    ]);
-    const valid =
-      rows[0] && (await verifyPassword(req.validated.password, rows[0].us_password));
+    const rows = await db.query("SELECT us_password FROM User WHERE us_email = ?", [email]);
+    const valid = rows[0] && (await verifyPassword(req.validated.password, rows[0].us_password));
     if (!valid) {
       res.status(401).json({ code: "INVALID_CREDENTIALS" });
       return;
@@ -143,11 +133,11 @@ User.deleteMe = async function (req, res) {
       // table modifiée directement dans le DELETE.
       await query(
         `DELETE FROM DetectedProduct WHERE ac_id IN (SELECT ac_id FROM (${activityIds}) AS a)`,
-        [email]
+        [email],
       );
       await query(
         `DELETE FROM UsedProduct WHERE ac_id IN (SELECT ac_id FROM (${activityIds}) AS a)`,
-        [email]
+        [email],
       );
       await query("DELETE FROM Activity WHERE us_email = ?", [email]);
       await query("DELETE FROM User WHERE us_email = ?", [email]);

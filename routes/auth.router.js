@@ -13,27 +13,11 @@ import auth from "../middleware/auth.middleware.js";
 const authRouter = express.Router();
 const limiter = authRateLimit();
 
-authRouter.post(
-  "/signup",
-  limiter,
-  validateBody(signupSchema, signupCheck),
-  UserController.signup
-);
-authRouter.post(
-  "/login",
-  limiter,
-  validateBody(loginSchema),
-  UserController.login
-);
+authRouter.post("/signup", limiter, validateBody(signupSchema, signupCheck), UserController.signup);
+authRouter.post("/login", limiter, validateBody(loginSchema), UserController.login);
 
 authRouter.get("/me", auth, UserController.me);
-authRouter.delete(
-  "/me",
-  auth,
-  limiter,
-  validateBody(deleteAccountSchema),
-  UserController.deleteMe
-);
+authRouter.delete("/me", auth, limiter, validateBody(deleteAccountSchema), UserController.deleteMe);
 authRouter.post("/logout", UserController.logout);
 
 export default authRouter;

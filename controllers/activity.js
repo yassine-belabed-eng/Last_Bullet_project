@@ -1,16 +1,7 @@
 import db from "../database/database.js";
 import { slugify } from "../utils/slug.js";
-import {
-  CATEGORY_USED,
-  CATEGORY_DETECTED,
-  OTHER_PRODUCT,
-} from "../utils/products.js";
-import {
-  string,
-  integer,
-  date12,
-  arrayOf,
-} from "../middleware/validate.js";
+import { CATEGORY_USED, CATEGORY_DETECTED, OTHER_PRODUCT } from "../utils/products.js";
+import { string, integer, date12, arrayOf } from "../middleware/validate.js";
 
 const count = () => integer({ min: 0, max: 100000 });
 
@@ -58,7 +49,7 @@ async function resolveProducts(query, names, category, field) {
   // mysql développe un tableau en liste : IN (?, ?, ...)
   const rows = await query(
     "SELECT pr_id, pr_name FROM Product WHERE pr_category = ? AND pr_name IN (?)",
-    [category, names]
+    [category, names],
   );
   rows.forEach((r) => ids.set(r.pr_name, r.pr_id));
   const unknown = names.filter((n) => !ids.has(n));
@@ -75,19 +66,17 @@ async function resolveProducts(query, names, category, field) {
 async function findOrCreateSpot(query, spotName, spotAdress) {
   const slug = slugify(spotName);
   if (!slug) {
-    throw new InvalidActivityError(
-      "spotName",
-      "doit contenir au moins une lettre ou un chiffre"
-    );
+    throw new InvalidActivityError("spotName", "doit contenir au moins une lettre ou un chiffre");
   }
   const spots = await query("SELECT sp_id FROM Spot WHERE sp_slug = ?", [slug]);
   if (spots[0]) {
     return spots[0].sp_id;
   }
-  const inserted = await query(
-    "INSERT INTO Spot (sp_name, sp_address, sp_slug) VALUES (?, ?, ?)",
-    [spotName, spotAdress, slug]
-  );
+  const inserted = await query("INSERT INTO Spot (sp_name, sp_address, sp_slug) VALUES (?, ?, ?)", [
+    spotName,
+    spotAdress,
+    slug,
+  ]);
   return inserted.insertId;
 }
 
@@ -117,17 +106,12 @@ Activity.add = async function (req, res) {
 
   try {
     const activityId = await db.transaction(async (query) => {
-      const usedIds = await resolveProducts(
-        query,
-        products,
-        CATEGORY_USED,
-        "products"
-      );
+      const usedIds = await resolveProducts(query, products, CATEGORY_USED, "products");
       const detectedIds = await resolveProducts(
         query,
         detectedProducts,
         CATEGORY_DETECTED,
-        "detectedProducts"
+        "detectedProducts",
       );
       const spotId = await findOrCreateSpot(query, spotName, spotAdress);
 
@@ -146,7 +130,7 @@ Activity.add = async function (req, res) {
           nbFishingBoat,
           nbPleasureBoat,
           nbSailBoat,
-        ]
+        ],
       );
       const activityId = activity.insertId;
 
@@ -159,10 +143,11 @@ Activity.add = async function (req, res) {
         ]);
       }
       for (const [name, productId] of detectedIds) {
-        await query(
-          "INSERT INTO DetectedProduct (ac_id, pr_id, dp_comment) VALUES (?, ?, ?)",
-          [activityId, productId, name === OTHER_PRODUCT ? detectedOther : null]
-        );
+        await query("INSERT INTO DetectedProduct (ac_id, pr_id, dp_comment) VALUES (?, ?, ?)", [
+          activityId,
+          productId,
+          name === OTHER_PRODUCT ? detectedOther : null,
+        ]);
       }
 
       return activityId;

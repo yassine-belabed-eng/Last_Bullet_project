@@ -15,9 +15,7 @@ export function checkConfig(env = process.env) {
   if (!env.PRIVATE_TOKEN_KEY) {
     problems.push("PRIVATE_TOKEN_KEY est absente");
   } else if (env.PRIVATE_TOKEN_KEY.length < MIN_TOKEN_KEY_LENGTH) {
-    problems.push(
-      `PRIVATE_TOKEN_KEY doit faire au moins ${MIN_TOKEN_KEY_LENGTH} caractères`
-    );
+    problems.push(`PRIVATE_TOKEN_KEY doit faire au moins ${MIN_TOKEN_KEY_LENGTH} caractères`);
   }
   return problems;
 }

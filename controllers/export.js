@@ -58,7 +58,7 @@ export async function exportActivities(req, res) {
         r.ac_nbSailBoat,
         r.used,
         r.detected,
-      ])
+      ]),
     );
 
     const day = new Date().toISOString().slice(0, 10);

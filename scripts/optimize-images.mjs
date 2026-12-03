@@ -53,7 +53,11 @@ const jobs = [
 
 // Images déjà au format PNG dans assets : conversion en WebP puis suppression
 const conversions = [
-  [`${ASSETS}/sable.png`, `${ASSETS}/sable.webp`, (s) => s.resize({ width: 640 }).webp({ quality: 70 })],
+  [
+    `${ASSETS}/sable.png`,
+    `${ASSETS}/sable.webp`,
+    (s) => s.resize({ width: 640 }).webp({ quality: 70 }),
+  ],
   [`${ASSETS}/logo-ufrst.png`, `${ASSETS}/logo-ufrst.webp`, (s) => s.webp({ quality: 90 })],
   [`${ASSETS}/surfclean-logo.png`, null, null],
 ];

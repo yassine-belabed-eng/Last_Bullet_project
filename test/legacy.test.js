@@ -7,7 +7,9 @@ import { LEGACY_ROUTES } from "../routes/legacy.router.js";
 
 test("les anciens chemins redirigent vers /api/v1 (méthode conservée)", async () => {
   for (const { method, from, to, status } of LEGACY_ROUTES) {
-    const res = await request(app)[method](from).send(method === "post" ? { a: 1 } : undefined);
+    const res = await request(app)
+      [method](from)
+      .send(method === "post" ? { a: 1 } : undefined);
     assert.equal(res.status, status, from);
     assert.equal(res.headers.location, to, from);
     assert.equal(res.headers.deprecation, "true");

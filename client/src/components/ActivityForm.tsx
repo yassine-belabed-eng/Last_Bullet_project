@@ -9,11 +9,7 @@ import { api } from "../api/client";
 import type { ActivityPayload, Product } from "../api/types";
 import { todayIso } from "../utils/dates";
 import { errorMessage, fieldErrors } from "../utils/messages";
-import {
-  COUNT_FIELDS,
-  OTHER_PRODUCT,
-  validateActivity,
-} from "../utils/validateActivity";
+import { COUNT_FIELDS, OTHER_PRODUCT, validateActivity } from "../utils/validateActivity";
 import type { ActivityErrors, ActivityFormValues } from "../utils/validateActivity";
 import ErrorState from "./ErrorState";
 import LoadingState from "./LoadingState";

@@ -1,13 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  string,
-  email,
-  integer,
-  date12,
-  arrayOf,
-  password,
-} from "../middleware/validate.js";
+import { string, email, integer, date12, arrayOf, password } from "../middleware/validate.js";
 
 test("string : requis, type, longueur, trim", () => {
   const rule = string({ max: 5 });

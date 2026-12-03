@@ -101,8 +101,22 @@ export default function Signup() {
           </Row>
           {field("userEmail", "Adresse mail", "email", "email")}
           <Row>
-            <Col sm={6}>{field("userPassword", "Mot de passe (8 caractères minimum)", "password", "new-password")}</Col>
-            <Col sm={6}>{field("userPasswordConf", "Confirmation du mot de passe", "password", "new-password")}</Col>
+            <Col sm={6}>
+              {field(
+                "userPassword",
+                "Mot de passe (8 caractères minimum)",
+                "password",
+                "new-password",
+              )}
+            </Col>
+            <Col sm={6}>
+              {field(
+                "userPasswordConf",
+                "Confirmation du mot de passe",
+                "password",
+                "new-password",
+              )}
+            </Col>
           </Row>
           <Form.Group className="mb-4" controlId="consent">
             <Form.Check
@@ -118,14 +132,19 @@ export default function Signup() {
               }}
               label={
                 <>
-                  J'ai lu la <Link to="/confidentialite" target="_blank">politique de confidentialité</Link>{" "}
+                  J'ai lu la{" "}
+                  <Link to="/confidentialite" target="_blank">
+                    politique de confidentialité
+                  </Link>{" "}
                   et j'accepte que mes données soient traitées pour le fonctionnement de SurfClean.
                 </>
               }
             />
           </Form.Group>
           <Button type="submit" className="w-100" disabled={sending}>
-            {sending && <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />}
+            {sending && (
+              <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+            )}
             Créer mon compte
           </Button>
         </Form>

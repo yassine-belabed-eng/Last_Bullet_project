@@ -13,7 +13,6 @@ interface ToastItem {
   message: string;
 }
 
-
 const TITLES: Record<Variant, string> = {
   success: "Succès",
   danger: "Erreur",
@@ -35,7 +34,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <ToastContainer position="bottom-end" className="p-3 position-fixed" containerPosition="fixed">
+      <ToastContainer
+        position="bottom-end"
+        className="p-3 position-fixed"
+        containerPosition="fixed"
+      >
         {toasts.map((t) => (
           <Toast
             key={t.id}
@@ -49,7 +52,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <Toast.Header closeLabel="Fermer">
               <strong className="me-auto">{TITLES[t.variant]}</strong>
             </Toast.Header>
-            <Toast.Body className={t.variant === "warning" || t.variant === "info" ? "" : "text-white"}>
+            <Toast.Body
+              className={t.variant === "warning" || t.variant === "info" ? "" : "text-white"}
+            >
               {t.message}
             </Toast.Body>
           </Toast>

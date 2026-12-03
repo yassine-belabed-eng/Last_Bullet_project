@@ -110,11 +110,21 @@ export default function Stats() {
   }, [sessions.data]);
 
   const spots = useMemo(
-    () => uniqueBy(bySpot.data?.records ?? [], (r) => r.spotId, (r) => r.spot),
+    () =>
+      uniqueBy(
+        bySpot.data?.records ?? [],
+        (r) => r.spotId,
+        (r) => r.spot,
+      ),
     [bySpot.data],
   );
   const surfers = useMemo(
-    () => uniqueBy(byUser.data?.records ?? [], (r) => r.userId, (r) => r.user),
+    () =>
+      uniqueBy(
+        byUser.data?.records ?? [],
+        (r) => r.userId,
+        (r) => r.user,
+      ),
     [byUser.data],
   );
 
@@ -165,7 +175,13 @@ export default function Stats() {
             horizontal
             filter={
               spots.length > 0 && (
-                <FilterSelect id="filtre-spot" label="Spot" options={spots} value={spot} onChange={setSpot} />
+                <FilterSelect
+                  id="filtre-spot"
+                  label="Spot"
+                  options={spots}
+                  value={spot}
+                  onChange={setSpot}
+                />
               )
             }
             data={spotData}
@@ -181,7 +197,13 @@ export default function Stats() {
             horizontal
             filter={
               surfers.length > 0 && (
-                <FilterSelect id="filtre-surfeur" label="Surfeur" options={surfers} value={surfer} onChange={setSurfer} />
+                <FilterSelect
+                  id="filtre-surfeur"
+                  label="Surfeur"
+                  options={surfers}
+                  value={surfer}
+                  onChange={setSurfer}
+                />
               )
             }
             data={userData}

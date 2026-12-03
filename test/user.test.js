@@ -67,7 +67,7 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
 
   test("refuse un champ manquant (400, aucune requête SQL)", async () => {
     const state = userTable();
-    const { userLastName, ...body } = validSignup;
+    const { userLastName: _omis, ...body } = validSignup;
 
     const res = await request(app).post("/api/v1/auth/signup").send(body);
 
@@ -75,7 +75,7 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
     assert.equal(res.body.code, "INVALID_FIELD");
     assert.deepEqual(
       res.body.fields.map((f) => f.field),
-      ["userLastName"]
+      ["userLastName"],
     );
     assert.equal(state.calls.length, 0);
   });
@@ -100,10 +100,7 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
         userPasswordConf: "court",
       });
     assert.equal(res.status, 400);
-    assert.deepEqual(
-      res.body.fields.map((f) => f.field).sort(),
-      ["userEmail", "userPassword"]
-    );
+    assert.deepEqual(res.body.fields.map((f) => f.field).sort(), ["userEmail", "userPassword"]);
   });
 
   test("refuse une confirmation de mot de passe différente", async () => {
@@ -223,7 +220,7 @@ describe("injection SQL", () => {
     assert.equal(state.calls.length, 1);
     assert.equal(
       state.calls[0].sql,
-      "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?"
+      "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?",
     );
     assert.deepEqual(state.calls[0].values, [malicious]);
     assert.ok(!allSql(state).includes("OR'1'"), "entrée absente du SQL");

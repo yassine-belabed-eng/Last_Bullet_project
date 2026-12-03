@@ -14,9 +14,7 @@ import apiRouter from "./routes/api.route.js";
 import legacyRouter from "./routes/legacy.router.js";
 
 /** Build du frontend React (client/dist), servi en production. */
-export const DEFAULT_CLIENT_DIST = fileURLToPath(
-  new URL("./client/dist/", import.meta.url),
-);
+export const DEFAULT_CLIENT_DIST = fileURLToPath(new URL("./client/dist/", import.meta.url));
 
 /**
  * Crée l'application.
@@ -24,10 +22,7 @@ export const DEFAULT_CLIENT_DIST = fileURLToPath(
  *   serveClient : sert le build React et le fallback SPA (par défaut en
  *   production) ; clientDist : dossier du build.
  */
-export function createApp({
-  serveClient = isProduction(),
-  clientDist = DEFAULT_CLIENT_DIST,
-} = {}) {
+export function createApp({ serveClient = isProduction(), clientDist = DEFAULT_CLIENT_DIST } = {}) {
   const app = express();
 
   // En-têtes de sécurité. La CSP autorise les CDN utilisés par les pages
@@ -72,9 +67,7 @@ export function createApp({
   if (serveClient) {
     const indexHtml = path.join(clientDist, "index.html");
     if (!existsSync(indexHtml)) {
-      console.warn(
-        `Build du frontend introuvable (${indexHtml}) : lancer « npm run build ».`,
-      );
+      console.warn(`Build du frontend introuvable (${indexHtml}) : lancer « npm run build ».`);
     }
     // Fichiers du build ; les assets ont un hash dans leur nom : cache long
     app.use(
@@ -82,10 +75,7 @@ export function createApp({
         index: false,
         setHeaders(res, filePath) {
           if (filePath.includes(`${path.sep}assets${path.sep}`)) {
-            res.setHeader(
-              "Cache-Control",
-              "public, max-age=31536000, immutable",
-            );
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
           }
         },
       }),
@@ -101,24 +91,20 @@ export function createApp({
     app.use((req, res) => {
       res.status(404).json({
         code: "NOT_FOUND",
-        error:
-          "Frontend servi par Vite en développement (http://localhost:5173)",
+        error: "Frontend servi par Vite en développement (http://localhost:5173)",
       });
     });
   }
 
   // Gestionnaire d'erreurs : jamais de détail technique (stack, SQL) renvoyé
   // au client. Sans lui, Express renvoie la stack trace en HTML.
-  // eslint-disable-next-line no-unused-vars
   app.use(function (err, req, res, next) {
     if (err.type === "entity.parse.failed") {
       res.status(400).json({ code: "INVALID_JSON", error: "JSON invalide" });
       return;
     }
     if (err.type === "entity.too.large") {
-      res
-        .status(413)
-        .json({ code: "PAYLOAD_TOO_LARGE", error: "Requête trop volumineuse" });
+      res.status(413).json({ code: "PAYLOAD_TOO_LARGE", error: "Requête trop volumineuse" });
       return;
     }
     console.error("Erreur non gérée :", err.code || err.message);

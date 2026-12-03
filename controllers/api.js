@@ -31,9 +31,7 @@ export async function health(req, res) {
  */
 export async function statsActivities(req, res) {
   try {
-    const sqlResUsers = await db.query(
-      "SELECT us_firstname, us_lastname FROM User"
-    );
+    const sqlResUsers = await db.query("SELECT us_firstname, us_lastname FROM User");
     const sqlResProduits = await db.query("SELECT pr_name FROM Product");
     const sqlResJointure = await db.query(`
         SELECT us_firstname, us_lastname, pr_name, COUNT(ac_id) as nbProduit
@@ -43,8 +41,7 @@ export async function statsActivities(req, res) {
 
     // Clé texte : avec un objet comme clé, chaque set() créait une nouvelle
     // entrée au lieu de remplacer le 0 initial (doublons et zéros faux).
-    const key = (username, productName) =>
-      JSON.stringify([username, productName]);
+    const key = (username, productName) => JSON.stringify([username, productName]);
     const data = new Map();
 
     sqlResUsers.forEach((user) => {

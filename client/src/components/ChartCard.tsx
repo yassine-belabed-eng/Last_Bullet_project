@@ -117,7 +117,9 @@ export default function ChartCard({
             <Card.Title as="h2" className="h5 mb-1" id={titleId}>
               {title}
             </Card.Title>
-            {description && <Card.Text className="text-body-secondary small">{description}</Card.Text>}
+            {description && (
+              <Card.Text className="text-body-secondary small">{description}</Card.Text>
+            )}
           </div>
           {!empty && !loading && !error && (
             <Button
@@ -136,45 +138,49 @@ export default function ChartCard({
         {loading && <LoadingState />}
         {error && <ErrorState message={error} onRetry={onRetry} />}
         {!loading && !error && empty && <p className="text-body-secondary mb-0">{emptyMessage}</p>}
-        {!loading && !error && !empty && data && (showTable ? (
-          <Table size="sm" striped responsive className="mb-0">
-            <caption className="visually-hidden">{title}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{horizontal ? "Produit" : "Période"}</th>
-                {data.datasets.map((ds) => (
-                  <th scope="col" key={ds.label} className="text-end">
-                    {ds.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.labels!.map((label, i) => (
-                <tr key={label}>
-                  <th scope="row" className="fw-normal">
-                    {label}
-                  </th>
+        {!loading &&
+          !error &&
+          !empty &&
+          data &&
+          (showTable ? (
+            <Table size="sm" striped responsive className="mb-0">
+              <caption className="visually-hidden">{title}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{horizontal ? "Produit" : "Période"}</th>
                   {data.datasets.map((ds) => (
-                    <td key={ds.label} className="text-end">
-                      {ds.data[i] ?? "–"}
-                    </td>
+                    <th scope="col" key={ds.label} className="text-end">
+                      {ds.label}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </Table>
-        ) : (
-          <div style={{ height }} className="position-relative">
-            <Bar
-              data={data}
-              options={options}
-              plugins={[valueLabels]}
-              aria-label={`${title} : graphique en barres (vue tableau disponible)`}
-              role="img"
-            />
-          </div>
-        ))}
+              </thead>
+              <tbody>
+                {data.labels!.map((label, i) => (
+                  <tr key={label}>
+                    <th scope="row" className="fw-normal">
+                      {label}
+                    </th>
+                    {data.datasets.map((ds) => (
+                      <td key={ds.label} className="text-end">
+                        {ds.data[i] ?? "–"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          ) : (
+            <div style={{ height }} className="position-relative">
+              <Bar
+                data={data}
+                options={options}
+                plugins={[valueLabels]}
+                aria-label={`${title} : graphique en barres (vue tableau disponible)`}
+                role="img"
+              />
+            </div>
+          ))}
       </Card.Body>
     </Card>
   );

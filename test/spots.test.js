@@ -43,7 +43,10 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
 
   assert.deepEqual(updates, [["saint-malo", 1]], "seul le spot 1 reçoit le slug");
   assert.ok(log.some((l) => l.includes("spot n°2") && l.includes("doublon")));
-  assert.ok(log.some((l) => l.includes("us_age")), "âge supprimé");
+  assert.ok(
+    log.some((l) => l.includes("us_age")),
+    "âge supprimé",
+  );
 });
 
 const session = () => sessionCookie("a@b.fr");
@@ -96,9 +99,7 @@ test("ajout d'activité : un nouveau spot est créé avec son slug", async () =>
     .set("Cookie", session())
     .send({ ...activity, spotName: "Plage de l'Écluse" });
   assert.equal(res.status, 200);
-  assert.deepEqual(spotsInserted, [
-    ["Plage de l'Écluse", "Plage du Sillon", "plage-de-l-ecluse"],
-  ]);
+  assert.deepEqual(spotsInserted, [["Plage de l'Écluse", "Plage du Sillon", "plage-de-l-ecluse"]]);
 });
 
 test("ajout d'activité : un nom de spot sans lettre ni chiffre est refusé", async () => {
@@ -113,7 +114,10 @@ test("ajout d'activité : un nom de spot sans lettre ni chiffre est refusé", as
 
 test("GET /api/v1/spots liste les spots", async () => {
   useFakeDb([
-    [/FROM Spot/, () => [{ sp_id: 1, sp_name: "Saint-Malo", sp_address: "Sillon", sp_slug: "saint-malo" }]],
+    [
+      /FROM Spot/,
+      () => [{ sp_id: 1, sp_name: "Saint-Malo", sp_address: "Sillon", sp_slug: "saint-malo" }],
+    ],
   ]);
   const res = await request(app).get("/api/v1/spots");
   assert.equal(res.status, 200);

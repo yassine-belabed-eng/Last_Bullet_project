@@ -26,8 +26,6 @@ export function csvCell(value) {
  * @param {Array<Array>} rows
  */
 export function toCsv(headers, rows) {
-  const lines = [headers, ...rows].map((row) =>
-    row.map(csvCell).join(CSV_SEPARATOR)
-  );
+  const lines = [headers, ...rows].map((row) => row.map(csvCell).join(CSV_SEPARATOR));
   return "﻿" + lines.join("\r\n") + "\r\n";
 }
