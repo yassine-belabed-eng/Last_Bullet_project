@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
-import { queryPromise } from "../database/database.js";
+import db from "../database/database.js";
 dotenv.config();
 const User = {};
 
@@ -33,11 +33,9 @@ User.signup = function (req, res) {
     return;
   }
   console.debug("querying sql");
-  const sql = `SELECT COUNT(*) as found
-                  FROM User
-                  WHERE us_email = "${userEmail}"`;
+  const sql = "SELECT COUNT(*) AS found FROM User WHERE us_email = ?";
 
-  queryPromise(sql)
+  db.query(sql, [userEmail])
     .then((sqlres) => {
       //console.table(sqlres);
       if (sqlres[0]["found"]) {
@@ -48,10 +46,16 @@ User.signup = function (req, res) {
         // Good
 
         console.debug("registering new user");
-        let sql = `INSERT INTO User ( \`us_firstname\`, \`us_lastname\`, \`us_age\`, \`us_email\`, \`us_password\`) 
-                    VALUES ( '${userFirstName}', '${userLastName}', '${userAge}', '${userEmail}', '${userPassword}')`;
+        const sql =
+          "INSERT INTO User (us_firstname, us_lastname, us_age, us_email, us_password) VALUES (?, ?, ?, ?, ?)";
 
-        queryPromise(sql)
+        db.query(sql, [
+          userFirstName,
+          userLastName,
+          userAge,
+          userEmail,
+          userPassword,
+        ])
           .then(() => {
             console.debug("Now login the new user");
             User.login(req, res);
@@ -82,11 +86,9 @@ User.login = function (req, res) {
 
   const { userEmail, userPassword } = req.body;
 
-  const sql = `SELECT us_password 
-                FROM User
-                WHERE us_email = '${userEmail}'`;
+  const sql = "SELECT us_password FROM User WHERE us_email = ?";
 
-  queryPromise(sql)
+  db.query(sql, [userEmail])
     .then((sqlres) => {
       if (!sqlres || !sqlres[0] || !sqlres[0]["us_password"]) {
         res.status(401).json({ code: "USER_NOT_FOUND" });
