@@ -1,7 +1,12 @@
+import "./setup.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { slugify } from "../utils/slug.js";
 import { migrate } from "../database/migrate.js";
+import request from "supertest";
+import jwt from "jsonwebtoken";
+import app from "../app.js";
+import { useFakeDb } from "./fakeDb.js";
 
 test("slugify : même slug pour les variantes d'un même nom", () => {
   const variants = ["Saint-Malo", "saint malo", "SAINT  MALO", " Saint_Malo ", "Saint-Maló"];
@@ -37,4 +42,82 @@ test("migration : slugs renseignés, doublons signalés sans fusion", async () =
 
   assert.deepEqual(updates, [["saint-malo", 1]], "seul le spot 1 reçoit le slug");
   assert.ok(log.some((l) => l.includes("spot n°2") && l.includes("doublon")));
+});
+
+const bearer = () =>
+  "Bearer " +
+  jwt.sign({ userEmail: "a@b.fr" }, process.env.PRIVATE_TOKEN_KEY, { expiresIn: "1h" });
+
+const activity = {
+  dateBegin: "202306011000",
+  dateEnd: "202306011200",
+  spotAdress: "Plage du Sillon",
+  nbBathers: 1,
+  nbFishingBoat: 0,
+  nbPleasureBoat: 0,
+  nbSailBoat: 0,
+};
+
+function spotDb(existing) {
+  const spotsInserted = [];
+  const state = useFakeDb([
+    [
+      /SELECT sp_id FROM Spot WHERE sp_slug = \?/,
+      ([slug]) => (existing[slug] ? [{ sp_id: existing[slug] }] : []),
+    ],
+    [
+      /INSERT INTO Spot/,
+      (values) => {
+        spotsInserted.push(values);
+        return { insertId: 99 };
+      },
+    ],
+    [/INSERT INTO Activity/, () => ({ insertId: 1 })],
+  ]);
+  return { state, spotsInserted };
+}
+
+test("ajout d'activité : « saint malo » réutilise le spot « Saint-Malo »", async () => {
+  const { spotsInserted, state } = spotDb({ "saint-malo": 7 });
+  const res = await request(app)
+    .post("/activity/add")
+    .set("Authorization", bearer())
+    .send({ ...activity, spotName: "saint malo" });
+  assert.equal(res.status, 200);
+  assert.equal(spotsInserted.length, 0);
+  const insertActivity = state.calls.find((c) => c.sql.includes("INSERT INTO Activity"));
+  assert.equal(insertActivity.values[0], 7);
+});
+
+test("ajout d'activité : un nouveau spot est créé avec son slug", async () => {
+  const { spotsInserted } = spotDb({});
+  const res = await request(app)
+    .post("/activity/add")
+    .set("Authorization", bearer())
+    .send({ ...activity, spotName: "Plage de l'Écluse" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(spotsInserted, [
+    ["Plage de l'Écluse", "Plage du Sillon", "plage-de-l-ecluse"],
+  ]);
+});
+
+test("ajout d'activité : un nom de spot sans lettre ni chiffre est refusé", async () => {
+  spotDb({});
+  const res = await request(app)
+    .post("/activity/add")
+    .set("Authorization", bearer())
+    .send({ ...activity, spotName: "---" });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.fields[0].field, "spotName");
+});
+
+test("GET /api/v1/spots liste les spots", async () => {
+  useFakeDb([
+    [/FROM Spot/, () => [{ sp_id: 1, sp_name: "Saint-Malo", sp_address: "Sillon", sp_slug: "saint-malo" }]],
+  ]);
+  const res = await request(app).get("/api/v1/spots");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, {
+    spots: [{ id: 1, name: "Saint-Malo", address: "Sillon", slug: "saint-malo" }],
+  });
 });

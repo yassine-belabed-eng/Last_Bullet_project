@@ -27,7 +27,7 @@ const validActivity = {
 function activityDb() {
   const inserted = { activities: [], used: [] };
   const state = useFakeDb([
-    [/FROM Spot/, () => [{ sp_id: 3 }]],
+    [/FROM Spot WHERE sp_slug = \?/, () => [{ sp_id: 3 }]],
     [/FROM Product/, () => [{ pr_id: 1 }]],
     [
       /INSERT INTO Activity/,

@@ -1,4 +1,5 @@
 import db from "../database/database.js";
+import { slugify } from "../utils/slug.js";
 import {
   string,
   integer,
@@ -29,11 +30,42 @@ export function activityCheck(values) {
   return [];
 }
 
+/** Erreur de données renvoyée au client en 400 (annule la transaction). */
+class InvalidActivityError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.field = field;
+  }
+}
+
+/**
+ * Renvoie l'id du spot portant le même nom normalisé (« Saint-Malo » =
+ * « saint malo »), ou le crée.
+ */
+async function findOrCreateSpot(query, spotName, spotAdress) {
+  const slug = slugify(spotName);
+  if (!slug) {
+    throw new InvalidActivityError(
+      "spotName",
+      "doit contenir au moins une lettre ou un chiffre"
+    );
+  }
+  const spots = await query("SELECT sp_id FROM Spot WHERE sp_slug = ?", [slug]);
+  if (spots[0]) {
+    return spots[0].sp_id;
+  }
+  const inserted = await query(
+    "INSERT INTO Spot (sp_name, sp_address, sp_slug) VALUES (?, ?, ?)",
+    [spotName, spotAdress, slug]
+  );
+  return inserted.insertId;
+}
+
 const Activity = {};
 
 /**
- * Enregistre une activité, son spot (créé s'il n'existe pas) et les
- * produits utilisés, dans une seule transaction.
+ * Enregistre une activité, son spot (créé s'il n'existe pas, sans doublon
+ * de nom) et les produits utilisés, dans une seule transaction.
  */
 Activity.add = async function (req, res) {
   const {
@@ -52,20 +84,7 @@ Activity.add = async function (req, res) {
 
   try {
     await db.transaction(async (query) => {
-      // Spot : réutilisé s'il existe, créé sinon
-      const spots = await query("SELECT sp_id FROM Spot WHERE sp_name = ?", [
-        spotName,
-      ]);
-      let spotId;
-      if (spots[0]) {
-        spotId = spots[0].sp_id;
-      } else {
-        const inserted = await query(
-          "INSERT INTO Spot (sp_name, sp_address) VALUES (?, ?)",
-          [spotName, spotAdress]
-        );
-        spotId = inserted.insertId;
-      }
+      const spotId = await findOrCreateSpot(query, spotName, spotAdress);
 
       // Activité : l'id vient de insertId (et non plus de SELECT MAX,
       // faux en cas d'insertions concurrentes)
@@ -112,6 +131,14 @@ Activity.add = async function (req, res) {
 
     res.status(200).json({ ok: "ok" });
   } catch (err) {
+    if (err instanceof InvalidActivityError) {
+      res.status(400).json({
+        code: "INVALID_FIELD",
+        error: "Données invalides",
+        fields: [{ field: err.field, message: err.message }],
+      });
+      return;
+    }
     console.error("Erreur lors de l'ajout d'une activité :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
   }
