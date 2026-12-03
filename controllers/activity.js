@@ -1,7 +1,6 @@
 import db from "../database/database.js";
 import {
   string,
-  email,
   integer,
   date12,
   arrayOf,
@@ -13,7 +12,6 @@ const count = () => integer({ min: 0, max: 100000 });
 export const activitySchema = {
   dateBegin: date12(),
   dateEnd: date12(),
-  userEmail: email({ max: 128 }),
   spotName: string({ max: 64 }),
   spotAdress: string({ max: 126 }),
   nbBathers: count(),
@@ -41,7 +39,6 @@ Activity.add = async function (req, res) {
   const {
     dateBegin,
     dateEnd,
-    userEmail,
     spotName,
     spotAdress,
     nbSailBoat,
@@ -50,6 +47,8 @@ Activity.add = async function (req, res) {
     nbBathers,
     products,
   } = req.validated;
+  // L'auteur de l'activité est l'utilisateur du token, jamais le body
+  const userEmail = req.user.email;
 
   try {
     await db.transaction(async (query) => {
