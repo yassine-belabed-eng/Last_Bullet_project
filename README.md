@@ -29,20 +29,59 @@ Fière de représenter la région bisontine, l'équipe Big Eight est composée d
 
 ## Installation de l'application
 
-- Installer `node` (v >= 14) et `mysql`
-- Créer la base de données mysql (possibilité de créer un mode de passe avec `openssl rand -base64 16`
+### Prérequis
+
+- `node` >= 18 (testé avec Node 24) et `npm`
+- un serveur `mysql` >= 5.7 (ou MariaDB)
+
+### 1. Créer l'utilisateur et la base MySQL
+
+Dans un client `mysql` connecté en administrateur (`mysql -u root -p`). Pour générer un mot de passe : `openssl rand -base64 16`.
+
+```sql
+CREATE USER 'bigeight'@'localhost' IDENTIFIED BY 'PASSWORD_HERE';
+-- si MySQL >= 8.0 (le module node « mysql » ne gère pas caching_sha2_password) :
+ALTER USER 'bigeight'@'localhost' IDENTIFIED WITH mysql_native_password BY 'PASSWORD_HERE';
+CREATE DATABASE bigeight CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON bigeight.* TO 'bigeight'@'localhost';
+```
+
+### 2. Importer le schéma et les données d'exemple
+
+```sh
+mysql -u bigeight -p bigeight < database/bigeight.sql
+mysql -u bigeight -p bigeight < database/sample_data.sql   # optionnel
+```
+
+> `bigeight.sql` supprime puis recrée les tables : ne pas le relancer sur une base de production.
+
+### 3. Configurer l'application
+
+```sh
+cp .env.example .env
+```
+
+Puis remplir `.env`, en particulier :
+
+- `DB_PASSWORD` : le mot de passe choisi à l'étape 1 ;
+- `PRIVATE_TOKEN_KEY` (**obligatoire**, l'application refuse de démarrer sans) : clé secrète qui signe les tokens de connexion. Générer une valeur avec
+  ```sh
+  node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
   ```
-  CREATE USER 'bigeight'@'localhost' IDENTIFIED BY 'PASSWORD_HERE';
-  # si mysql v >= 8.0: ALTER USER 'bigeight'@'localhost' IDENTIFIED WITH mysql_native_password BY 'PASSWORD_HERE'
-  CREATE DATABASE bigeight;
-  GRANT ALL PRIVILEGES ON bigeight.* TO 'bigeight'@'localhost';
-  ```
-- Créer le fichier de configuration `.env` à la racine du project
-  ```
-  PORT=12000
-  DB_HOST=localhost
-  DB_USER=bigeight
-  DB_PASSWORD=PASSWORD_HERE
-  DB_DATABASE=bigeight
-  ```
-- Démarrer le projet avec `node .`
+
+### 4. Installer et démarrer
+
+```sh
+npm install
+npm start        # équivalent à « node . »
+```
+
+L'application est accessible sur <http://localhost:12000>.
+
+### Tests
+
+```sh
+npm test
+```
+
+Les tests n'ont pas besoin de MySQL : la base est simulée.

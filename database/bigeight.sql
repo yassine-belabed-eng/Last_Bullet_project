@@ -1,6 +1,9 @@
-DROP DATABASE bigeight;
-CREATE DATABASE bigeight;
-USE bigeight;
+-- Schéma de la base SurfClean.
+-- À importer dans la base déjà créée : mysql -u bigeight -p bigeight < database/bigeight.sql
+-- ATTENTION : supprime les tables existantes.
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `UsedProduct`, `Activity`, `Product`, `Spot`, `User`;
+SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE `User` (
   `us_email` varchar(128) PRIMARY KEY NOT NULL,
   `us_firstname` varchar(32) NOT NULL,
