@@ -1,0 +1,231 @@
+import "./setup.js";
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import jwt from "jsonwebtoken";
+
+import app from "../app.js";
+import { useFakeDb, allSql } from "./fakeDb.js";
+import { hashPassword, isBcryptHash } from "../utils/password.js";
+
+const validSignup = {
+  userFirstName: "Camille",
+  userLastName: "Martin",
+  userAge: "25",
+  userEmail: "camille@example.fr",
+  userPassword: "motdepasse123",
+  userPasswordConf: "motdepasse123",
+};
+
+/** Base simulée avec une table User en mémoire. */
+function userTable(users = {}) {
+  return useFakeDb([
+    [
+      /SELECT COUNT\(\*\) AS found FROM User WHERE us_email = \?/,
+      ([email]) => [{ found: email in users ? 1 : 0 }],
+    ],
+    [
+      /INSERT INTO User/,
+      ([firstname, lastname, age, email, password]) => {
+        users[email] = { firstname, lastname, age, password };
+        return { affectedRows: 1 };
+      },
+    ],
+    [
+      /SELECT us_password FROM User WHERE us_email = \?/,
+      ([email]) => (email in users ? [{ us_password: users[email].password }] : []),
+    ],
+  ]);
+}
+
+describe("inscription (POST /user/signup)", () => {
+  test("crée le compte avec un mot de passe haché et renvoie un token", async () => {
+    const users = {};
+    userTable(users);
+
+    const res = await request(app).post("/user/signup").send(validSignup);
+
+    assert.equal(res.status, 200);
+    assert.ok(res.body.token);
+    const stored = users["camille@example.fr"];
+    assert.ok(stored, "l'utilisateur est inséré");
+    assert.notEqual(stored.password, validSignup.userPassword);
+    assert.ok(isBcryptHash(stored.password), "hachage bcrypt stocké");
+    assert.equal(stored.age, 25, "âge converti en nombre");
+  });
+
+  test("refuse un champ manquant (400, aucune requête SQL)", async () => {
+    const state = userTable();
+    const { userLastName, ...body } = validSignup;
+
+    const res = await request(app).post("/user/signup").send(body);
+
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, "INVALID_FIELD");
+    assert.deepEqual(
+      res.body.fields.map((f) => f.field),
+      ["userLastName"]
+    );
+    assert.equal(state.calls.length, 0);
+  });
+
+  test("refuse un champ qui n'est pas une chaîne (400 au lieu d'un plantage)", async () => {
+    userTable();
+    const res = await request(app)
+      .post("/user/signup")
+      .send({ ...validSignup, userFirstName: { $gt: "" } });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.fields[0].field, "userFirstName");
+  });
+
+  test("refuse un âge non numérique, un email invalide et un mot de passe court", async () => {
+    userTable();
+    const res = await request(app)
+      .post("/user/signup")
+      .send({
+        ...validSignup,
+        userAge: "vingt",
+        userEmail: "pas-un-email",
+        userPassword: "court",
+        userPasswordConf: "court",
+      });
+    assert.equal(res.status, 400);
+    assert.deepEqual(
+      res.body.fields.map((f) => f.field).sort(),
+      ["userAge", "userEmail", "userPassword"]
+    );
+  });
+
+  test("refuse une confirmation de mot de passe différente", async () => {
+    userTable();
+    const res = await request(app)
+      .post("/user/signup")
+      .send({ ...validSignup, userPasswordConf: "autrechose123" });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.fields[0].field, "userPasswordConf");
+  });
+
+  test("refuse un email déjà utilisé", async () => {
+    userTable({ "camille@example.fr": { password: "x" } });
+    const res = await request(app).post("/user/signup").send(validSignup);
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, "EMAIL_ALREADY_USED");
+  });
+
+  test("ne renvoie pas le détail d'une erreur SQL", async () => {
+    useFakeDb([
+      [
+        /.*/,
+        () => {
+          const err = new Error("ER_NO_SUCH_TABLE: Table 'bigeight.User' doesn't exist");
+          err.code = "ER_NO_SUCH_TABLE";
+          throw err;
+        },
+      ],
+    ]);
+    const res = await request(app).post("/user/signup").send(validSignup);
+    assert.equal(res.status, 500);
+    assert.deepEqual(res.body, { error: "Erreur serveur" });
+  });
+});
+
+describe("connexion (POST /user/login)", () => {
+  test("renvoie un token signé qui expire", async () => {
+    userTable({
+      "camille@example.fr": { password: await hashPassword("motdepasse123") },
+    });
+
+    const res = await request(app)
+      .post("/user/login")
+      .send({ userEmail: "camille@example.fr", userPassword: "motdepasse123" });
+
+    assert.equal(res.status, 200);
+    const payload = jwt.verify(res.body.token, process.env.PRIVATE_TOKEN_KEY);
+    assert.equal(payload.userEmail, "camille@example.fr");
+    assert.ok(payload.exp, "le token a une expiration");
+    assert.ok(payload.exp - payload.iat <= 2 * 3600);
+  });
+
+  test("refuse un mauvais mot de passe et un compte inconnu avec la même réponse", async () => {
+    userTable({
+      "camille@example.fr": { password: await hashPassword("motdepasse123") },
+    });
+
+    const wrong = await request(app)
+      .post("/user/login")
+      .send({ userEmail: "camille@example.fr", userPassword: "mauvais" });
+    const unknown = await request(app)
+      .post("/user/login")
+      .send({ userEmail: "inconnu@example.fr", userPassword: "mauvais" });
+
+    assert.equal(wrong.status, 401);
+    assert.equal(unknown.status, 401);
+    assert.deepEqual(wrong.body, { code: "INVALID_CREDENTIALS" });
+    assert.deepEqual(unknown.body, wrong.body);
+  });
+
+  test("refuse un mot de passe stocké en clair (compte non migré)", async () => {
+    userTable({ "camille@example.fr": { password: "1234" } });
+    const res = await request(app)
+      .post("/user/login")
+      .send({ userEmail: "camille@example.fr", userPassword: "1234" });
+    assert.equal(res.status, 401);
+  });
+
+  test("refuse un JSON mal formé sans exposer de stack trace", async () => {
+    const res = await request(app)
+      .post("/user/login")
+      .set("Content-Type", "application/json")
+      .send('{"userEmail": ');
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, "INVALID_JSON");
+    assert.ok(!JSON.stringify(res.body).includes("at "));
+  });
+});
+
+describe("injection SQL", () => {
+  test("' OR '1'='1 comme email est refusé avant toute requête", async () => {
+    const state = userTable();
+    for (const route of ["/user/login", "/user/signup"]) {
+      const res = await request(app)
+        .post(route)
+        .send({ ...validSignup, userEmail: "' OR '1'='1", userPassword: "' OR '1'='1" });
+      assert.equal(res.status, 400, route);
+    }
+    assert.equal(state.calls.length, 0);
+  });
+
+  test("un email valide contenant des guillemets est traité comme du texte", async () => {
+    const state = userTable({
+      "camille@example.fr": { password: await hashPassword("motdepasse123") },
+    });
+    const malicious = `x'OR'1'='1'--@example.fr`;
+
+    const res = await request(app)
+      .post("/user/login")
+      .send({ userEmail: malicious, userPassword: "motdepasse123" });
+
+    assert.equal(res.status, 401, "pas de connexion");
+    assert.equal(state.calls.length, 1);
+    assert.equal(
+      state.calls[0].sql,
+      "SELECT us_password FROM User WHERE us_email = ?"
+    );
+    assert.deepEqual(state.calls[0].values, [malicious]);
+    assert.ok(!allSql(state).includes("OR'1'"), "entrée absente du SQL");
+  });
+
+  test("aucune requête de signup ne contient les données utilisateur", async () => {
+    const state = userTable();
+    const body = {
+      ...validSignup,
+      userFirstName: `Robert'); DROP TABLE User;--`,
+      userEmail: `bobby"--@example.fr`,
+    };
+    const res = await request(app).post("/user/signup").send(body);
+    assert.equal(res.status, 200);
+    const sql = allSql(state);
+    assert.ok(!sql.includes("DROP TABLE"));
+    assert.ok(!sql.includes("bobby"));
+  });
+});

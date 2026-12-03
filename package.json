@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node .",
-    "migrate:passwords": "node database/migrate_passwords.js"
+    "migrate:passwords": "node database/migrate_passwords.js",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
   },
   "author": "",
   "contributors": [
