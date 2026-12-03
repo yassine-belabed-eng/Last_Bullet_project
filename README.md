@@ -9,8 +9,11 @@ Cette application leur permet, depuis un téléphone ou un ordinateur,
 - de s'inscrire et de se connecter,
 - de se divertir en jouant à un jeu similaire à Among Us, customisé selon leur thème préféré et avec une musique spécialement composée
 - de consulter des statistiques sur la qualité de l'eau de leur plage préférée\* ,
-- de consulter les produits récupérés par les autres utilisateurs de Surfclean
-- (non fonctionnel) d'enregistrer une activité via un formulaire, et de déclarer les produits détectés.
+- de consulter les produits récupérés par les autres utilisateurs de Surfclean,
+  avec des graphiques (produits par spot, par utilisateur, sessions par mois)
+- d'enregistrer une activité via un formulaire (spot, horaires, fréquentation,
+  produits utilisés) et de déclarer les pollutions observées
+- d'exporter les activités au format CSV pour l'association Surfrider.
 
 \* (à Saint-Malo uniquement)
 
@@ -84,6 +87,17 @@ L'application est accessible sur <http://localhost:12000>.
 
 ### Mise à jour d'une base existante
 
+Sur une base créée avec une ancienne version du schéma, appliquer les
+migrations (catégories de produits, table `DetectedProduct`, nom normalisé
+des spots) :
+
+```sh
+npm run migrate
+```
+
+Le script est idempotent. S'il trouve des spots en double (« Saint-Malo » et
+« saint malo »), il les signale sans les fusionner : à corriger à la main.
+
 Les mots de passe sont désormais hachés avec bcrypt. Sur une base créée avant
 cette version, les comptes existants ne peuvent plus se connecter tant que
 leurs mots de passe n'ont pas été migrés :
@@ -141,3 +155,48 @@ Changements par rapport à la version d'origine (Nuit de l'Info 2020).
   de l'utilisateur du token.
 - Dates au format `AAAAMMJJHHmm` (12 chiffres), fin après début ; compteurs
   entiers ≥ 0 (nombres ou chaînes de chiffres).
+- `products` doit contenir des noms de produits **existants** de la catégorie
+  « utilise » : un nom inconnu n'est plus inséré dans `Product` mais renvoie un 400.
+- Nouveaux champs optionnels : `detectedProducts` (noms de pollutions :
+  `Cigarette`, `Engrais / pesticides`, `Peintures`, `Autre`) et `detectedOther`
+  (précision libre pour « Autre », 255 caractères max).
+- Le spot est retrouvé par son nom normalisé : « saint malo » réutilise le spot
+  « Saint-Malo » au lieu d'en créer un nouveau.
+- Réponse : `200 { ok: "ok", activityId }` (ajout de `activityId`).
+
+Exemple :
+
+```json
+{
+  "dateBegin": "202306011000",
+  "dateEnd": "202306011200",
+  "spotName": "Saint-Malo",
+  "spotAdress": "Plage du Sillon",
+  "nbBathers": 4,
+  "nbFishingBoat": 1,
+  "nbPleasureBoat": 0,
+  "nbSailBoat": 2,
+  "products": ["Crème solaire"],
+  "detectedProducts": ["Cigarette", "Autre"],
+  "detectedOther": "Filet de pêche"
+}
+```
+
+### Nouvelles routes
+
+| Route | Auth | Réponse |
+| --- | --- | --- |
+| `GET /api/v1/spots` | non | `{ spots: [{ id, name, address, slug }] }` |
+| `GET /api/v1/products` | non | `{ products: [{ id, name, category }] }` (`category` : `utilise` ou `detecte`) |
+| `GET /api/v1/stats/products-by-spot` | non | `{ records: [{ spotId, spot, product, category, count }] }` |
+| `GET /api/v1/stats/products-by-user` | non | `{ records: [{ userId, user, product, category, count }] }` (`user` = « Prénom N. », aucun email) |
+| `GET /api/v1/stats/sessions-by-month` | non | `{ records: [{ month: "2020-03", count }] }` |
+| `GET /api/v1/export/activities.csv` | **oui** | CSV (`;`, UTF-8 avec BOM), sans données personnelles |
+
+`GET /api/v1/stats/activities` garde son format, mais ses comptes sont
+corrigés (les quantités réelles apparaissaient en double à côté de zéros).
+
+### Schéma
+
+- `Product.pr_category` (`utilise` / `detecte`), table `DetectedProduct
+  (ac_id, pr_id, dp_comment)`, `Spot.sp_slug` (unique). Voir `npm run migrate`.
