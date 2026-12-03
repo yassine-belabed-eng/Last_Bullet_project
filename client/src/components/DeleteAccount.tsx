@@ -5,7 +5,6 @@ import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
-import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/useAuth";
 import { errorMessage } from "../utils/messages";
@@ -13,9 +12,8 @@ import { useToast } from "./useToast";
 
 /** Bouton et modale de suppression définitive du compte. */
 export default function DeleteAccount() {
-  const { deleteAccount, sessionExpired } = useAuth();
+  const { deleteAccount } = useAuth();
   const { notify } = useToast();
-  const navigate = useNavigate();
   const [show, setShow] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -37,9 +35,6 @@ export default function DeleteAccount() {
     setSending(true);
     try {
       await deleteAccount(password);
-      // Navigation puis session vidée dans le même rendu
-      navigate("/", { replace: true });
-      sessionExpired();
       notify("Votre compte et vos sessions ont été supprimés.", "info");
     } catch (err) {
       setError(

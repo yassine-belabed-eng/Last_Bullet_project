@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { SignupPayload, User } from "../api/types";
 import { AuthContext } from "./useAuth";
@@ -42,20 +43,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
+  const navigate = useNavigate();
+
+  /**
+   * Fin de session volontaire : retour à l'accueil et session vidée dans
+   * la même transition (React Router 7 navigue dans une transition ; une
+   * mise à jour synchrone de la session serait rendue avant et
+   * ProtectedRoute redirigerait vers /connexion).
+   */
+  const leave = useCallback(() => {
+    startTransition(() => {
+      navigate("/", { replace: true });
+      setUser(null);
+    });
+  }, [navigate]);
+
   const logout = useCallback(async () => {
     try {
       await api.logout();
     } finally {
-      setUser(null);
+      leave();
     }
-  }, []);
+  }, [leave]);
 
-  const deleteAccount = useCallback(async (password: string) => {
-    // La session locale est vidée par l'appelant (sessionExpired), après
-    // avoir quitté la page protégée : sinon ProtectedRoute redirigerait
-    // vers /connexion avant la navigation vers l'accueil.
-    await api.deleteAccount(password);
-  }, []);
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await api.deleteAccount(password);
+      leave();
+    },
+    [leave],
+  );
 
   const sessionExpired = useCallback(() => setUser(null), []);
 

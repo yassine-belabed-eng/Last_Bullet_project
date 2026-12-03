@@ -2,7 +2,7 @@ import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
 import NavDropdown from "react-bootstrap/NavDropdown";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useToast } from "./useToast";
 import logo from "../assets/surfclean-logo.webp";
@@ -11,13 +11,9 @@ import logo from "../assets/surfclean-logo.webp";
 export default function AppNavbar() {
   const { user, logout } = useAuth();
   const { notify } = useToast();
-  const navigate = useNavigate();
 
   async function handleLogout() {
-    // Quitte d'abord une éventuelle page protégée (sinon redirection
-    // vers /connexion?retour=…)
-    navigate("/");
-    await logout();
+    await logout(); // revient à l'accueil
     notify("Vous êtes déconnecté.", "info");
   }
 
