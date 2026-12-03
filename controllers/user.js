@@ -6,6 +6,9 @@ import { string, email, password, integer } from "../middleware/validate.js";
 
 const User = {};
 
+/** Hachage factice, comparé quand l'email est inconnu. */
+const DUMMY_HASH = "$2a$12$rS1H.4FOaHEgN7u1Y2JiROdQJ9KZuv6N8vuwshEx2GcxDIFToSt8y";
+
 /** Règles de validation de l'inscription (limites issues du schéma SQL). */
 export const signupSchema = {
   userFirstName: string({ max: 32 }),
@@ -77,14 +80,12 @@ User.login = async function (req, res) {
       "SELECT us_password FROM User WHERE us_email = ?",
       [userEmail]
     );
-    if (!sqlres || !sqlres[0] || !sqlres[0]["us_password"]) {
-      res.status(401).json({ code: "USER_NOT_FOUND" });
-      return;
-    }
-
-    const valid = await verifyPassword(userPassword, sqlres[0]["us_password"]);
-    if (!valid) {
-      res.status(401).json({ code: "INVALID_PASSWORD" });
+    // Même réponse (et même temps de calcul bcrypt) que le compte existe
+    // ou non : on ne révèle pas quels emails sont inscrits.
+    const storedHash = sqlres && sqlres[0] && sqlres[0]["us_password"];
+    const valid = await verifyPassword(userPassword, storedHash || DUMMY_HASH);
+    if (!storedHash || !valid) {
+      res.status(401).json({ code: "INVALID_CREDENTIALS" });
       return;
     }
 
