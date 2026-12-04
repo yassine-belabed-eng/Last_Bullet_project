@@ -7,6 +7,7 @@ import type { Messages } from "../i18n/types";
 /** Valeurs brutes du formulaire d'activité. */
 export interface ActivityFormValues {
   date: string;
+  endDate: string;
   timeBegin: string;
   timeEnd: string;
   spotName: string;
@@ -24,9 +25,7 @@ export const COUNT_FIELDS = ["nbBathers", "nbFishingBoat", "nbPleasureBoat", "nb
 
 export const OTHER_PRODUCT = "Autre";
 
-export type ActivityErrors = Partial<
-  Record<keyof ActivityFormValues | "dateBegin" | "dateEnd", string>
->;
+export type ActivityErrors = Partial<Record<keyof ActivityFormValues | "dateBegin" | "dateEnd", string>>;
 
 /**
  * Valide le formulaire côté client (mêmes règles que le serveur) et
@@ -40,13 +39,16 @@ export function validateActivity(
   const errors: ActivityErrors = {};
 
   const dateBegin = toDate12(v.date, v.timeBegin);
-  const dateEnd = toDate12(v.date, v.timeEnd);
+  const endDate = v.endDate || v.date;
+  const dateEnd = toDate12(endDate, v.timeEnd);
   if (!v.date) errors.date = messages.dateRequired;
   if (!v.timeBegin) errors.timeBegin = messages.timeBeginRequired;
   if (!v.timeEnd) errors.timeEnd = messages.timeEndRequired;
   // Le serveur refuse aussi les dates futures (heure de Tunis, tolérance de 10 min)
   const limit = nowDate12(now);
-  if (v.date && v.date.replace(/-/g, "") > limit.slice(0, 8)) {
+  if (endDate && endDate < v.date) {
+    errors.endDate = messages.endDateBeforeBegin;
+  } else if (v.date && v.date.replace(/-/g, "") > limit.slice(0, 8)) {
     errors.date = messages.dateFuture;
   } else if (dateBegin && dateBegin > limit) {
     errors.timeBegin = messages.dateFuture;

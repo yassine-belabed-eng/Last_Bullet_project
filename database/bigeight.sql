@@ -8,7 +8,8 @@ CREATE TABLE `User` (
   `us_email` varchar(128) PRIMARY KEY NOT NULL,
   `us_firstname` varchar(32) NOT NULL,
   `us_lastname` varchar(32) NOT NULL,
-  `us_password` varchar(64) NOT NULL
+  `us_password` varchar(64) NOT NULL,
+  `us_role` ENUM('user', 'admin') NOT NULL DEFAULT 'user'
 );
 CREATE TABLE `Spot` (
   `sp_id` int(11) PRIMARY KEY NOT NULL AUTO_INCREMENT,
@@ -47,6 +48,25 @@ CREATE TABLE `DetectedProduct` (
   -- modération : un commentaire n'est affiché publiquement qu'une fois « publie »
   `dp_comment_status` ENUM('en_attente', 'publie', 'rejete') NOT NULL DEFAULT 'en_attente',
   PRIMARY KEY (`ac_id`, `pr_id`)
+);
+CREATE TABLE `UserAchievement` (
+  `us_email` varchar(128) NOT NULL,
+  `ua_key` varchar(48) NOT NULL,
+  `ua_progress` int(11) NOT NULL DEFAULT 0,
+  `ua_target` int(11) NOT NULL,
+  `ua_unlocked_at` datetime DEFAULT NULL,
+  `ua_updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`us_email`, `ua_key`),
+  FOREIGN KEY (`us_email`) REFERENCES `User` (`us_email`) ON DELETE CASCADE
+);
+CREATE TABLE `AdminAudit` (
+  `aa_id` bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `aa_admin_email` varchar(128) NOT NULL,
+  `aa_action` varchar(48) NOT NULL,
+  `aa_target` varchar(255) NOT NULL,
+  `aa_details` varchar(255) NOT NULL,
+  `aa_created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX `aa_created_at` (`aa_created_at`)
 );
 ALTER TABLE `Activity`
 ADD FOREIGN KEY (`us_email`) REFERENCES `User` (`us_email`);

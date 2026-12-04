@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import { migratePasswords } from "../database/migrate_passwords.js";
 import { hashPassword } from "../utils/password.js";
+import { migrate } from "../database/migrate.js";
 
 test("la migration hache seulement les mots de passe en clair", async () => {
   const alreadyHashed = await hashPassword("deja");
@@ -27,4 +28,34 @@ test("la migration hache seulement les mots de passe en clair", async () => {
   assert.equal(emailAddr, "a@b.fr");
   assert.equal(old, "1234");
   assert.ok(await bcrypt.compare("1234", hash));
+});
+
+test("la migration de rôles et de contributions est additive et idempotente", async () => {
+  const sql = [];
+  const fake = {
+    async query(statement, values = []) {
+      sql.push({ statement, values });
+      if (statement.includes("information_schema.COLUMNS")) {
+        const missingRole = values[0] === "User" && values[1] === "us_role";
+        const legacyAge = values[0] === "User" && values[1] === "us_age";
+        return [{ n: missingRole || legacyAge ? 0 : 1 }];
+      }
+      if (statement.includes("information_schema.TABLES")) {
+        return [{ n: values[0] === "UserAchievement" || values[0] === "AdminAudit" ? 0 : 1 }];
+      }
+      if (statement.includes("information_schema.STATISTICS")) return [{ n: 1 }];
+      if (statement.startsWith("SELECT pr_id, pr_category")) {
+        return [{ pr_id: 1, pr_category: "detecte" }];
+      }
+      if (statement.startsWith("SELECT sp_id, sp_name, sp_slug")) return [];
+      return { affectedRows: 1 };
+    },
+  };
+
+  const log = await migrate(fake);
+  assert.ok(log.some((entry) => entry.includes("User.us_role")));
+  assert.ok(sql.some(({ statement }) => statement.includes("ENUM('user', 'admin') NOT NULL DEFAULT 'user'")));
+  assert.ok(sql.some(({ statement }) => statement.includes("CREATE TABLE UserAchievement") && statement.includes("ON DELETE CASCADE")));
+  assert.ok(sql.some(({ statement }) => statement.includes("CREATE TABLE AdminAudit")));
+  assert.equal(sql.some(({ statement }) => /^\s*(DROP|DELETE\s+FROM|TRUNCATE)\b/i.test(statement)), false);
 });

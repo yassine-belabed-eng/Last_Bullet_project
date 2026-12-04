@@ -18,6 +18,7 @@ import SpotInput from "./SpotInput";
 
 const emptyValues = (): ActivityFormValues => ({
   date: todayIso(),
+  endDate: todayIso(),
   timeBegin: "",
   timeEnd: "",
   spotName: "",
@@ -129,7 +130,15 @@ export default function ActivityForm({
               max={todayIso()}
               required
               isInvalid={Boolean(errors.date)}
-              onChange={(e) => set("date", e.target.value)}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setValues((current) => ({
+                  ...current,
+                  date: nextDate,
+                  endDate: current.endDate === current.date ? nextDate : current.endDate,
+                }));
+                setErrors((current) => ({ ...current, date: undefined, endDate: undefined }));
+              }}
             />
             <Form.Control.Feedback type="invalid">{errors.date}</Form.Control.Feedback>
           </Form.Group>
@@ -143,6 +152,19 @@ export default function ActivityForm({
               onChange={(e) => set("timeBegin", e.target.value)}
             />
             <Form.Control.Feedback type="invalid">{errors.timeBegin}</Form.Control.Feedback>
+          </Form.Group>
+          <Form.Group as={Col} xs={12} sm={4} className="mb-3" controlId="endDate">
+            <Form.Label>{t.activityForm.endDate}</Form.Label>
+            <Form.Control
+              type="date"
+              value={values.endDate || values.date}
+              min={values.date}
+              max={todayIso()}
+              required
+              isInvalid={Boolean(errors.endDate)}
+              onChange={(e) => set("endDate", e.target.value)}
+            />
+            <Form.Control.Feedback type="invalid">{errors.endDate}</Form.Control.Feedback>
           </Form.Group>
           <Form.Group as={Col} xs={6} sm={4} className="mb-3" controlId="timeEnd">
             <Form.Label>{t.activityForm.timeEnd}</Form.Label>

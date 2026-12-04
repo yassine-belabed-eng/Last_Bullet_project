@@ -3,6 +3,7 @@ import { slugify } from "../utils/slug.js";
 import { CATEGORY_USED, CATEGORY_DETECTED, OTHER_PRODUCT } from "../utils/products.js";
 import { string, integer, date12, arrayOf } from "../middleware/validate.js";
 import { nowDate12 } from "../utils/time.js";
+import { refreshAchievementProgress } from "../utils/achievements.js";
 
 const count = () => integer({ min: 0, max: 100000 });
 
@@ -83,15 +84,15 @@ async function findOrCreateSpot(query, spotName, spotAdress) {
   if (!slug) {
     throw new InvalidActivityError("spotName", "doit contenir au moins une lettre ou un chiffre");
   }
-  const spots = await query("SELECT sp_id FROM Spot WHERE sp_slug = ?", [slug]);
-  if (spots[0]) {
-    return spots[0].sp_id;
-  }
-  const inserted = await query("INSERT INTO Spot (sp_name, sp_address, sp_slug) VALUES (?, ?, ?)", [
-    spotName,
-    spotAdress,
-    slug,
-  ]);
+  const existing = await query("SELECT sp_id FROM Spot WHERE sp_slug = ?", [slug]);
+  if (existing[0]) return existing[0].sp_id;
+  // The unique slug index arbitrates simultaneous submissions. LAST_INSERT_ID
+  // returns the existing id on collision without replacing its canonical name/address.
+  const inserted = await query(
+    `INSERT INTO Spot (sp_name, sp_address, sp_slug) VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE sp_id = LAST_INSERT_ID(sp_id)`,
+    [spotName, spotAdress, slug],
+  );
   return inserted.insertId;
 }
 
@@ -184,6 +185,52 @@ const Activity = {};
 /** Taille de page par défaut et maximale de GET /activities/mine. */
 export const PAGE_SIZE = { default: 10, max: 50 };
 
+function mineFilters(query) {
+  const errors = [];
+  const values = {};
+  for (const field of ["from", "to"]) {
+    const raw = query[field];
+    if (raw === undefined || raw === "") continue;
+    if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      errors.push({ field, message: "format attendu : AAAA-MM-JJ" });
+      continue;
+    }
+    const [y, m, d] = raw.split("-").map(Number);
+    const date = new Date(Date.UTC(y, m - 1, d));
+    if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {
+      errors.push({ field, message: "date invalide" });
+      continue;
+    }
+    values[field] = raw.replace(/-/g, "");
+  }
+  if (query.spotId !== undefined && query.spotId !== "") {
+    const id = Number(query.spotId);
+    if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
+      errors.push({ field: "spotId", message: "identifiant invalide" });
+    } else {
+      values.spotId = id;
+    }
+  }
+  if (!errors.length && values.from && values.to && values.from > values.to) {
+    errors.push({ field: "to", message: "doit Ãªtre aprÃ¨s la date de dÃ©but" });
+  }
+  const clauses = [];
+  const params = [];
+  if (values.spotId) {
+    clauses.push("a.sp_id = ?");
+    params.push(values.spotId);
+  }
+  if (values.from) {
+    clauses.push("a.ac_startDate >= ?");
+    params.push(`${values.from}0000`);
+  }
+  if (values.to) {
+    clauses.push("a.ac_startDate <= ?");
+    params.push(`${values.to}2359`);
+  }
+  return { errors, sql: clauses.map((clause) => ` AND ${clause}`).join(""), values: params };
+}
+
 /**
  * GET /api/v1/activities/mine?page=1&pageSize=10 : activités de
  * l'utilisateur connecté, les plus récentes d'abord.
@@ -194,15 +241,20 @@ Activity.listMine = async function (req, res) {
     PAGE_SIZE.max,
     Math.max(1, Number.parseInt(req.query.pageSize, 10) || PAGE_SIZE.default),
   );
+  const filter = mineFilters(req.query);
+  if (filter.errors.length) {
+    res.status(400).json({ code: "INVALID_FIELD", error: "Filtre invalide", fields: filter.errors });
+    return;
+  }
   try {
-    const [{ total }] = await db.query(
-      "SELECT COUNT(*) AS total FROM Activity WHERE us_email = ?",
-      [req.user.email],
-    );
+    const countSql = filter.sql
+      ? `SELECT COUNT(*) AS total FROM Activity a WHERE a.us_email = ?${filter.sql}`
+      : "SELECT COUNT(*) AS total FROM Activity WHERE us_email = ?";
+    const [{ total }] = await db.query(countSql, [req.user.email, ...filter.values]);
     const rows = await db.query(
       `SELECT ${ACTIVITY_COLUMNS} FROM Activity a JOIN Spot s ON s.sp_id = a.sp_id
-       WHERE a.us_email = ? ORDER BY a.ac_startDate DESC, a.ac_id DESC LIMIT ? OFFSET ?`,
-      [req.user.email, pageSize, (page - 1) * pageSize],
+       WHERE a.us_email = ?${filter.sql} ORDER BY a.ac_startDate DESC, a.ac_id DESC LIMIT ? OFFSET ?`,
+      [req.user.email, ...filter.values, pageSize, (page - 1) * pageSize],
     );
     res.status(200).json({
       activities: await withProducts(rows),
@@ -279,6 +331,7 @@ Activity.update = async function (req, res) {
       await query("DELETE FROM UsedProduct WHERE ac_id = ?", [id]);
       await query("DELETE FROM DetectedProduct WHERE ac_id = ?", [id]);
       await linkProducts(query, id, usedIds, detectedIds, v.detectedOther);
+      await refreshAchievementProgress(query, email);
       return true;
     });
     if (!found) return sendNotFound(res);
@@ -304,6 +357,7 @@ Activity.remove = async function (req, res) {
       await query("DELETE FROM DetectedProduct WHERE ac_id = ?", [id]);
       await query("DELETE FROM UsedProduct WHERE ac_id = ?", [id]);
       await query("DELETE FROM Activity WHERE ac_id = ? AND us_email = ?", [id, req.user.email]);
+      await refreshAchievementProgress(query, req.user.email);
       return true;
     });
     if (!found) return sendNotFound(res);
@@ -366,6 +420,7 @@ Activity.add = async function (req, res) {
       );
       const activityId = activity.insertId;
       await linkProducts(query, activityId, usedIds, detectedIds, detectedOther);
+      await refreshAchievementProgress(query, userEmail);
       return activityId;
     });
 

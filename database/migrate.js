@@ -140,6 +140,44 @@ export async function migrate(database = db) {
     log.push("DetectedProduct.dp_comment_status ajoutée (commentaires existants en attente)");
   }
 
+  // Additive account roles and supporting tables. Existing users retain the
+  // ordinary role; no existing activity or observation is rewritten.
+  if (!(await columnExists(database, "User", "us_role"))) {
+    await database.query(
+      "ALTER TABLE User ADD COLUMN us_role ENUM('user', 'admin') NOT NULL DEFAULT 'user'",
+    );
+    log.push("User.us_role added (existing accounts remain users)");
+  }
+  if (!(await tableExists(database, "UserAchievement"))) {
+    await database.query(
+      `CREATE TABLE UserAchievement (
+         us_email varchar(128) NOT NULL,
+         ua_key varchar(48) NOT NULL,
+         ua_progress int(11) NOT NULL DEFAULT 0,
+         ua_target int(11) NOT NULL,
+         ua_unlocked_at datetime DEFAULT NULL,
+         ua_updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+         PRIMARY KEY (us_email, ua_key),
+         FOREIGN KEY (us_email) REFERENCES User (us_email) ON DELETE CASCADE
+       )`,
+    );
+    log.push("UserAchievement table created");
+  }
+  if (!(await tableExists(database, "AdminAudit"))) {
+    await database.query(
+      `CREATE TABLE AdminAudit (
+         aa_id bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
+         aa_admin_email varchar(128) NOT NULL,
+         aa_action varchar(48) NOT NULL,
+         aa_target varchar(255) NOT NULL,
+         aa_details varchar(255) NOT NULL,
+         aa_created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+         INDEX aa_created_at (aa_created_at)
+       )`,
+    );
+    log.push("AdminAudit table created");
+  }
+
   return log;
 }
 

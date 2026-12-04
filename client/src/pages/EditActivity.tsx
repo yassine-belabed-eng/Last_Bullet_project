@@ -1,4 +1,3 @@
-import Alert from "react-bootstrap/Alert";
 import Card from "react-bootstrap/Card";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
@@ -24,7 +23,7 @@ export default function EditActivity() {
   const navigate = useNavigate();
   // Le serveur renvoie 404 si l'activité appartient à un autre utilisateur
   const { data, error, retry } = useApi(() => api.myActivity(id), [id]);
-  const initialValues = data ? activityToFormValues(data.activity) : null;
+  const initialValues = data ? activityToFormValues(data.activity) : undefined;
 
   const back = (
     <p className="mb-3">
@@ -40,8 +39,6 @@ export default function EditActivity() {
         <ErrorState message={error} onRetry={retry} />
       ) : !data ? (
         <LoadingState />
-      ) : !initialValues ? (
-        <Alert variant="warning">{t.editActivity.multiDay}</Alert>
       ) : (
         <Card className="shadow-sm">
           <Card.Body className="p-3 p-md-4">

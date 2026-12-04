@@ -3,15 +3,14 @@ import { fromDate12 } from "./dates";
 import type { ActivityFormValues } from "./validateActivity";
 
 /**
- * Activité de l'API -> valeurs du formulaire. Renvoie null si la session
- * s'étend sur plusieurs jours (le formulaire n'a qu'une date).
+ * Activité de l'API -> valeurs du formulaire, y compris les sessions de nuit.
  */
-export function activityToFormValues(a: MyActivity): ActivityFormValues | null {
+export function activityToFormValues(a: MyActivity): ActivityFormValues {
   const begin = fromDate12(a.dateBegin);
   const end = fromDate12(a.dateEnd);
-  if (!begin.date || begin.date !== end.date) return null;
   return {
     date: begin.date,
+    endDate: end.date,
     timeBegin: begin.time,
     timeEnd: end.time,
     spotName: a.spot.name,

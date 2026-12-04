@@ -33,7 +33,7 @@ function userTable(users = {}) {
       },
     ],
     [
-      /SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = \?/,
+      /SELECT us_password, us_firstname, us_lastname, us_role FROM User WHERE us_email = \?/,
       ([email]) =>
         email in users
           ? [
@@ -41,6 +41,7 @@ function userTable(users = {}) {
                 us_password: users[email].password,
                 us_firstname: users[email].firstname,
                 us_lastname: users[email].lastname,
+                us_role: users[email].role ?? "user",
               },
             ]
           : [],
@@ -58,7 +59,7 @@ describe("inscription (POST /api/v1/auth/signup)", () => {
     assert.equal(res.status, 200);
     assert.ok(sessionFromResponse(res), "cookie de session posé");
     assert.deepEqual(res.body, {
-      user: { email: "camille@example.fr", firstName: "Camille", lastName: "Martin" },
+      user: { email: "camille@example.fr", firstName: "Camille", lastName: "Martin", role: "user" },
     });
     const stored = users["camille@example.fr"];
     assert.ok(stored, "l'utilisateur est inséré");
@@ -233,7 +234,7 @@ describe("injection SQL", () => {
     assert.equal(state.calls.length, 1);
     assert.equal(
       state.calls[0].sql,
-      "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?",
+      "SELECT us_password, us_firstname, us_lastname, us_role FROM User WHERE us_email = ?",
     );
     assert.deepEqual(state.calls[0].values, [malicious]);
     assert.ok(!allSql(state).includes("OR'1'"), "entrée absente du SQL");

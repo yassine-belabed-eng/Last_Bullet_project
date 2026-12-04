@@ -8,6 +8,7 @@ export interface AuthState {
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
   signup: (payload: SignupPayload) => Promise<User>;
+  updateProfile: (firstName: string, lastName: string) => Promise<User>;
   /** Ferme la session et revient à l'accueil. */
   logout: () => Promise<void>;
   /** Supprime le compte (mot de passe requis) et revient à l'accueil. */

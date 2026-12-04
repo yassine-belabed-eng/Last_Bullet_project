@@ -6,6 +6,12 @@ import { useAuth } from "../auth/useAuth";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import hero from "../assets/surfclean-hero.webp";
+import stepExploreImg from "../assets/brandak/brandak-scr-onb-explore-chl4UMzBx3zw.png";
+import stepTuneImg from "../assets/brandak/brandak-scr-onb-tune-chl4UMzBx3zw.png";
+import stepDataImg from "../assets/brandak/brandak-art-spot-data-chl4UMzBx3zw.png";
+import communityImg from "../assets/brandak/brandak-art-spot-people-chl4UMzBx3zw.png";
+
+const STEP_IMAGES = [stepExploreImg, stepTuneImg, stepDataImg];
 
 export default function Home() {
   const { user } = useAuth();
@@ -55,9 +61,19 @@ export default function Home() {
             <Col key={s.title}>
               <Card className="h-100 border-0 shadow-sm">
                 <Card.Body>
-                  <span className="sc-step" aria-hidden="true">
-                    {i + 1}
-                  </span>
+                  <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+                    <span className="sc-step" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <img
+                      src={STEP_IMAGES[i]}
+                      alt=""
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      className="sc-step-img"
+                    />
+                  </div>
                   <Card.Title as="h3" className="h5 mt-2">
                     {s.title}
                   </Card.Title>
@@ -70,12 +86,24 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="tunisia-initiative" className="sc-surfrider rounded-4 p-4 mb-5">
-        <h2 id="tunisia-initiative" className="h3">
-          {t.home.aboutTitle}
-        </h2>
-        <p>{t.home.aboutP1}</p>
-        <p>{t.home.aboutP2}</p>
-        <p className="small text-body-secondary mb-0">{t.home.aboutDisclaimer}</p>
+        <div className="d-flex flex-column flex-md-row align-items-md-center gap-4">
+          <div className="flex-grow-1">
+            <h2 id="tunisia-initiative" className="h3">
+              {t.home.aboutTitle}
+            </h2>
+            <p>{t.home.aboutP1}</p>
+            <p>{t.home.aboutP2}</p>
+            <p className="small text-body-secondary mb-0">{t.home.aboutDisclaimer}</p>
+          </div>
+          <img
+            src={communityImg}
+            alt=""
+            width={120}
+            height={120}
+            loading="lazy"
+            className="sc-community-img shadow-sm flex-shrink-0 align-self-center"
+          />
+        </div>
       </section>
 
       <section aria-labelledby="team-last-bullet">

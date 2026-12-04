@@ -3,7 +3,10 @@ import express from "express";
 import authRouter from "./auth.router.js";
 import activitiesRouter from "./activities.router.js";
 import { status, health, siteInfo, statsActivities } from "../controllers/api.js";
-import { listSpots } from "../controllers/spot.js";
+import { listSpots, spotDetail } from "../controllers/spot.js";
+import { personalDashboard } from "../controllers/dashboard.js";
+import adminRouter from "./admin.router.js";
+import auth from "../middleware/auth.middleware.js";
 import { listProducts } from "../controllers/product.js";
 import {
   attendanceBySpot,
@@ -22,6 +25,8 @@ apiRouter.get("/site-info", siteInfo);
 
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/activities", activitiesRouter);
+apiRouter.get("/dashboard", auth, personalDashboard);
+apiRouter.use("/admin", adminRouter);
 
 apiRouter.get("/stats/activities", statsActivities);
 apiRouter.get("/stats/products-by-spot", productsBySpot);
@@ -32,6 +37,7 @@ apiRouter.get("/stats/attendance-by-spot", attendanceBySpot);
 apiRouter.get("/stats/pollution-comments", pollutionComments);
 
 apiRouter.get("/spots", listSpots);
+apiRouter.get("/spots/:slug", spotDetail);
 apiRouter.get("/products", listProducts);
 
 export default apiRouter;

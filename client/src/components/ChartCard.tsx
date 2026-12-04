@@ -16,6 +16,7 @@ import { Bar } from "react-chartjs-2";
 import { useI18n } from "../i18n/useI18n";
 import ErrorState from "./ErrorState";
 import LoadingState from "./LoadingState";
+import emptyDataImg from "../assets/brandak/brandak-art-spot-data-chl4UMzBx3zw.png";
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -148,7 +149,17 @@ export default function ChartCard({
         {loading && <LoadingState />}
         {error && <ErrorState message={error} onRetry={onRetry} />}
         {!loading && !error && empty && (
-          <p className="text-body-secondary mb-0">{emptyMessage ?? t.chart.empty}</p>
+          <div className="text-center py-3">
+            <img
+              src={emptyDataImg}
+              alt=""
+              width={80}
+              height={80}
+              loading="lazy"
+              className="sc-chart-empty-img mb-2"
+            />
+            <p className="text-body-secondary mb-0">{emptyMessage ?? t.chart.empty}</p>
+          </div>
         )}
         {!loading &&
           !error &&

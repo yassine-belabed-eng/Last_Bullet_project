@@ -133,8 +133,23 @@ main:focus {
 
 /* Accueil */
 .sc-hero {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, var(--sc-sand) 0%, #ffffff 100%);
   border: 1px solid var(--sc-sand-dark);
+}
+.sc-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/brandak/brandak-art-pattern-chl4UMzBx3zw.png") repeat;
+  background-size: 260px 260px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+.sc-hero > * {
+  position: relative;
+  z-index: 1;
 }
 .sc-hero-img {
   max-height: 320px;
@@ -159,6 +174,59 @@ main:focus {
   background: var(--sc-green);
   color: #ffffff;
   font-weight: 700;
+}
+.sc-step-img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+.sc-community-img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+}
+.sc-badge-card {
+  background: linear-gradient(135deg, var(--sc-sand) 0%, #ffffff 100%);
+  border: 1px solid var(--sc-sand-dark);
+}
+.sc-badge-img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.sc-empty-state {
+  border: 1px dashed var(--sc-sand-dark);
+  background: #fcfaf6;
+  border-radius: 0.75rem;
+}
+.sc-empty-img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+}
+.sc-chart-empty-img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+.sc-error-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+  flex-shrink: 0;
+}
+.sc-auth-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
 }
 .sc-partner {
   height: auto;

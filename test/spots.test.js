@@ -14,6 +14,8 @@ test("slugify : même slug pour les variantes d'un même nom", () => {
     assert.equal(slugify(v), "la-marsa", v);
   }
   assert.equal(slugify("Sidi Bou Saïd"), "sidi-bou-said");
+  assert.equal(slugify("المرسى"), "المرسى");
+  assert.equal(slugify("اَلْمَرْسَى"), slugify("المرسى"));
   assert.equal(slugify("!!!"), "");
 });
 
@@ -129,6 +131,13 @@ test("GET /api/v1/spots liste les spots", async () => {
   const res = await request(app).get("/api/v1/spots");
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, {
-    spots: [{ id: 1, name: "La Marsa", address: "Plage de La Marsa, Tunis", slug: "la-marsa" }],
+    spots: [{
+      id: 1,
+      name: "La Marsa",
+      address: "Plage de La Marsa, Tunis",
+      slug: "la-marsa",
+      sessions: 0,
+      lastActivity: null,
+    }],
   });
 });

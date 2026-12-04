@@ -18,6 +18,21 @@ export function useFakeDb(handlers = []) {
         return handler(values);
       }
     }
+    // New additive contribution tables have zeroed state in legacy fixtures;
+    // focused expansion tests below provide explicit values where progress matters.
+    if (/SELECT COUNT\(\*\) AS total FROM Activity WHERE us_email = \?/.test(sql)) {
+      return [{ total: 0 }];
+    }
+    if (/SELECT COUNT\(DISTINCT sp_id\) AS total FROM Activity WHERE us_email = \?/.test(sql)) {
+      return [{ total: 0 }];
+    }
+    if (/SELECT COUNT\(DISTINCT LEFT\(ac_startDate, 8\)\) AS total FROM Activity WHERE us_email = \?/.test(sql)) {
+      return [{ total: 0 }];
+    }
+    if (/SELECT COUNT\(DISTINCT dp\.pr_id\) AS total FROM DetectedProduct/.test(sql)) {
+      return [{ total: 0 }];
+    }
+    if (/^INSERT INTO UserAchievement/.test(sql)) return { affectedRows: 1 };
     throw new Error(`Requête non prévue par le test : ${sql}`);
   };
 

@@ -15,6 +15,7 @@ export function fakeAuth(overrides: Partial<AuthState> = {}): AuthState {
     loading: false,
     login: vi.fn(),
     signup: vi.fn(),
+    updateProfile: vi.fn(),
     logout: vi.fn(),
     deleteAccount: vi.fn(),
     sessionExpired: vi.fn(),

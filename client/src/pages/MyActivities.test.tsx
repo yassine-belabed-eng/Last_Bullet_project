@@ -65,6 +65,7 @@ describe("Mes activités", () => {
       within(row).getByRole("link", { name: "Modifier la session du 01/06/2023 à La Marsa" }),
     ).toHaveAttribute("href", "/mes-activites/7");
     expect(screen.getByText("Page 1 sur 1 (1 session(s))")).toBeInTheDocument();
+    expect(screen.getByText("Badge « Premier pas côtier » débloqué")).toBeInTheDocument();
   });
 
   test("liste vide : message et lien vers une nouvelle session", async () => {
@@ -74,6 +75,10 @@ describe("Mes activités", () => {
       await screen.findByText("Vous n'avez encore enregistré aucune session."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Nouvelle session" })).toHaveAttribute(
+      "href",
+      "/activite",
+    );
+    expect(screen.getByRole("link", { name: "Enregistrer ma première session" })).toHaveAttribute(
       "href",
       "/activite",
     );

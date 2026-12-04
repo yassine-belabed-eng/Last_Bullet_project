@@ -39,6 +39,9 @@ export default function AppNavbar() {
             <Nav.Link as={NavLink} to="/statistiques">
               {t.nav.stats}
             </Nav.Link>
+            <Nav.Link as={NavLink} to="/plages">
+              {t.nav.beaches}
+            </Nav.Link>
           </Nav>
           <Nav className="align-items-md-center gap-md-2">
             <Button
@@ -60,6 +63,9 @@ export default function AppNavbar() {
                 <NavDropdown.Item as={Link} to="/mes-activites">
                   {t.nav.myActivities}
                 </NavDropdown.Item>
+                <NavDropdown.Item as={Link} to="/tableau-de-bord">
+                  {t.nav.dashboard}
+                </NavDropdown.Item>
                 <NavDropdown.Item as={Link} to="/compte">
                   {t.nav.account}
                 </NavDropdown.Item>
@@ -77,6 +83,11 @@ export default function AppNavbar() {
                   {t.nav.signup}
                 </Nav.Link>
               </>
+            )}
+            {user?.role === "admin" && (
+              <Nav.Link as={NavLink} to="/admin">
+                {t.nav.admin}
+              </Nav.Link>
             )}
           </Nav>
         </Navbar.Collapse>

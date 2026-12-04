@@ -167,7 +167,7 @@ describe("mes activités : modification et suppression", () => {
     const sqls = state.calls.map((c) => c.sql.split(" ").slice(0, 3).join(" "));
     assert.ok(sqls.includes("DELETE FROM UsedProduct"));
     assert.ok(sqls.includes("DELETE FROM DetectedProduct"));
-    const inserts = state.calls.filter((c) => c.sql.startsWith("INSERT INTO"));
+    const inserts = state.calls.filter((c) => /^INSERT INTO (UsedProduct|DetectedProduct)/.test(c.sql));
     assert.deepEqual(
       inserts.map((c) => c.values),
       [

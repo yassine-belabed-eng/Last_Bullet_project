@@ -4,6 +4,7 @@ import { useLegalInfo } from "../hooks/useLegalInfo";
 import ReviewNotice from "../components/ReviewNotice";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
+import secureImg from "../assets/brandak/brandak-art-spot-secure-chl4UMzBx3zw.png";
 
 export default function Privacy() {
   const { t } = useI18n();
@@ -11,7 +12,10 @@ export default function Privacy() {
   const { legal, missing } = useLegalInfo();
   return (
     <article className="sc-prose">
-      <h1>{t.privacy.title}</h1>
+      <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
+        <h1 className="mb-0">{t.privacy.title}</h1>
+        <img src={secureImg} alt="" width={64} height={64} className="sc-auth-img" />
+      </div>
       <ReviewNotice missingInfo={missing} />
 
       <h2>{t.privacy.controllerTitle}</h2>

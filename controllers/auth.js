@@ -39,6 +39,27 @@ export const loginSchema = {
   userPassword: password({ min: 1 }),
 };
 
+export const profileSchema = {
+  firstName: string({ max: 32 }),
+  lastName: string({ max: 32 }),
+};
+
+export const changePasswordSchema = {
+  currentPassword: password({ min: 1 }),
+  newPassword: password({ min: 8 }),
+  confirmPassword: password({ min: 1 }),
+};
+
+export function changePasswordCheck(values) {
+  if (values.newPassword !== values.confirmPassword) {
+    return [{ field: "confirmPassword", message: "les mots de passe ne correspondent pas" }];
+  }
+  if (values.currentPassword === values.newPassword) {
+    return [{ field: "newPassword", message: "doit diffÃ©rer du mot de passe actuel" }];
+  }
+  return [];
+}
+
 User.signup = async function (req, res) {
   const { userFirstName, userLastName, userEmail, userPassword } = req.validated;
 
@@ -71,7 +92,7 @@ User.login = async function (req, res) {
 
   try {
     const sqlres = await db.query(
-      "SELECT us_password, us_firstname, us_lastname FROM User WHERE us_email = ?",
+      "SELECT us_password, us_firstname, us_lastname, us_role FROM User WHERE us_email = ?",
       [userEmail],
     );
     // Même réponse (et même temps de calcul bcrypt) que le compte existe
@@ -94,9 +115,10 @@ User.login = async function (req, res) {
 /** GET /api/v1/auth/me : utilisateur de la session, ou 401. */
 User.me = async function (req, res) {
   try {
-    const rows = await db.query("SELECT us_firstname, us_lastname FROM User WHERE us_email = ?", [
-      req.user.email,
-    ]);
+    const rows = await db.query(
+      "SELECT us_firstname, us_lastname, us_role FROM User WHERE us_email = ?",
+      [req.user.email],
+    );
     if (!rows[0]) {
       // Compte supprimé depuis l'ouverture de la session
       clearSessionCookie(res);
@@ -106,6 +128,56 @@ User.me = async function (req, res) {
     res.status(200).json({ user: publicUser(req.user.email, rows[0]) });
   } catch (err) {
     console.error("Erreur auth/me :", err.code || err.message);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+};
+
+/** Update only the editable profile fields of the authenticated account. */
+User.updateMe = async function (req, res) {
+  try {
+    await db.query(
+      "UPDATE User SET us_firstname = ?, us_lastname = ? WHERE us_email = ?",
+      [req.validated.firstName, req.validated.lastName, req.user.email],
+    );
+    const rows = await db.query("SELECT us_role FROM User WHERE us_email = ?", [req.user.email]);
+    if (!rows[0]) {
+      clearSessionCookie(res);
+      res.status(401).json({ code: "UNAUTHORIZED_CONNECTION" });
+      return;
+    }
+    res.status(200).json({
+      user: publicUser(req.user.email, {
+        us_firstname: req.validated.firstName,
+        us_lastname: req.validated.lastName,
+        us_role: rows[0].us_role,
+      }),
+    });
+  } catch (err) {
+    console.error("Erreur modification profil :", err.code || err.message);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+};
+
+/** Verify the current secret and atomically replace its hash. */
+User.changePassword = async function (req, res) {
+  try {
+    const rows = await db.query("SELECT us_password FROM User WHERE us_email = ?", [req.user.email]);
+    if (!rows[0] || !(await verifyPassword(req.validated.currentPassword, rows[0].us_password))) {
+      res.status(401).json({ code: "INVALID_CREDENTIALS" });
+      return;
+    }
+    const hash = await hashPassword(req.validated.newPassword);
+    const result = await db.query(
+      "UPDATE User SET us_password = ? WHERE us_email = ? AND us_password = ?",
+      [hash, req.user.email, rows[0].us_password],
+    );
+    if (result.affectedRows !== 1) {
+      res.status(401).json({ code: "INVALID_CREDENTIALS" });
+      return;
+    }
+    res.status(200).json({ ok: true });
+  } catch (err) {
+    console.error("Erreur changement mot de passe :", err.code || err.message);
     res.status(500).json({ error: "Erreur serveur" });
   }
 };
@@ -166,6 +238,7 @@ function publicUser(email, row) {
     email,
     firstName: row.us_firstname,
     lastName: row.us_lastname,
+    role: row.us_role === "admin" ? "admin" : "user",
   };
 }
 

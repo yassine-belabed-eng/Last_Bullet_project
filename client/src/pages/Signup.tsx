@@ -15,6 +15,7 @@ import { useI18n } from "../i18n/useI18n";
 import { errorMessage, fieldErrors } from "../utils/messages";
 import { validateSignup } from "../utils/validateSignup";
 import type { SignupErrors, SignupFields } from "../utils/validateSignup";
+import secureImg from "../assets/brandak/brandak-art-spot-secure-chl4UMzBx3zw.png";
 
 type Fields = SignupFields;
 type Errors = SignupErrors;
@@ -90,7 +91,10 @@ export default function Signup() {
   return (
     <Card className="sc-form-card sc-form-card-wide mx-auto shadow-sm">
       <Card.Body className="p-4">
-        <h1 className="h3 mb-4">{t.signup.title}</h1>
+        <div className="d-flex align-items-center justify-content-between gap-3 mb-4">
+          <h1 className="h3 mb-0">{t.signup.title}</h1>
+          <img src={secureImg} alt="" width={64} height={64} className="sc-auth-img" />
+        </div>
         {error && (
           <Alert variant="danger" role="alert">
             {error}

@@ -3,6 +3,7 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  role?: "user" | "admin";
 }
 
 export type ProductCategory = "utilise" | "detecte";
@@ -18,6 +19,74 @@ export interface Spot {
   name: string;
   address: string;
   slug: string | null;
+  sessions?: number;
+  lastActivity?: string | null;
+}
+
+export interface DashboardData {
+  summary: { sessions: number; beaches: number; observations: number };
+  mostVisited: { id: number; name: string; slug: string | null; visits: number } | null;
+  recent: Array<{ id: number; spot: string; dateBegin: string; dateEnd: string; bathers: number }>;
+  history: Array<{ month: string; sessions: number }>;
+  achievements: Array<{ key: string; progress: number; target: number; unlocked: boolean }>;
+}
+
+export interface SpotDetails {
+  spot: Spot;
+  summary: {
+    sessions: number;
+    contributors: number;
+    bathers: number;
+    fishingBoats: number;
+    pleasureBoats: number;
+    sailBoats: number;
+    lastActivity: string | null;
+  };
+  pollution: Array<{ name: string; observations: number }>;
+  history: Array<{ month: string; sessions: number }>;
+}
+
+export interface ActivityFilters {
+  from?: string;
+  to?: string;
+  spotId?: number;
+}
+
+export interface AdminOverview {
+  users: number;
+  sessions: number;
+  beaches: number;
+  pendingComments: number;
+  spotsWithoutSlug: number;
+}
+
+export interface AdminUser {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: "user" | "admin";
+  sessions: number;
+}
+
+export interface AdminActivity {
+  id: number;
+  spot: string;
+  dateBegin: string;
+  dateEnd: string;
+  bathers: number | null;
+  fishingBoats: number | null;
+  pleasureBoats: number | null;
+  sailBoats: number | null;
+  contributor: string;
+}
+
+export interface AdminComment {
+  activityId: number;
+  productId: number;
+  pollution: string;
+  comment: string;
+  spot: string;
+  date: string;
 }
 
 export interface SignupPayload {

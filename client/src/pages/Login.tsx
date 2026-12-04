@@ -12,6 +12,7 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
 import { safeReturnPath } from "../utils/returnPath";
+import secureImg from "../assets/brandak/brandak-art-spot-secure-chl4UMzBx3zw.png";
 
 export default function Login() {
   const { t } = useI18n();
@@ -50,7 +51,10 @@ export default function Login() {
   return (
     <Card className="sc-form-card mx-auto shadow-sm">
       <Card.Body className="p-4">
-        <h1 className="h3 mb-4">{t.login.title}</h1>
+        <div className="d-flex align-items-center justify-content-between gap-3 mb-4">
+          <h1 className="h3 mb-0">{t.login.title}</h1>
+          <img src={secureImg} alt="" width={64} height={64} className="sc-auth-img" />
+        </div>
         {error && (
           <Alert variant="danger" role="alert">
             {error}

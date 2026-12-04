@@ -43,6 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
+  const updateProfile = useCallback(async (firstName: string, lastName: string) => {
+    const { user } = await api.updateProfile(firstName, lastName);
+    setUser(user);
+    return user;
+  }, []);
+
   const navigate = useNavigate();
 
   /**
@@ -77,8 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sessionExpired = useCallback(() => setUser(null), []);
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout, deleteAccount, sessionExpired }),
-    [user, loading, login, signup, logout, deleteAccount, sessionExpired],
+    () => ({ user, loading, login, signup, updateProfile, logout, deleteAccount, sessionExpired }),
+    [user, loading, login, signup, updateProfile, logout, deleteAccount, sessionExpired],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

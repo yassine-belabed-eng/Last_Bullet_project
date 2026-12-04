@@ -9,14 +9,14 @@ import { sessionCookie, sessionFromResponse } from "./helpers.js";
 describe("session (GET /api/v1/auth/me, POST /api/v1/auth/logout)", () => {
   test("me : utilisateur de la session", async () => {
     useFakeDb([
-      [/FROM User WHERE us_email = \?/, () => [{ us_firstname: "Camille", us_lastname: "Martin" }]],
+      [/FROM User WHERE us_email = \?/, () => [{ us_firstname: "Camille", us_lastname: "Martin", us_role: "user" }]],
     ]);
     const res = await request(app)
       .get("/api/v1/auth/me")
       .set("Cookie", sessionCookie("camille@example.fr"));
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, {
-      user: { email: "camille@example.fr", firstName: "Camille", lastName: "Martin" },
+      user: { email: "camille@example.fr", firstName: "Camille", lastName: "Martin", role: "user" },
     });
   });
 
