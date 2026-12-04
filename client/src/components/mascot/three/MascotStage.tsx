@@ -8,8 +8,8 @@ export interface MascotStageProps {
   /** Faux : la scène n'est plus dessinée (hors écran). */
   active: boolean;
   reducedMotion: boolean;
-  /** Objet mutable partagé avec l'interface (créé une fois par l'appelant). */
-  controls: StageControls;
+  /** Commandes partagées avec l'interface (lues seulement dans l'effet). */
+  controls: { readonly current: StageControls };
   onReady: () => void;
   /** WebGL indisponible : l'appelant affiche une alternative. */
   onError: (error: unknown) => void;
@@ -41,7 +41,7 @@ export default function MascotStage({
     if (!canvas) return;
     let scene: MascotScene;
     try {
-      scene = createMascotScene(canvas, { era, controls, reducedMotion });
+      scene = createMascotScene(canvas, { era, controls: controls.current, reducedMotion });
     } catch (err) {
       onError(err);
       return;

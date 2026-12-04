@@ -1,0 +1,147 @@
+/*
+ * Mascotte (Charlot) : styles propres, préfixés sc-mascot-, aux couleurs de
+ * SurfClean (variables --sc-* de theme.css). Position côté début de ligne
+ * (inset-inline-start) : à gauche en LTR, à droite en RTL, à l'opposé des
+ * notifications.
+ */
+.sc-mascot {
+  position: fixed;
+  bottom: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 1030; /* sous les fenêtres modales et les notifications */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: min(18rem, calc(100vw - 2rem));
+  pointer-events: none; /* seuls les éléments visibles captent les clics */
+}
+.sc-mascot > * {
+  pointer-events: auto;
+}
+
+/* Bulle */
+.sc-mascot-bubble {
+  position: relative;
+  background: #ffffff;
+  color: var(--sc-ink);
+  border: 1px solid var(--sc-sand-dark);
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.25rem rgba(11, 47, 92, 0.18);
+  padding: 0.75rem 0.9rem;
+  padding-inline-end: 2.25rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sc-mascot-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -0.45rem;
+  inset-inline-start: 2.75rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: #ffffff;
+  border-inline-end: 1px solid var(--sc-sand-dark);
+  border-bottom: 1px solid var(--sc-sand-dark);
+  transform: rotate(45deg);
+}
+[dir="rtl"] .sc-mascot-bubble::after {
+  transform: rotate(-45deg);
+}
+.sc-mascot-bubble-close {
+  position: absolute;
+  top: 0.5rem;
+  inset-inline-end: 0.5rem;
+  font-size: 0.7rem;
+}
+
+/* Figurine */
+.sc-mascot-figure-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.sc-mascot-figure {
+  display: block;
+  width: 8.5rem;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  border-radius: 1.5rem;
+  box-shadow: 0 0.5rem 1.25rem rgba(11, 47, 92, 0.22);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  /* Ciel et sable */
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.75) 0, transparent 30%),
+    radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.45) 0, transparent 26%),
+    linear-gradient(180deg, #cfe3fa 0%, #e8f1fb 55%, var(--sc-sand) 100%);
+}
+.sc-mascot-figure:active {
+  cursor: grabbing;
+}
+.sc-mascot-figure:focus-visible {
+  outline: 3px solid var(--sc-blue);
+  outline-offset: 3px;
+}
+.sc-mascot-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sc-mascot-fallback {
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--sc-ink);
+  text-align: start;
+}
+.sc-mascot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sc-mascot-toolbar .btn {
+  font-size: 0.8rem;
+}
+
+/* Réglages en arabe : interrupteurs alignés à droite */
+[dir="rtl"] .sc-mascot-settings .form-switch {
+  padding-left: 0;
+  padding-right: 2.5em;
+}
+[dir="rtl"] .sc-mascot-settings .form-switch .form-check-input {
+  float: right;
+  margin-left: 0;
+  margin-right: -2.5em;
+}
+
+/* Petits écrans : figurine réduite pour ne pas masquer le contenu */
+@media (max-width: 575.98px) {
+  .sc-mascot {
+    bottom: 0.5rem;
+    inset-inline-start: 0.5rem;
+  }
+  .sc-mascot-figure {
+    width: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sc-mascot-bubble {
+    animation: sc-mascot-in 0.3s ease-out both;
+  }
+}
+@keyframes sc-mascot-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

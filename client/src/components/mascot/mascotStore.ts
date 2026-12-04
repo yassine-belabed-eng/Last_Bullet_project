@@ -24,6 +24,8 @@ export type MascotPage = "activity" | "stats" | "beaches" | "myActivities" | "da
 export type MascotEvent =
   | { type: "welcome" }
   | { type: "reactivated" }
+  | { type: "reaction"; index: number }
+  | { type: "dance" }
   | { type: "loginSuccess"; firstName: string }
   | { type: "signupSuccess"; firstName: string }
   | { type: "formInvalid"; count: number }
@@ -44,6 +46,8 @@ export type MascotKind =
 const KIND: Record<MascotEvent["type"], MascotKind> = {
   welcome: "welcome",
   reactivated: "manual",
+  reaction: "manual",
+  dance: "manual",
   loginSuccess: "success",
   signupSuccess: "success",
   formInvalid: "validation",

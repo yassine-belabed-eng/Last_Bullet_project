@@ -7,6 +7,9 @@ import type { MascotEvent } from "./mascotStore";
 const EVENTS: MascotEvent[] = [
   { type: "welcome" },
   { type: "reactivated" },
+  { type: "reaction", index: 0 },
+  { type: "reaction", index: 4 },
+  { type: "dance" },
   { type: "loginSuccess", firstName: "Amira" },
   { type: "signupSuccess", firstName: "Amira" },
   { type: "formInvalid", count: 1 },

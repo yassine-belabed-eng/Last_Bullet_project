@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AppNavbar from "./components/AppNavbar";
 import Footer from "./components/Footer";
 import LoadingState from "./components/LoadingState";
+import MascotDock from "./components/mascot/MascotDock";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useI18n } from "./i18n/useI18n";
 
@@ -101,6 +102,7 @@ export default function App() {
         </Container>
       </main>
       <Footer />
+      <MascotDock />
     </div>
   );
 }

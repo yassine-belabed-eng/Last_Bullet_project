@@ -25,5 +25,9 @@ export default defineConfig({
     outDir: "dist",
     // Pas de script inline injecté (compatible avec une CSP stricte)
     modulePreload: { polyfill: false },
+    // three.js (~550 kB, 138 kB gzip) est isolé dans le fichier de la
+    // mascotte, chargé à la demande après la page : seuil relevé pour lui
+    // seulement (le bundle principal reste vers 420 kB).
+    chunkSizeWarningLimit: 600,
   },
 });

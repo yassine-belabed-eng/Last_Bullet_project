@@ -16,6 +16,10 @@ export function describeMascotEvent(event: MascotEvent, t: Messages): MascotText
       return { text: m.welcome, action: { label: a.addSession, to: "/activite" } };
     case "reactivated":
       return { text: m.reactivated };
+    case "reaction":
+      return { text: t.mascot.clicks[event.index % t.mascot.clicks.length] ?? "" };
+    case "dance":
+      return { text: t.mascot.danceLine };
     case "loginSuccess":
       return {
         text: m.loginSuccess(event.firstName),
