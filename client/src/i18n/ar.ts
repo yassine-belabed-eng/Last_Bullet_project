@@ -20,6 +20,7 @@ export const ar: Messages = {
     switchToAr: "العربية",
     switchToFr: "Français",
     languageLabel: "تغيير اللغة",
+    game: "الخلل في المصفوفة",
   },
   footer: {
     about:
@@ -80,6 +81,9 @@ export const ar: Messages = {
     teamTitle: "تطوير فريق Last_Bullet",
     teamDescription:
       "يتولى فريق الطلبة Last_Bullet تطوير وتوطين هذا المشروع لتونس في إطار مسابقة ليلة المعلومات، اعتمادًا على القاعدة مفتوحة المصدر SurfClean التي أنشأها فريق BigEight (رخصة MIT).",
+    gameTitle: "الخلل في المصفوفة",
+    gameText: "اكتشف الأخطاء المخفية، واجه التحديات واختبر قدرتك على التحليل.",
+    gameCta: "ابدأ اللعب",
   },
   login: {
     metaTitle: "تسجيل الدخول",

@@ -181,6 +181,28 @@ main:focus {
   height: 96px;
   object-fit: contain;
 }
+/* Carte du jeu Bug dans la Matrice (accueil) */
+.sc-game-card {
+  background: linear-gradient(135deg, var(--sc-navy) 0%, var(--sc-blue-dark) 100%);
+  color: #ffffff;
+}
+.sc-game-card p {
+  color: rgba(255, 255, 255, 0.85);
+}
+.sc-game-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-family: var(--bs-font-monospace);
+  font-weight: 700;
+  font-size: 1.25rem;
+  direction: ltr;
+}
 .sc-community-img {
   width: 120px;
   height: 120px;

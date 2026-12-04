@@ -20,6 +20,8 @@ export interface Messages {
     switchToAr: string;
     switchToFr: string;
     languageLabel: string;
+    /** Lien vers le jeu Bug dans la Matrice (application séparée). */
+    game: string;
   };
   footer: {
     about: string;
@@ -60,6 +62,10 @@ export interface Messages {
     aboutDisclaimer: string;
     teamTitle: string;
     teamDescription: string;
+    /** Carte du jeu Bug dans la Matrice. */
+    gameTitle: string;
+    gameText: string;
+    gameCta: string;
   };
   login: {
     metaTitle: string;

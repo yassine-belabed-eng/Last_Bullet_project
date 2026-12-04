@@ -6,6 +6,10 @@ import { defineConfig } from "vite";
 // (port 12000) : les appels sont same-origin et le cookie de session
 // HttpOnly fonctionne sans configuration CORS côté navigateur.
 const API_TARGET = process.env.API_TARGET || "http://localhost:12000";
+// Le jeu Bug dans la Matrice (serveur séparé, port 3000) est servi sous
+// /bug-matrice/ : même origine que SurfClean, comme derrière Nginx en
+// production. Le préfixe est conservé (le jeu le gère lui-même).
+const GAME_TARGET = process.env.GAME_TARGET || "http://localhost:3000";
 
 export default defineConfig({
   plugins: [react()],
@@ -14,6 +18,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api": { target: API_TARGET, changeOrigin: false },
+      "/bug-matrice": { target: GAME_TARGET, changeOrigin: false },
     },
   },
   test: {

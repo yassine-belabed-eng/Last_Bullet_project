@@ -7,6 +7,7 @@ import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useI18n } from "../i18n/useI18n";
 import { useToast } from "./useToast";
+import { GAME_PATH } from "../utils/returnPath";
 import logo from "../assets/surfclean-logo.webp";
 
 /** Barre de navigation unique de l'application. */
@@ -42,6 +43,8 @@ export default function AppNavbar() {
             <Nav.Link as={NavLink} to="/plages">
               {t.nav.beaches}
             </Nav.Link>
+            {/* Jeu servi par une autre application : lien classique */}
+            <Nav.Link href={GAME_PATH}>{t.nav.game}</Nav.Link>
           </Nav>
           <Nav className="align-items-md-center gap-md-2">
             <Button

@@ -5,6 +5,7 @@ import LinkButton from "../components/LinkButton";
 import { useAuth } from "../auth/useAuth";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
+import { GAME_PATH } from "../utils/returnPath";
 import hero from "../assets/surfclean-hero.webp";
 import stepExploreImg from "../assets/brandak/brandak-scr-onb-explore-chl4UMzBx3zw.png";
 import stepTuneImg from "../assets/brandak/brandak-scr-onb-tune-chl4UMzBx3zw.png";
@@ -83,6 +84,32 @@ export default function Home() {
             </Col>
           ))}
         </Row>
+      </section>
+
+      <section aria-labelledby="bug-matrice" className="mb-5">
+        <Card className="sc-game-card border-0 shadow-sm rounded-4">
+          <Card.Body className="p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center gap-4">
+            <span
+              className="sc-game-badge flex-shrink-0 align-self-start align-self-md-center"
+              aria-hidden="true"
+            >
+              {"</>"}
+            </span>
+            <div className="flex-grow-1">
+              <h2 id="bug-matrice" className="h3 mb-2">
+                {t.home.gameTitle}
+              </h2>
+              <p className="mb-0">{t.home.gameText}</p>
+            </div>
+            {/* Application séparée : vrai lien, pas une route React */}
+            <a
+              href={GAME_PATH}
+              className="btn btn-success btn-lg flex-shrink-0 align-self-start align-self-md-center"
+            >
+              {t.home.gameCta}
+            </a>
+          </Card.Body>
+        </Card>
       </section>
 
       <section aria-labelledby="tunisia-initiative" className="sc-surfrider rounded-4 p-4 mb-5">

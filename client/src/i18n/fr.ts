@@ -20,6 +20,7 @@ export const fr: Messages = {
     switchToAr: "العربية",
     switchToFr: "Français",
     languageLabel: "Changer de langue",
+    game: "Bug dans la Matrice",
   },
   footer: {
     about:
@@ -80,6 +81,9 @@ export const fr: Messages = {
     teamTitle: "Développé par l'équipe Last_Bullet",
     teamDescription:
       "Ce projet est maintenu et localisé pour la Tunisie par l'équipe étudiante Last_Bullet dans le cadre de la Nuit de l'Info, à partir de la base open source SurfClean initialement créée par BigEight (licence MIT).",
+    gameTitle: "Bug dans la Matrice",
+    gameText: "Découvrez les anomalies, relevez les défis et testez votre esprit d'analyse.",
+    gameCta: "Jouer maintenant",
   },
   login: {
     metaTitle: "Connexion",

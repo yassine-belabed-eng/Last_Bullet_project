@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
@@ -12,7 +12,7 @@ import { useMascot } from "../components/mascot/useMascot";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
-import { safeReturnPath } from "../utils/returnPath";
+import { isExternalAppPath, safeReturnPath } from "../utils/returnPath";
 import secureImg from "../assets/brandak/brandak-art-spot-secure-chl4UMzBx3zw.png";
 
 export default function Login() {
@@ -30,7 +30,23 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  if (user && !sending) return <Navigate to={retour} replace />;
+  // Retour vers le jeu (application séparée) : chargement complet de la page
+  const external = isExternalAppPath(retour);
+  useEffect(() => {
+    if (user && !sending && external) window.location.assign(retour);
+  }, [user, sending, external, retour]);
+
+  if (user && !sending) {
+    return external ? (
+      <div className="text-center py-5">
+        <Spinner animation="border" role="status">
+          <span className="visually-hidden">{t.common.loading}</span>
+        </Spinner>
+      </div>
+    ) : (
+      <Navigate to={retour} replace />
+    );
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +60,11 @@ export default function Login() {
       const u = await login(email.trim(), password);
       notify(t.login.welcomeToast(u.firstName));
       mascot.publish({ type: "loginSuccess", firstName: u.firstName });
-      navigate(retour, { replace: true });
+      if (external) {
+        window.location.assign(retour);
+      } else {
+        navigate(retour, { replace: true });
+      }
     } catch (err) {
       setError(errorMessage(err, t.errors));
       setSending(false);
