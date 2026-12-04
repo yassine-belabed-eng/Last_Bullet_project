@@ -349,6 +349,91 @@ export const fr: Messages = {
     next: "Suivant",
     pageInfo: (page, pages, total) => `Page ${page} sur ${pages} (${total})`,
   },
+  mascot: {
+    name: "Charlot",
+    regionLabel: "Mascotte d'aide",
+    figureLabel: "Charlot, la mascotte en 3D : appuyez pour le faire réagir",
+    figureHint: "Appuyez sur Charlot ou faites-le tourner en le glissant.",
+    textAlternative: "Charlot, petit personnage au chapeau melon, vous accompagne sur SurfClean.",
+    unavailable:
+      "L'affichage 3D n'est pas disponible sur cet appareil ; les messages restent affichés ici.",
+    dance: "Faire danser Charlot",
+    hide: "Masquer Charlot",
+    show: "Afficher Charlot",
+    settings: "Réglages de Charlot",
+    closeMessage: "Fermer le message",
+    settingsTitle: "Réglages de Charlot",
+    settingsDescription:
+      "Choisissez quand et comment Charlot intervient. Ces réglages sont enregistrés dans ce navigateur uniquement.",
+    visibleLabel: "Afficher Charlot",
+    mutedLabel: "Messages silencieux",
+    frequencyLegend: "Fréquence d'intervention",
+    levels: {
+      discreet: {
+        title: "Discret",
+        description: "Réagit seulement à vos actions importantes (enregistrement, erreurs).",
+      },
+      normal: {
+        title: "Normal",
+        description:
+          "Donne aussi un conseil en arrivant sur une page et après 30 secondes d'inactivité.",
+      },
+      talkative: {
+        title: "Bavard",
+        description: "Intervient plus souvent (inactivité après 20 secondes).",
+      },
+    },
+    clippyLabel: "Rappels insistants (facultatif)",
+    clippyHelp: "Ajoute un rappel supplémentaire après une période d'inactivité.",
+    reactivate: "Réactiver Charlot maintenant",
+    clicks: [
+      "Bonjour ! Une session sur la plage aujourd'hui ?",
+      "Une plage propre, ça se partage !",
+      "Et hop, un petit pas de danse !",
+    ],
+    danceLine: "Musique ! Je danse pour les plages propres.",
+    messages: {
+      welcome:
+        "Bonjour, je suis Charlot ! Je vous guide sur SurfClean Tunisia. Vous pouvez me masquer ou me faire taire dans mes réglages.",
+      reactivated: "Me revoici ! Je suis prêt à vous aider.",
+      loginSuccess: (firstName) => `Bon retour, ${firstName} ! Prêt à enregistrer une session ?`,
+      signupSuccess: (firstName) =>
+        `Bienvenue, ${firstName} ! Vous pouvez maintenant enregistrer votre première session.`,
+      formInvalid: (count) =>
+        count > 1
+          ? `${count} champs sont à corriger : les explications sont sous chaque champ.`
+          : "Un champ est à corriger : l'explication est sous le champ.",
+      saveFailed: "L'enregistrement n'a pas abouti. Vérifiez le message affiché, puis réessayez.",
+      activitySaved: "Session enregistrée. Merci pour votre contribution !",
+      activityUpdated: "Les modifications de la session sont enregistrées.",
+      activityDeleted: "La session a été supprimée.",
+      profileSaved: "Votre profil est à jour.",
+      passwordChanged: "Votre mot de passe a été changé.",
+      achievement: (title, others) =>
+        others > 0
+          ? `Jalon obtenu : « ${title} », et ${others} autre${others > 1 ? "s" : ""}. Bravo !`
+          : `Jalon obtenu : « ${title} ». Bravo !`,
+      navigation: {
+        activity:
+          "Indiquez la plage, l'horaire et ce que vous avez observé. En cas d'erreur, l'explication s'affiche sous le champ concerné.",
+        stats:
+          "Ces graphiques reprennent les sessions déclarées par la communauté : ce ne sont pas des mesures officielles.",
+        beaches: "Chaque fiche regroupe les sessions déclarées sur cette plage.",
+        myActivities: "Vous pouvez modifier ou supprimer chacune de vos sessions.",
+        dashboard: "Vos jalons sont calculés à partir de vos propres sessions.",
+      },
+      inactivity:
+        "Besoin d'aide ? Vous pouvez enregistrer une session ou consulter les statistiques.",
+      clippy: "Petit rappel : chaque session déclarée aide à mieux connaître nos plages.",
+    },
+    actions: {
+      addSession: "Enregistrer une session",
+      viewStats: "Voir les statistiques",
+      viewDashboard: "Voir mon tableau de bord",
+      viewMyActivities: "Voir mes activités",
+      viewBeaches: "Explorer les plages",
+    },
+  },
   deleteAccount: {
     button: "Supprimer mon compte",
     modalTitle: "Supprimer mon compte",

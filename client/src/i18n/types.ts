@@ -309,6 +309,67 @@ export interface Messages {
     next: string;
     pageInfo: (page: number, pages: number, total: number) => string;
   };
+  mascot: {
+    /** Nom de la mascotte (une seule clé à changer si besoin). */
+    name: string;
+    regionLabel: string;
+    figureLabel: string;
+    figureHint: string;
+    textAlternative: string;
+    unavailable: string;
+    dance: string;
+    hide: string;
+    show: string;
+    settings: string;
+    closeMessage: string;
+    settingsTitle: string;
+    settingsDescription: string;
+    visibleLabel: string;
+    mutedLabel: string;
+    frequencyLegend: string;
+    levels: {
+      discreet: { title: string; description: string };
+      normal: { title: string; description: string };
+      talkative: { title: string; description: string };
+    };
+    clippyLabel: string;
+    clippyHelp: string;
+    reactivate: string;
+    /** Répliques quand on clique sur la mascotte. */
+    clicks: readonly [string, string, string];
+    danceLine: string;
+    messages: {
+      welcome: string;
+      reactivated: string;
+      loginSuccess: (firstName: string) => string;
+      signupSuccess: (firstName: string) => string;
+      formInvalid: (count: number) => string;
+      saveFailed: string;
+      activitySaved: string;
+      activityUpdated: string;
+      activityDeleted: string;
+      profileSaved: string;
+      passwordChanged: string;
+      /** others : nombre d'autres jalons obtenus en même temps. */
+      achievement: (title: string, others: number) => string;
+      navigation: {
+        activity: string;
+        stats: string;
+        beaches: string;
+        myActivities: string;
+        dashboard: string;
+      };
+      inactivity: string;
+      clippy: string;
+    };
+    actions: {
+      addSession: string;
+      viewStats: string;
+      viewDashboard: string;
+      viewMyActivities: string;
+      viewBeaches: string;
+    };
+  };
   deleteAccount: {
     button: string;
     modalTitle: string;
