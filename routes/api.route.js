@@ -7,6 +7,7 @@ import { listSpots, spotDetail } from "../controllers/spot.js";
 import { personalDashboard } from "../controllers/dashboard.js";
 import adminRouter from "./admin.router.js";
 import integrationsRouter from "./integrations.router.js";
+import factCheckRouter from "./factcheck.router.js";
 import auth from "../middleware/auth.middleware.js";
 import { listProducts } from "../controllers/product.js";
 import {
@@ -29,6 +30,7 @@ apiRouter.use("/activities", activitiesRouter);
 apiRouter.get("/dashboard", auth, personalDashboard);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/integrations", integrationsRouter);
+apiRouter.use("/factcheck", factCheckRouter);
 
 apiRouter.get("/stats/activities", statsActivities);
 apiRouter.get("/stats/products-by-spot", productsBySpot);

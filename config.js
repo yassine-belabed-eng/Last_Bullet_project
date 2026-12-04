@@ -69,6 +69,52 @@ export const bugMatrice = {
   basePath: "/bug-matrice",
 };
 
+/** Entier positif lu dans l'environnement, sinon la valeur par défaut. */
+function positiveInt(value, fallback) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
+/**
+ * Vérificateur IA « Info ou intox ? » (API Claude, côté serveur
+ * uniquement). La clé n'est lue que par le SDK Anthropic : elle n'est
+ * jamais exposée au navigateur, aux réponses ni aux journaux.
+ * Lu à chaque accès pour que les tests puissent modifier l'environnement.
+ */
+export const factCheck = {
+  /**
+   * Activé si une clé est présente, ou explicitement (FACTCHECK_ENABLED=true)
+   * pour un profil « ant auth login » que le SDK lit lui-même.
+   * FACTCHECK_ENABLED=false désactive le module dans tous les cas.
+   */
+  get enabled() {
+    const flag = process.env.FACTCHECK_ENABLED;
+    if (flag === "false") return false;
+    if (flag === "true") return true;
+    return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  },
+  get model() {
+    return process.env.FACTCHECK_MODEL || "claude-opus-5-5";
+  },
+  /** Recherche web en direct (outil serveur web_search, coût en plus). */
+  get webSearch() {
+    return process.env.FACTCHECK_WEB_SEARCH === "true";
+  },
+  maxWebSearches: 5,
+  /** Analyses par utilisateur et par fenêtre de 15 minutes. */
+  get userLimit() {
+    return positiveInt(process.env.FACTCHECK_USER_LIMIT, 10);
+  },
+  /** Plafond global d'analyses par jour (protection des coûts). */
+  get dailyLimit() {
+    return positiveInt(process.env.FACTCHECK_DAILY_LIMIT, 200);
+  },
+  /** Délai maximal d'un appel à l'API, en millisecondes. */
+  timeoutMs: 90_000,
+  claimMin: 10,
+  claimMax: 2000,
+};
+
 /** Vrai en production (NODE_ENV=production). */
 export function isProduction(env = process.env) {
   return env.NODE_ENV === "production";

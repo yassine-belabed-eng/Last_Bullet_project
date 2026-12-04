@@ -178,6 +178,26 @@ export async function migrate(database = db) {
     log.push("AdminAudit table created");
   }
 
+  if (!(await tableExists(database, "FactCheck"))) {
+    await database.query(
+      `CREATE TABLE FactCheck (
+         fc_id bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
+         us_email varchar(128) NOT NULL,
+         fc_claim varchar(2000) NOT NULL,
+         fc_lang char(2) NOT NULL,
+         fc_score tinyint unsigned NOT NULL,
+         fc_verdict ENUM('fiable', 'trompeuse', 'a_verifier') NOT NULL,
+         fc_result json NOT NULL,
+         fc_model varchar(64) NOT NULL,
+         fc_web_search tinyint(1) NOT NULL DEFAULT 0,
+         fc_created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+         INDEX fc_user_date (us_email, fc_created_at),
+         FOREIGN KEY (us_email) REFERENCES User (us_email) ON DELETE CASCADE
+       )`,
+    );
+    log.push("FactCheck table created (vérificateur IA)");
+  }
+
   return log;
 }
 

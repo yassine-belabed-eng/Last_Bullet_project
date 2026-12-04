@@ -41,7 +41,7 @@ test("la migration de rôles et de contributions est additive et idempotente", a
         return [{ n: missingRole || legacyAge ? 0 : 1 }];
       }
       if (statement.includes("information_schema.TABLES")) {
-        return [{ n: values[0] === "UserAchievement" || values[0] === "AdminAudit" ? 0 : 1 }];
+        return [{ n: ["UserAchievement", "AdminAudit", "FactCheck"].includes(values[0]) ? 0 : 1 }];
       }
       if (statement.includes("information_schema.STATISTICS")) return [{ n: 1 }];
       if (statement.startsWith("SELECT pr_id, pr_category")) {
@@ -57,5 +57,12 @@ test("la migration de rôles et de contributions est additive et idempotente", a
   assert.ok(sql.some(({ statement }) => statement.includes("ENUM('user', 'admin') NOT NULL DEFAULT 'user'")));
   assert.ok(sql.some(({ statement }) => statement.includes("CREATE TABLE UserAchievement") && statement.includes("ON DELETE CASCADE")));
   assert.ok(sql.some(({ statement }) => statement.includes("CREATE TABLE AdminAudit")));
+  assert.ok(
+    sql.some(
+      ({ statement }) =>
+        statement.includes("CREATE TABLE FactCheck") &&
+        statement.includes("REFERENCES User (us_email) ON DELETE CASCADE"),
+    ),
+  );
   assert.equal(sql.some(({ statement }) => /^\s*(DROP|DELETE\s+FROM|TRUNCATE)\b/i.test(statement)), false);
 });
