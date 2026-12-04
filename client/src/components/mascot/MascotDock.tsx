@@ -5,12 +5,14 @@ import "../../styles/mascot.css";
 import { MascotFigure } from "./MascotFigure";
 import { MascotMessage } from "./MascotMessage";
 import { describeMascotEvent } from "./mascotMessages";
+import { isEphemeral } from "./mascotStore";
 import { MascotSettings } from "./MascotSettings";
 import { SpeechBubble } from "./SpeechBubble";
 import { useMascot, useMascotState } from "./useMascot";
 
-/** Durée d'affichage d'un message (ms), suspendue au survol ou au focus. */
+/** Durée d'affichage (ms), suspendue au survol ou au focus ; plus courte pour une réplique. */
 const MESSAGE_MS = 12000;
+const EPHEMERAL_MS = 4000;
 
 /**
  * Mascotte flottante, en bas côté début de ligne (à gauche en français, à
@@ -26,7 +28,10 @@ export default function MascotDock() {
   // Le message disparaît seul, sauf pendant que l'utilisateur le lit
   useEffect(() => {
     if (!message || paused) return;
-    const id = setTimeout(() => store.dismiss(), MESSAGE_MS);
+    const id = setTimeout(
+      () => store.dismiss(),
+      isEphemeral(message.event) ? EPHEMERAL_MS : MESSAGE_MS,
+    );
     return () => clearTimeout(id);
   }, [message, paused, store]);
 

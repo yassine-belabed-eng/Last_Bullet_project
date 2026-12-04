@@ -54,6 +54,14 @@ describe("store de la mascotte", () => {
     expect(store.publish({ type: "navigation", page: "beaches" })).toBe(true);
   });
 
+  test("une réplique de clic ne bloque pas le conseil suivant", () => {
+    const { store, advance } = setup();
+    store.updatePreferences({ level: "normal" });
+    store.publish({ type: "reaction", index: 0 });
+    advance(500);
+    expect(store.publish({ type: "navigation", page: "stats" })).toBe(true);
+  });
+
   test("délai minimal entre deux messages du même type", () => {
     const { store, advance } = setup();
     expect(store.publish({ type: "activitySaved" })).toBe(true);

@@ -84,6 +84,11 @@ const COOLDOWN: Record<MascotKind, number> = {
   inactivity: 6000,
 };
 
+/** Répliques déclenchées par un clic sur la mascotte (affichées brièvement). */
+export function isEphemeral(event: MascotEvent): boolean {
+  return event.type === "reaction" || event.type === "dance";
+}
+
 export interface MascotMessage {
   id: number;
   kind: MascotKind;
@@ -203,7 +208,10 @@ export function createMascotStore({
     const time = now();
     if (time - (lastPublish.get(kind) ?? -Infinity) < COOLDOWN[kind]) return false;
     const current = snapshot.message;
-    if (current && PRIORITY[current.kind] > PRIORITY[kind]) return false;
+    // Une réplique de clic (ou de danse) est éphémère : elle ne bloque rien
+    if (current && !isEphemeral(current.event) && PRIORITY[current.kind] > PRIORITY[kind]) {
+      return false;
+    }
     lastPublish.set(kind, time);
     nextId += 1;
     set({ message: { id: nextId, kind, event } });
