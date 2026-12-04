@@ -190,12 +190,24 @@ describe("Modifier une activité", () => {
     expect(await screen.findByText("Élément introuvable.")).toBeInTheDocument();
   });
 
-  test("session sur plusieurs jours : pas de formulaire", async () => {
+  test("session sur plusieurs jours : date de fin préremplie et conservée", async () => {
     mocked.myActivity.mockResolvedValue({
       activity: activity(7, { dateEnd: "202306020100" }),
     });
+    mocked.updateActivity.mockResolvedValue({ ok: "ok", activityId: 7 });
+    const user = userEvent.setup();
     renderWithProviders(<EditActivity />, route);
-    expect(await screen.findByText(/s'étend sur plusieurs jours/)).toBeInTheDocument();
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+
+    await screen.findByLabelText("Crème solaire");
+    expect(screen.getByLabelText("Date")).toHaveValue("2023-06-01");
+    expect(screen.getByLabelText("Date de fin (si le lendemain)")).toHaveValue("2023-06-02");
+    expect(screen.getByLabelText("Fin")).toHaveValue("01:00");
+
+    await user.click(screen.getByRole("button", { name: "Enregistrer les modifications" }));
+    await waitFor(() => expect(mocked.updateActivity).toHaveBeenCalled());
+    expect(mocked.updateActivity.mock.calls[0]).toEqual([
+      7,
+      expect.objectContaining({ dateBegin: "202306011000", dateEnd: "202306020100" }),
+    ]);
   });
 });

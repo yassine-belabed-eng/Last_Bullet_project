@@ -1,0 +1,48 @@
+# Vérifications automatiques : lint, tests (serveur + frontend) et build.
+# Aucune base MySQL ni clé API n'est nécessaire : les tests utilisent une
+# base simulée et un client IA simulé ; aucun appel payant n'est fait.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Lint, tests et build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Garantit qu'aucun appel réel à l'API Claude n'est possible en CI
+      ANTHROPIC_API_KEY: ""
+      FACTCHECK_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests du serveur
+        run: npm run test:server
+
+      - name: Tests du frontend
+        run: npm run test:client
+
+      - name: Build et démarrage en production
+        run: npm run build
