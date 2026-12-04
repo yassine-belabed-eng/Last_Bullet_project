@@ -7,6 +7,7 @@ import ActivityForm from "../components/ActivityForm";
 import ErrorState from "../components/ErrorState";
 import LoadingState from "../components/LoadingState";
 import { useToast } from "../components/useToast";
+import { useMascot } from "../components/mascot/useMascot";
 import { useApi } from "../hooks/useApi";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
@@ -20,6 +21,7 @@ export default function EditActivity() {
   const id = Number(useParams().id);
   const { sessionExpired } = useAuth();
   const { notify } = useToast();
+  const mascot = useMascot();
   const navigate = useNavigate();
   // Le serveur renvoie 404 si l'activité appartient à un autre utilisateur
   const { data, error, retry } = useApi(() => api.myActivity(id), [id]);
@@ -48,6 +50,7 @@ export default function EditActivity() {
               submit={(payload: ActivityPayload) => api.updateActivity(id, payload)}
               onSaved={() => {
                 notify(t.editActivity.savedToast);
+                mascot.publish({ type: "activityUpdated" });
                 navigate("/mes-activites");
               }}
               onError={(err) => {

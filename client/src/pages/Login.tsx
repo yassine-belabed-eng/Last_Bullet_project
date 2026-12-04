@@ -8,6 +8,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useToast } from "../components/useToast";
+import { useMascot } from "../components/mascot/useMascot";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
@@ -19,6 +20,7 @@ export default function Login() {
   usePageMeta(t.login.metaTitle, t.login.metaDescription);
   const { user, login } = useAuth();
   const { notify } = useToast();
+  const mascot = useMascot();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const retour = safeReturnPath(params.get("retour"));
@@ -41,6 +43,7 @@ export default function Login() {
     try {
       const u = await login(email.trim(), password);
       notify(t.login.welcomeToast(u.firstName));
+      mascot.publish({ type: "loginSuccess", firstName: u.firstName });
       navigate(retour, { replace: true });
     } catch (err) {
       setError(errorMessage(err, t.errors));

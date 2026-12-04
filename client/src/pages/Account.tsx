@@ -9,6 +9,7 @@ import { api } from "../api/client";
 import DeleteAccount from "../components/DeleteAccount";
 import { useAuth } from "../auth/useAuth";
 import { useToast } from "../components/useToast";
+import { useMascot } from "../components/mascot/useMascot";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import { errorMessage } from "../utils/messages";
@@ -18,6 +19,7 @@ export default function Account() {
   usePageMeta(t.account.metaTitle, t.account.metaDescription);
   const { user, updateProfile } = useAuth();
   const { notify } = useToast();
+  const mascot = useMascot();
   const [firstName, setFirstName] = useState(user?.firstName ?? "");
   const [lastName, setLastName] = useState(user?.lastName ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -38,6 +40,7 @@ export default function Account() {
       setFirstName(updated.firstName);
       setLastName(updated.lastName);
       notify(t.account.profileSaved);
+      mascot.publish({ type: "profileSaved" });
     } catch (err) {
       setProfileError(errorMessage(err, t.errors));
     } finally {
@@ -55,6 +58,7 @@ export default function Account() {
       setNewPassword("");
       setConfirmPassword("");
       notify(t.account.passwordChanged);
+      mascot.publish({ type: "passwordChanged" });
     } catch (err) {
       setPasswordError(errorMessage(err, t.errors));
     } finally {

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Card from "react-bootstrap/Card";
 import Col from "react-bootstrap/Col";
 import ProgressBar from "react-bootstrap/ProgressBar";
@@ -7,6 +8,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import ErrorState from "../components/ErrorState";
 import LoadingState from "../components/LoadingState";
+import { useMascot } from "../components/mascot/useMascot";
 import { useApi } from "../hooks/useApi";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
@@ -16,6 +18,13 @@ export default function Dashboard() {
   const { t } = useI18n();
   usePageMeta(t.dashboard.metaTitle, t.dashboard.metaDescription);
   const { data, error, retry } = useApi(() => api.dashboard(), []);
+  const mascot = useMascot();
+
+  // Jalons réellement obtenus (calculés par le serveur) : chacun est annoncé une fois
+  useEffect(() => {
+    if (!data) return;
+    mascot.announceAchievements(data.achievements.filter((a) => a.unlocked).map((a) => a.key));
+  }, [data, mascot]);
 
   return (
     <>

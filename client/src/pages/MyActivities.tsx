@@ -14,6 +14,7 @@ import { useAuth } from "../auth/useAuth";
 import ErrorState from "../components/ErrorState";
 import LoadingState from "../components/LoadingState";
 import { useToast } from "../components/useToast";
+import { useMascot } from "../components/mascot/useMascot";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import { formatDay12, formatRange12, todayIso } from "../utils/dates";
@@ -27,6 +28,7 @@ export default function MyActivities() {
   usePageMeta(t.myActivities.metaTitle, t.myActivities.metaDescription);
   const { sessionExpired } = useAuth();
   const { notify } = useToast();
+  const mascot = useMascot();
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
 
@@ -98,6 +100,7 @@ export default function MyActivities() {
     try {
       await api.deleteActivity(toDelete.id);
       notify(t.myActivities.deletedToast, "info");
+      mascot.publish({ type: "activityDeleted" });
       setToDelete(null);
       // Dernière ligne d'une page qui n'est pas la première : page précédente
       if (data && data.activities.length === 1 && page > 1) goTo(page - 1);

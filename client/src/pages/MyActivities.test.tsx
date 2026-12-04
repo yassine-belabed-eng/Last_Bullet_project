@@ -105,7 +105,7 @@ describe("Mes activités", () => {
       .mockResolvedValue({ activities: [], page: 1, pageSize: 10, total: 0 });
     mocked.deleteActivity.mockResolvedValue(undefined);
     const user = userEvent.setup();
-    const { notify } = renderWithProviders(<MyActivities />, {
+    const { notify, mascot } = renderWithProviders(<MyActivities />, {
       path: "/mes-activites",
       route: "/mes-activites",
     });
@@ -117,6 +117,8 @@ describe("Mes activités", () => {
     await user.click(within(dialog).getByRole("button", { name: "Supprimer définitivement" }));
     expect(mocked.deleteActivity).toHaveBeenCalledWith(7);
     expect(notify).toHaveBeenCalledWith("Session supprimée.", "info");
+    // La mascotte confirme seulement après la réponse de l'API
+    expect(mascot.getSnapshot().message?.event).toEqual({ type: "activityDeleted" });
     expect(
       await screen.findByText("Vous n'avez encore enregistré aucune session."),
     ).toBeInTheDocument();

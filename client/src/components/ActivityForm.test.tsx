@@ -77,6 +77,31 @@ describe("formulaire d'activité", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  test("erreurs de validation : la mascotte le signale, rien n'est envoyé", async () => {
+    const user = userEvent.setup();
+    const { mascot } = renderWithProviders(<ActivityForm submit={submit} />);
+    await screen.findByLabelText("Crème solaire");
+    setTimes("12:00", "10:00");
+    await send(user);
+    expect(mascot.getSnapshot().message?.event).toEqual(
+      expect.objectContaining({ type: "formInvalid" }),
+    );
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  test("échec côté serveur : la mascotte ne prétend pas que la session est enregistrée", async () => {
+    submit.mockRejectedValue(new ApiError(500, {}));
+    const user = userEvent.setup();
+    const { mascot } = renderWithProviders(<ActivityForm submit={submit} />);
+    await screen.findByLabelText("Crème solaire");
+    setTimes("10:00", "12:00");
+    await user.type(screen.getByLabelText("Spot"), "La Marsa");
+    await send(user);
+    await waitFor(() =>
+      expect(mascot.getSnapshot().message?.event).toEqual({ type: "saveFailed" }),
+    );
+  });
+
   test("nombre négatif ou décimal refusé", async () => {
     const user = await setup();
     setTimes("10:00", "12:00");

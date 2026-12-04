@@ -15,6 +15,7 @@ import type { ActivityErrors, ActivityFormValues } from "../utils/validateActivi
 import ErrorState from "./ErrorState";
 import LoadingState from "./LoadingState";
 import SpotInput from "./SpotInput";
+import { useMascot } from "./mascot/useMascot";
 
 const emptyValues = (): ActivityFormValues => ({
   date: todayIso(),
@@ -58,6 +59,7 @@ export default function ActivityForm({
   submitLabel,
 }: Props) {
   const { locale, t, productLabel } = useI18n();
+  const mascot = useMascot();
   const [values, setValues] = useState<ActivityFormValues>(() => initialValues ?? emptyValues());
   const [errors, setErrors] = useState<ActivityErrors>({});
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -90,11 +92,14 @@ export default function ActivityForm({
     const result = validateActivity(values, t.validation);
     if (result.errors) {
       setErrors(result.errors);
+      mascot.publish({ type: "formInvalid", count: Object.keys(result.errors).length });
       const first = Object.keys(result.errors)[0];
       document.getElementById(first)?.focus();
       return;
     }
     setSending(true);
+    // Pas de conseil ni de rappel pendant l'envoi (seuls validation et succès)
+    mascot.setBusy(true);
     try {
       await submit(result.payload);
       // Nouvelle session : formulaire vidé ; modification : valeurs gardées
@@ -103,6 +108,8 @@ export default function ActivityForm({
       onSaved?.();
     } catch (err) {
       const fields = fieldErrors(err, locale);
+      const count = Object.keys(fields).length;
+      mascot.publish(count ? { type: "formInvalid", count } : { type: "saveFailed" });
       setErrors(
         Object.fromEntries(
           Object.entries(fields).map(([f, m]) => [SERVER_FIELD[f] ?? f, m]),
@@ -110,6 +117,7 @@ export default function ActivityForm({
       );
       onError?.(err);
     } finally {
+      mascot.setBusy(false);
       setSending(false);
     }
   }

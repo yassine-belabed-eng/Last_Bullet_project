@@ -10,6 +10,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useToast } from "../components/useToast";
+import { useMascot } from "../components/mascot/useMascot";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useI18n } from "../i18n/useI18n";
 import { errorMessage, fieldErrors } from "../utils/messages";
@@ -25,6 +26,7 @@ export default function Signup() {
   usePageMeta(t.signup.metaTitle, t.signup.metaDescription);
   const { user, signup } = useAuth();
   const { notify } = useToast();
+  const mascot = useMascot();
   const navigate = useNavigate();
 
   const [values, setValues] = useState<Fields>({
@@ -65,6 +67,7 @@ export default function Signup() {
         consent,
       });
       notify(t.signup.createdToast(u.firstName));
+      mascot.publish({ type: "signupSuccess", firstName: u.firstName });
       navigate("/activite", { replace: true });
     } catch (err) {
       setErrors(fieldErrors(err, locale));
