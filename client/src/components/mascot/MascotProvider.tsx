@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { matchPath, useLocation } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { createMascotStore, inactivityDelay } from "./mascotStore";
 import type { MascotPage, MascotStore } from "./mascotStore";
 import { MascotContext, useMascotSnapshot } from "./useMascot";
 
-/** Pages pour lesquelles la mascotte donne un conseil (une fois par session). */
-const PAGES: Record<string, MascotPage> = {
-  "/activite": "activity",
-  "/statistiques": "stats",
-  "/plages": "beaches",
-  "/mes-activites": "myActivities",
-  "/tableau-de-bord": "dashboard",
-};
+/** Routes SurfClean (App.tsx) pour lesquelles la mascotte a un conseil. */
+const ROUTES: ReadonlyArray<readonly [string, MascotPage]> = [
+  ["/activite", "activity"],
+  ["/statistiques", "stats"],
+  ["/plages", "beaches"],
+  ["/plages/:slug", "beaches"],
+  ["/mes-activites", "myActivities"],
+  ["/tableau-de-bord", "dashboard"],
+];
+
+function pageFor(pathname: string): MascotPage | null {
+  return ROUTES.find(([pattern]) => matchPath(pattern, pathname))?.[1] ?? null;
+}
 
 const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "keydown", "touchstart", "scroll"] as const;
 
@@ -34,22 +39,27 @@ export function MascotProvider({
   const { preferences } = useMascotSnapshot(store);
   const { pathname } = useLocation();
   const { user, loading } = useAuth();
-  const visitedPages = useRef(new Set<MascotPage>());
+  const lastPath = useRef<string | null>(null);
+  const welcomed = useRef(false);
   const hadUser = useRef(false);
 
   // Première visite
   useEffect(() => {
     const p = store.getSnapshot().preferences;
     if (p.welcomeSeen || !p.visible || p.muted) return;
-    store.publish({ type: "welcome" });
+    welcomed.current = store.publish({ type: "welcome" });
     store.updatePreferences({ welcomeSeen: true });
   }, [store]);
 
-  // Conseil à l'arrivée sur une page (une fois par page et par session)
+  // Conseil à chaque changement de page (liens, barre de navigation,
+  // précédent / suivant) : une fois par changement réel de chemin
   useEffect(() => {
-    const page = PAGES[pathname.replace(/\/+$/, "") || "/"];
-    if (!page || visitedPages.current.has(page)) return;
-    if (store.publish({ type: "navigation", page })) visitedPages.current.add(page);
+    if (lastPath.current === pathname) return; // effet rejoué (StrictMode)
+    const firstPage = lastPath.current === null;
+    lastPath.current = pathname;
+    // Première visite : le message d'accueil suffit
+    if (firstPage && welcomed.current) return;
+    store.navigate(pageFor(pathname));
   }, [pathname, store]);
 
   // Déconnexion : les succès annoncés sont oubliés (un autre compte peut suivre)

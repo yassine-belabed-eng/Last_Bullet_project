@@ -73,6 +73,9 @@ const PRIORITY: Record<MascotKind, number> = {
   inactivity: 1,
 };
 
+/** Messages liés à la page affichée (retirés quand on en change). */
+const CONTEXTUAL = new Set<MascotKind>(["navigation", "inactivity", "clippy"]);
+
 /** Délai minimal (ms) entre deux messages d'un même type. */
 const COOLDOWN: Record<MascotKind, number> = {
   manual: 300,
@@ -80,7 +83,10 @@ const COOLDOWN: Record<MascotKind, number> = {
   success: 1800,
   welcome: 6000,
   clippy: 6000,
-  navigation: 6000,
+  // Un conseil de page n'est publié qu'une fois par changement de page
+  // (action de l'utilisateur) : pas de délai, sinon une navigation rapide
+  // perdait le conseil de la page suivante.
+  navigation: 0,
   inactivity: 6000,
 };
 
@@ -174,6 +180,12 @@ export interface MascotStore {
   announceAchievements: (keys: string[]) => void;
   /** Oublie les succès annoncés (déconnexion). */
   resetAchievements: () => void;
+  /**
+   * Changement de page (null : page sans conseil). Le conseil de la page
+   * précédente disparaît ; si un message plus important est affiché, le
+   * nouveau conseil attend sa fermeture.
+   */
+  navigate: (page: MascotPage | null) => void;
 }
 
 export function createMascotStore({
@@ -183,6 +195,8 @@ export function createMascotStore({
   let snapshot: MascotSnapshot = { preferences: readPreferences(storage), message: null };
   let busy = false;
   let nextId = 0;
+  /** Conseil de la page courante, en attente d'un message plus important. */
+  let pendingPage: MascotPage | null = null;
   const lastPublish = new Map<MascotKind, number>();
   const listeners = new Set<() => void>();
 
@@ -226,7 +240,9 @@ export function createMascotStore({
       // Stockage indisponible : les réglages restent valables pour la session
     }
     // Masquée ou silencieuse : le message en cours disparaît
-    const message = preferences.visible && !preferences.muted ? snapshot.message : null;
+    const shown = preferences.visible && !preferences.muted;
+    const message = shown ? snapshot.message : null;
+    if (!shown) pendingPage = null;
     set({ preferences, message });
   };
 
@@ -239,6 +255,24 @@ export function createMascotStore({
     publish,
     dismiss: () => {
       if (snapshot.message) set({ message: null });
+      if (pendingPage) {
+        const page = pendingPage;
+        pendingPage = null;
+        publish({ type: "navigation", page });
+      }
+    },
+    navigate(page) {
+      pendingPage = null;
+      const current = snapshot.message;
+      // Conseil, rappel ou réplique liés à la page quittée : plus d'actualité
+      if (current && (CONTEXTUAL.has(current.kind) || isEphemeral(current.event))) {
+        set({ message: null });
+      }
+      if (!page || publish({ type: "navigation", page })) return;
+      // Refusé à cause d'un message plus important (pas des réglages) : en attente
+      const p = snapshot.preferences;
+      const allowed = p.visible && !p.muted && !busy && levelAllows("navigation", p);
+      if (allowed && snapshot.message) pendingPage = page;
     },
     setBusy: (value) => {
       busy = value;
