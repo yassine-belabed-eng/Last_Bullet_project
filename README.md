@@ -37,6 +37,7 @@ Attribution d'origine (base open source v1/v2 sous licence MIT) : équipe BigEig
 - [Décisions techniques](#décisions-techniques)
 - [Mascotte](#mascotte)
 - [Jeu Bug dans la Matrice](#jeu-bug-dans-la-matrice)
+- [Vérificateur IA](#vérificateur-ia)
 - [API](#api)
 - [Changements d'API](#changements-dapi)
 - [Sécurité](#sécurité)
@@ -137,6 +138,9 @@ npm run dev
 | `NODE_ENV` | non | | `production` : sert `client/dist` et marque le cookie `Secure` |
 | `TRUST_PROXY` | non | (aucun proxy) | Proxy devant l'application : nombre de proxys (souvent `1`) ou adresses (`loopback`, `10.0.0.0/8`…). `true` est refusé au démarrage (adresse IP falsifiable) |
 | `BDM_SSO_SECRET` | non | (intégration désactivée) | Clé dédiée des jetons d'authentification unique du jeu Bug dans la Matrice : 32 caractères minimum, différente de `PRIVATE_TOKEN_KEY`, identique à celle du jeu |
+| `ANTHROPIC_API_KEY` | non | (vérificateur désactivé) | Clé de l'API Claude pour le vérificateur IA, lue uniquement par le serveur |
+| `FACTCHECK_WEB_SEARCH` | non | `false` | `true` : recherche de sources en direct pour le vérificateur IA (coût en plus) |
+| `FACTCHECK_MODEL`, `FACTCHECK_ENABLED`, `FACTCHECK_USER_LIMIT`, `FACTCHECK_DAILY_LIMIT` | non | voir `.env.example` | Modèle, activation forcée, limites par compte et quotidienne |
 | `APP_TIMEZONE` | non | `Africa/Tunis` | Fuseau de référence pour refuser les sessions datées dans le futur |
 | `LEGAL_PUBLISHER_NAME`, `LEGAL_DIRECTOR`, `LEGAL_CONTACT_EMAIL` | en production | | Éditeur, responsable de la publication et contact, affichés dans les pages légales |
 | `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE` | en production | | Hébergeur du site |
@@ -309,6 +313,30 @@ déconnecte aussi le jeu, et l'administration du jeu est réservée au rôle
 Architecture, flux d'authentification, démarrage, variables d'environnement,
 production, sauvegardes et limites :
 [docs/INTEGRATION_BUG_MATRICE.md](docs/INTEGRATION_BUG_MATRICE.md).
+
+## Vérificateur IA
+
+« Info ou intox ? Les maths et l'IA à l'épreuve » : la page `/verificateur`
+(« Vérificateur IA » / « المدقق الذكي ») analyse une information collée par
+un utilisateur connecté.
+
+1. Un repérage sans IA relève les nombres, les dates, les lieux et les
+   formulations absolues.
+2. Une recherche web est faite si elle est activée : seules les URL
+   réellement renvoyées sont gardées.
+3. Claude (API Anthropic, côté serveur) produit une analyse structurée.
+4. Le serveur calcule un score pondéré et explicable : sources 30 %,
+   preuves 25 %, logique 20 %, chiffres et dates 15 %, vérifiabilité 10 %.
+   Il en déduit un verdict : « Information fiable », « Information
+   trompeuse » ou « À vérifier ».
+
+Le score évalue la qualité des preuves, ce n'est pas une probabilité que
+l'information soit vraie. L'absence de source ne rend jamais une
+information « trompeuse ». Les analyses sont conservées dans l'historique
+de l'utilisateur, qui peut les supprimer.
+
+Formule, verdicts, exemples de démonstration (`npm run factcheck:demo`),
+sécurité et configuration : [docs/VERIFICATEUR_IA.md](docs/VERIFICATEUR_IA.md).
 
 ## API
 

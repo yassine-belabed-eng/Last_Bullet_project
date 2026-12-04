@@ -64,6 +64,7 @@ export default function HistoryList({
                   <span
                     className="flex-grow-1 text-truncate sc-fc-history-claim"
                     title={item.claim}
+                    dir="auto"
                   >
                     {item.claim}
                   </span>

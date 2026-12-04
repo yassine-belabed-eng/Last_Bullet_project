@@ -46,6 +46,7 @@ export default function ClaimForm({
         <Form.Label className="fw-semibold">{f.claimLabel}</Form.Label>
         <Form.Control
           as="textarea"
+          dir="auto"
           rows={6}
           value={value}
           maxLength={max}

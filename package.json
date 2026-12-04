@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "migrate": "node database/migrate.js",
     "migrate:passwords": "node database/migrate_passwords.js",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "factcheck:demo": "node scripts/factcheck-demo.mjs"
   },
   "author": "",
   "contributors": [

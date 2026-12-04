@@ -7,6 +7,13 @@ dans le [README](README.md#changements-dapi).
 
 ### Ajouts
 
+- **Vérificateur IA « Info ou intox ? »** : page `/verificateur` (FR/AR),
+  analyse d'une affirmation par Claude côté serveur, recherche de sources
+  en direct facultative (`FACTCHECK_WEB_SEARCH`), score pondéré explicable
+  (30/25/20/15/10) et verdicts calculés par le serveur, preuves sourcées,
+  interprétation de l'IA et éléments non vérifiés séparés, historique
+  personnel supprimable (table `FactCheck`, `npm run migrate`), routes
+  `/api/v1/factcheck/*`. Voir [docs/VERIFICATEUR_IA.md](docs/VERIFICATEUR_IA.md).
 - **Jeu Bug dans la Matrice** sous `/bug-matrice/` (application séparée) :
   carte d'accueil et lien de navigation (FR/AR), authentification unique
   via `POST /api/v1/integrations/bug-matrice/token` (jeton de 60 s à usage
