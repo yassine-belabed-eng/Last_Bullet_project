@@ -22,6 +22,15 @@ export function checkConfig(env = process.env) {
   } else if (env.PRIVATE_TOKEN_KEY.length < MIN_TOKEN_KEY_LENGTH) {
     problems.push(`PRIVATE_TOKEN_KEY doit faire au moins ${MIN_TOKEN_KEY_LENGTH} caractères`);
   }
+  // Intégration Bug dans la Matrice : facultative, mais si elle est
+  // activée sa clé doit être robuste et distincte de la clé des sessions.
+  if (env.BDM_SSO_SECRET) {
+    if (env.BDM_SSO_SECRET.length < MIN_TOKEN_KEY_LENGTH) {
+      problems.push(`BDM_SSO_SECRET doit faire au moins ${MIN_TOKEN_KEY_LENGTH} caractères`);
+    } else if (env.BDM_SSO_SECRET === env.PRIVATE_TOKEN_KEY) {
+      problems.push("BDM_SSO_SECRET doit être différente de PRIVATE_TOKEN_KEY");
+    }
+  }
   return problems;
 }
 
@@ -38,6 +47,27 @@ export const jwtConfig = {
 
 /** Nom du cookie de session (JWT, HttpOnly). */
 export const SESSION_COOKIE = "sc_session";
+
+/**
+ * Intégration du jeu « Bug dans la Matrice » (application séparée servie
+ * sous /bug-matrice/ par le reverse proxy). SurfClean délivre un jeton
+ * d'intégration court, à usage unique, signé avec une clé dédiée
+ * (BDM_SSO_SECRET) : la clé des sessions SurfClean n'est jamais partagée.
+ * Les valeurs d'émetteur et d'audience doivent être identiques côté jeu.
+ */
+export const bugMatrice = {
+  get secret() {
+    return process.env.BDM_SSO_SECRET || "";
+  },
+  issuer: "surfclean-tunisia",
+  audience: "bug-dans-la-matrice",
+  algorithm: "HS256",
+  /** Durée de vie du jeton d'intégration, en secondes. */
+  tokenTtl: 60,
+  /** Cookie de session du jeu, supprimé à la déconnexion de SurfClean. */
+  sessionCookie: "bdm_session",
+  basePath: "/bug-matrice",
+};
 
 /** Vrai en production (NODE_ENV=production). */
 export function isProduction(env = process.env) {

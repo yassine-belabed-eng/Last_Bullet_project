@@ -20,7 +20,10 @@ if (isProduction() && missingLegal.length) {
 }
 
 const PORT = process.env.PORT || 12000;
-app.listen(PORT, function () {
+// HOST : adresse d'écoute. En production derrière le reverse proxy,
+// HOST=127.0.0.1 évite d'exposer le port interne (voir deploy/nginx).
+const HOST = process.env.HOST || undefined;
+app.listen(PORT, HOST, function () {
   // Ne pas modifier le numéro du port !
   console.info(`C'est parti ! En attente de connexion sur le port ${PORT}...`);
   console.info(`Se connecter à l'application en local : http://localhost:${PORT}`);
