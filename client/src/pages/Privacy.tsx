@@ -50,6 +50,9 @@ export default function Privacy() {
       <h2>{t.privacy.retentionTitle}</h2>
       <p>{t.privacy.retentionBody}</p>
 
+      <h2>{t.privacy.factCheckTitle}</h2>
+      <p>{t.privacy.factCheckBody}</p>
+
       <h2>{t.privacy.cookieTitle}</h2>
       <p>{t.privacy.cookieBody}</p>
 

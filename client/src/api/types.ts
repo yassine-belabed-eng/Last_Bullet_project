@@ -194,3 +194,88 @@ export interface LegalInfo {
   hostAddress: string | null;
   hostPhone: string | null;
 }
+
+/** Vérificateur IA « Info ou intox ? » */
+export type FactCheckCriterion =
+  "sourceCredibility" | "evidence" | "logic" | "numeric" | "verifiability";
+export type FactCheckVerdict = "fiable" | "trompeuse" | "a_verifier";
+export type FactCheckFindingKind = "evidence" | "interpretation" | "unverified";
+export type FactCheckSystemLimitation = "NO_WEB_SEARCH" | "NO_SOURCES_FOUND" | "SEARCH_ERROR";
+
+export interface FactCheckStatus {
+  enabled: boolean;
+  webSearch: boolean;
+  weights: Record<FactCheckCriterion, number>;
+  thresholds: Record<string, number>;
+  claimMin: number;
+  claimMax: number;
+}
+
+export interface FactCheckEntities {
+  numbers: string[];
+  dates: string[];
+  places: string[];
+  absolutes: string[];
+}
+
+export interface FactCheckSource {
+  id: string;
+  url: string;
+  title: string;
+  domain: string;
+  pageAge: string | null;
+  excerpts: string[];
+}
+
+export interface FactCheckResult {
+  id: number;
+  createdAt: string;
+  claim: string;
+  lang: "fr" | "ar";
+  model: string;
+  webSearch: boolean;
+  verdict: FactCheckVerdict;
+  verdictRule: string;
+  score: {
+    overall: number;
+    exact: number;
+    breakdown: Array<{
+      criterion: FactCheckCriterion;
+      weight: number;
+      score: number;
+      contribution: number;
+      explanation: string;
+      sourceIds: string[];
+    }>;
+  };
+  analysis: {
+    summary: string;
+    claims: string[];
+    entities: FactCheckEntities;
+    evidenceStatus: "supported" | "contradicted" | "mixed" | "insufficient";
+    findings: Array<{ text: string; kind: FactCheckFindingKind; sourceIds: string[] }>;
+    missingContext: string[];
+    contradictions: Array<{ text: string; sourceIds: string[] }>;
+    suspicious: string[];
+    limitations: string[];
+  };
+  sources: FactCheckSource[];
+  localSignals: FactCheckEntities;
+  systemLimitations: FactCheckSystemLimitation[];
+}
+
+export interface FactCheckHistoryItem {
+  id: number;
+  claim: string;
+  lang: "fr" | "ar";
+  score: number;
+  verdict: FactCheckVerdict;
+  createdAt: string;
+}
+
+export interface FactCheckHistoryPage {
+  page: number;
+  pageSize: number;
+  total: number;
+  items: FactCheckHistoryItem[];
+}

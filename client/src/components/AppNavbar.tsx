@@ -43,6 +43,9 @@ export default function AppNavbar() {
             <Nav.Link as={NavLink} to="/plages">
               {t.nav.beaches}
             </Nav.Link>
+            <Nav.Link as={NavLink} to="/verificateur">
+              {t.nav.factCheck}
+            </Nav.Link>
             {/* Jeu servi par une autre application : lien classique */}
             <Nav.Link href={GAME_PATH}>{t.nav.game}</Nav.Link>
           </Nav>

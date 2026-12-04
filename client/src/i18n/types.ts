@@ -22,6 +22,8 @@ export interface Messages {
     languageLabel: string;
     /** Lien vers le jeu Bug dans la Matrice (application séparée). */
     game: string;
+    /** Vérificateur IA « Info ou intox ? » */
+    factCheck: string;
   };
   footer: {
     about: string;
@@ -446,6 +448,8 @@ export interface Messages {
     visibilityNoSale: string;
     retentionTitle: string;
     retentionBody: string;
+    factCheckTitle: string;
+    factCheckBody: string;
     cookieTitle: string;
     cookieBody: string;
     rightsTitle: string;
@@ -479,6 +483,88 @@ export interface Messages {
     otherMax: string;
     dateFuture: string;
     endDateBeforeBegin: string;
+  };
+  factCheck: {
+    metaTitle: string;
+    metaDescription: string;
+    title: string;
+    subtitle: string;
+    claimLabel: string;
+    claimPlaceholder: string;
+    /** « {count} / {max} » */
+    charCount: string;
+    /** « Au moins {min} caractères. » */
+    tooShort: string;
+    analyze: string;
+    analyzing: string;
+    analyzingHint: string;
+    examplesTitle: string;
+    examples: ReadonlyArray<{ label: string; claim: string }>;
+    loginRequired: string;
+    loginLink: string;
+    disabled: string;
+    privacyNotice: string;
+    webSearchOn: string;
+    webSearchOff: string;
+    resultTitle: string;
+    overallLabel: string;
+    outOf100: string;
+    disclaimer: string;
+    verdicts: Record<"fiable" | "trompeuse" | "a_verifier", string>;
+    verdictHelp: Record<"fiable" | "trompeuse" | "a_verifier", string>;
+    rules: Record<string, string>;
+    summaryTitle: string;
+    claimsTitle: string;
+    criteriaTitle: string;
+    criteria: Record<
+      "sourceCredibility" | "evidence" | "logic" | "numeric" | "verifiability",
+      string
+    >;
+    criterionCol: string;
+    weightCol: string;
+    scoreCol: string;
+    contributionCol: string;
+    formulaTitle: string;
+    formulaIntro: string;
+    thresholdsText: string;
+    findingsTitle: string;
+    findingKinds: Record<"evidence" | "interpretation" | "unverified", string>;
+    findingHelp: Record<"evidence" | "interpretation" | "unverified", string>;
+    noFindings: string;
+    sourcesTitle: string;
+    sourcesHelp: string;
+    noSources: string;
+    externalLink: string;
+    uncertaintyTitle: string;
+    missingContext: string;
+    contradictions: string;
+    suspicious: string;
+    limitations: string;
+    systemLimitations: Record<"NO_WEB_SEARCH" | "NO_SOURCES_FOUND" | "SEARCH_ERROR", string>;
+    entitiesTitle: string;
+    localSignalsTitle: string;
+    localSignalsHelp: string;
+    entityLabels: Record<"numbers" | "dates" | "places" | "absolutes", string>;
+    none: string;
+    modelLabel: string;
+    historyTitle: string;
+    historyEmpty: string;
+    historyOpen: string;
+    historyDelete: string;
+    historyDeleted: string;
+    previous: string;
+    next: string;
+    errors: Record<
+      | "AI_DISABLED"
+      | "AI_MISCONFIGURED"
+      | "AI_BUSY"
+      | "AI_UNAVAILABLE"
+      | "AI_REFUSED"
+      | "AI_BAD_RESPONSE"
+      | "DAILY_LIMIT"
+      | "TOO_MANY_REQUESTS",
+      string
+    >;
   };
   errors: {
     INVALID_CREDENTIALS: string;

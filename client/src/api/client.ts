@@ -21,6 +21,9 @@ import type {
   AdminUser,
   AdminActivity,
   AdminComment,
+  FactCheckHistoryPage,
+  FactCheckResult,
+  FactCheckStatus,
 } from "./types";
 
 const API_BASE = "/api/v1";
@@ -132,7 +135,9 @@ export const api = {
       body: payload,
     }),
   myActivities: (page = 1, signal?: AbortSignal, filters: ActivityFilters = {}) =>
-    apiFetch<MyActivitiesPage>(`/activities/mine?page=${page}${activityQuery(filters)}`, { signal }),
+    apiFetch<MyActivitiesPage>(`/activities/mine?page=${page}${activityQuery(filters)}`, {
+      signal,
+    }),
   myActivity: (id: number) => apiFetch<{ activity: MyActivity }>(`/activities/${id}`),
   updateActivity: (id: number, payload: ActivityPayload) =>
     apiFetch<{ ok: string; activityId: number }>(`/activities/${id}`, {
@@ -178,6 +183,15 @@ export const api = {
       method: "PATCH",
       body: { status },
     }),
+
+  factCheckStatus: (signal?: AbortSignal) =>
+    apiFetch<FactCheckStatus>("/factcheck/status", { signal }),
+  analyzeClaim: (claim: string, lang: "fr" | "ar") =>
+    apiFetch<FactCheckResult>("/factcheck/analyze", { method: "POST", body: { claim, lang } }),
+  factCheckHistory: (page = 1, signal?: AbortSignal) =>
+    apiFetch<FactCheckHistoryPage>(`/factcheck/history?page=${page}`, { signal }),
+  factCheck: (id: number) => apiFetch<FactCheckResult>(`/factcheck/history/${id}`),
+  deleteFactCheck: (id: number) => apiFetch<void>(`/factcheck/history/${id}`, { method: "DELETE" }),
 };
 
 /** URL de l'export CSV (téléchargé avec le cookie de session). */

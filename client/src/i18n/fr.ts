@@ -21,6 +21,7 @@ export const fr: Messages = {
     switchToFr: "Français",
     languageLabel: "Changer de langue",
     game: "Bug dans la Matrice",
+    factCheck: "Vérificateur IA",
   },
   footer: {
     about:
@@ -523,6 +524,9 @@ export const fr: Messages = {
     retentionTitle: "Durée de conservation",
     retentionBody:
       "Les données sont conservées tant que votre compte existe. Elles sont supprimées définitivement lorsque vous supprimez votre compte.",
+    factCheckTitle: "Vérificateur IA",
+    factCheckBody:
+      "Les textes soumis au vérificateur IA sont envoyés à Anthropic (modèle Claude) pour être analysés, puis enregistrés avec le résultat dans votre historique. Vous pouvez supprimer chaque analyse ; toutes sont supprimées avec votre compte.",
     cookieTitle: "Cookie",
     cookieBody:
       "SurfClean Tunisia dépose un seul cookie, « sc_session », strictement nécessaire : il maintient votre connexion pendant deux heures au plus. Il est inaccessible au JavaScript (HttpOnly) et n'est jamais envoyé à un autre site. Il disparaît à la déconnexion.",
@@ -559,6 +563,149 @@ export const fr: Messages = {
     otherMax: "255 caractères maximum.",
     dateFuture: "La session ne peut pas être dans le futur.",
     endDateBeforeBegin: "La date de fin doit être le même jour ou après la date de début.",
+  },
+  factCheck: {
+    metaTitle: "Vérificateur IA",
+    metaDescription:
+      "Info ou intox ? Analysez une affirmation avec l'IA et un score mathématique explicable : sources, preuves, cohérence et limites.",
+    title: "Info ou intox ? Vérificateur IA",
+    subtitle:
+      "Collez une information : l'IA repère les affirmations vérifiables, cherche des sources et calcule un score transparent de la qualité des preuves.",
+    claimLabel: "Information à vérifier",
+    claimPlaceholder: "Collez ici une affirmation, un extrait d'article ou un message partagé…",
+    charCount: "{count} / {max} caractères",
+    tooShort: "Au moins {min} caractères.",
+    analyze: "Analyser",
+    analyzing: "Analyse en cours…",
+    analyzingHint: "La recherche de sources et l'analyse peuvent prendre jusqu'à une minute.",
+    examplesTitle: "Exemples de démonstration",
+    examples: [
+      {
+        label: "Pollution plastique (étayée)",
+        claim:
+          "Les déchets plastiques dans les océans se fragmentent en microplastiques, qui peuvent être ingérés par des organismes marins.",
+      },
+      {
+        label: "IA et océans (exagérée)",
+        claim:
+          "Grâce à l'intelligence artificielle, tout le plastique des océans aura disparu d'ici deux ans.",
+      },
+      {
+        label: "Plages de Sousse (difficile à vérifier)",
+        claim: "La plage de Boujaafar à Sousse est la plage la plus polluée de Tunisie cet été.",
+      },
+    ],
+    loginRequired: "Connectez-vous à votre compte SurfClean pour lancer une analyse.",
+    loginLink: "Se connecter",
+    disabled: "Le vérificateur IA n'est pas configuré sur ce serveur.",
+    privacyNotice:
+      "Le texte est envoyé à Anthropic (modèle Claude) pour l'analyse et conservé dans votre historique, que vous pouvez supprimer.",
+    webSearchOn: "Recherche de sources en direct : activée",
+    webSearchOff: "Recherche de sources en direct : désactivée (aucune source ne sera vérifiée)",
+    resultTitle: "Résultat de l'analyse",
+    overallLabel: "Score de qualité des preuves",
+    outOf100: "/ 100",
+    disclaimer:
+      "Ce score évalue la qualité des preuves disponibles, ce n'est pas une probabilité que l'information soit vraie.",
+    verdicts: {
+      fiable: "Information fiable",
+      trompeuse: "Information trompeuse",
+      a_verifier: "À vérifier",
+    },
+    verdictHelp: {
+      fiable:
+        "Des sources vérifiées soutiennent l'information et l'analyse ne relève pas d'incohérence.",
+      trompeuse:
+        "L'information est contredite par une source vérifiée ou repose sur une exagération manifeste.",
+      a_verifier:
+        "Les preuves disponibles ne suffisent pas pour conclure. Cela ne signifie pas que l'information est fausse.",
+    },
+    rules: {
+      contradiction_sourcee: "Règle appliquée : une source vérifiée contredit l'affirmation.",
+      exageration:
+        "Règle appliquée : exagération ou affirmation absolue, avec une cohérence logique ou chiffrée faible.",
+      preuves_sourcees:
+        "Règle appliquée : score élevé et preuves appuyées par des sources vérifiées.",
+      preuves_insuffisantes:
+        "Règle appliquée : des sources existent mais ne suffisent pas à conclure.",
+      sans_source_verifiee:
+        "Règle appliquée : aucune source vérifiée, donc ni « fiable » ni « trompeuse » sans élément contraire.",
+    },
+    summaryTitle: "Synthèse de l'IA",
+    claimsTitle: "Affirmations repérées",
+    criteriaTitle: "Détail du score",
+    criteria: {
+      sourceCredibility: "Crédibilité des sources",
+      evidence: "Preuves à l'appui",
+      logic: "Cohérence logique",
+      numeric: "Cohérence des chiffres et des dates",
+      verifiability: "Vérifiabilité",
+    },
+    criterionCol: "Critère",
+    weightCol: "Poids",
+    scoreCol: "Note",
+    contributionCol: "Contribution",
+    formulaTitle: "Comment le score est calculé",
+    formulaIntro:
+      "Chaque critère est noté de 0 à 100 par l'IA, puis le serveur calcule la moyenne pondérée :",
+    thresholdsText:
+      "« Information fiable » exige un score d'au moins 70, une note de preuves d'au moins 60 et au moins une source vérifiée en direct. « Information trompeuse » exige une contradiction appuyée par une source vérifiée (score < 50), ou une exagération manifeste avec une cohérence logique ou chiffrée < 40 (score < 40). Sinon : « À vérifier ».",
+    findingsTitle: "Éléments de l'analyse",
+    findingKinds: {
+      evidence: "Preuves sourcées",
+      interpretation: "Interprétation de l'IA",
+      unverified: "Non vérifié",
+    },
+    findingHelp: {
+      evidence: "Appuyé par une source trouvée par la recherche en direct.",
+      interpretation: "Raisonnement ou connaissances générales du modèle, sans source vérifiée.",
+      unverified: "Élément qui n'a pas pu être vérifié ici.",
+    },
+    noFindings: "Aucun élément.",
+    sourcesTitle: "Sources vérifiées",
+    sourcesHelp:
+      "Uniquement les pages réellement renvoyées par la recherche web ; les extraits sont cités par l'API.",
+    noSources: "Aucune source vérifiée en direct pour cette analyse.",
+    externalLink: "(site externe, nouvel onglet)",
+    uncertaintyTitle: "Incertitudes et limites",
+    missingContext: "Contexte manquant",
+    contradictions: "Contradictions",
+    suspicious: "Éléments suspects",
+    limitations: "Limites signalées par l'IA",
+    systemLimitations: {
+      NO_WEB_SEARCH:
+        "La recherche en direct est désactivée : aucune source n'a été vérifiée, l'analyse repose sur le texte et les connaissances du modèle.",
+      NO_SOURCES_FOUND: "La recherche en direct n'a trouvé aucune source exploitable.",
+      SEARCH_ERROR: "L'outil de recherche a rencontré une erreur ; des sources peuvent manquer.",
+    },
+    entitiesTitle: "Éléments vérifiables (IA)",
+    localSignalsTitle: "Repérage automatique (sans IA)",
+    localSignalsHelp: "Détecté par des règles fixes, avant l'analyse de l'IA.",
+    entityLabels: {
+      numbers: "Nombres",
+      dates: "Dates et périodes",
+      places: "Lieux",
+      absolutes: "Formulations absolues",
+    },
+    none: "aucun",
+    modelLabel: "Modèle",
+    historyTitle: "Mes analyses",
+    historyEmpty: "Aucune analyse enregistrée.",
+    historyOpen: "Afficher",
+    historyDelete: "Supprimer",
+    historyDeleted: "Analyse supprimée.",
+    previous: "Précédent",
+    next: "Suivant",
+    errors: {
+      AI_DISABLED: "Le vérificateur IA n'est pas configuré sur ce serveur.",
+      AI_MISCONFIGURED: "Le service d'IA est mal configuré. Contactez l'administrateur.",
+      AI_BUSY: "Le service d'IA est saturé. Réessayez dans quelques instants.",
+      AI_UNAVAILABLE: "Le service d'IA est momentanément indisponible. Réessayez plus tard.",
+      AI_REFUSED: "L'IA a refusé d'analyser ce texte.",
+      AI_BAD_RESPONSE: "La réponse de l'IA était incomplète. Réessayez.",
+      DAILY_LIMIT: "La limite quotidienne d'analyses est atteinte. Réessayez demain.",
+      TOO_MANY_REQUESTS: "Trop d'analyses en peu de temps : réessayez dans quelques minutes.",
+    },
   },
   errors: {
     INVALID_CREDENTIALS: "Adresse mail ou mot de passe incorrect.",

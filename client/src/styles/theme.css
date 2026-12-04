@@ -352,3 +352,54 @@ fieldset legend {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+/* Vérificateur IA « Info ou intox ? » */
+.sc-fc-score {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.sc-fc-score-max {
+  font-size: 1rem;
+  font-weight: 400;
+  margin-inline-start: 0.25rem;
+}
+.sc-fc-verdict {
+  border-inline-start-width: 6px !important;
+}
+.sc-fc-bar-cell {
+  min-width: 8rem;
+  width: 30%;
+}
+.sc-fc-formula {
+  overflow-wrap: anywhere;
+}
+.sc-fc-group {
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--bs-tertiary-bg);
+  border-inline-start: 4px solid var(--bs-secondary-color);
+}
+.sc-fc-group-evidence {
+  border-inline-start-color: var(--sc-green);
+}
+.sc-fc-group-interpretation {
+  border-inline-start-color: var(--sc-blue);
+}
+.sc-fc-group-unverified {
+  border-inline-start-color: #b45309;
+}
+.sc-fc-icon {
+  display: inline-block;
+  min-width: 1.25rem;
+  text-align: center;
+  font-weight: 700;
+}
+.sc-fc-excerpt {
+  border-inline-start: 3px solid var(--sc-sand-dark);
+  padding-inline-start: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+.sc-fc-history-claim {
+  min-width: 10rem;
+}

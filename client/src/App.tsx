@@ -21,6 +21,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Beaches = lazy(() => import("./pages/Beaches"));
 const BeachDetail = lazy(() => import("./pages/BeachDetail"));
 const Admin = lazy(() => import("./pages/Admin"));
+const FactCheck = lazy(() => import("./pages/FactCheck"));
 const LegalNotice = lazy(() => import("./pages/LegalNotice"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -67,6 +68,7 @@ export default function App() {
               <Route path="/statistiques" element={<Stats />} />
               <Route path="/plages" element={<Beaches />} />
               <Route path="/plages/:slug" element={<BeachDetail />} />
+              <Route path="/verificateur" element={<FactCheck />} />
               <Route
                 path="/tableau-de-bord"
                 element={
