@@ -7,6 +7,14 @@ dans le [README](README.md#changements-dapi).
 
 ### Ajouts
 
+- **Jeu Bug dans la Matrice** sous `/bug-matrice/` (application séparée) :
+  carte d'accueil et lien de navigation (FR/AR), authentification unique
+  via `POST /api/v1/integrations/bug-matrice/token` (jeton de 60 s à usage
+  unique, clé dédiée `BDM_SSO_SECRET`), déconnexion commune, proxy Vite et
+  configuration Nginx (`deploy/nginx/`). Voir
+  [docs/INTEGRATION_BUG_MATRICE.md](docs/INTEGRATION_BUG_MATRICE.md).
+- `HOST` : adresse d'écoute du serveur (`127.0.0.1` derrière le proxy).
+
 - **Mascotte Charlot** (FR/AR) : figurine 3D en three.js chargée à la
   demande, messages liés aux actions réelles (sessions, compte, jalons),
   réglages enregistrés dans le navigateur, mode discret par défaut. Voir

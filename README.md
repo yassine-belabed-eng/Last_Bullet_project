@@ -36,6 +36,7 @@ Attribution d'origine (base open source v1/v2 sous licence MIT) : équipe BigEig
 - [Architecture](#architecture)
 - [Décisions techniques](#décisions-techniques)
 - [Mascotte](#mascotte)
+- [Jeu Bug dans la Matrice](#jeu-bug-dans-la-matrice)
 - [API](#api)
 - [Changements d'API](#changements-dapi)
 - [Sécurité](#sécurité)
@@ -127,6 +128,7 @@ npm run dev
 | Variable | Obligatoire | Défaut | Rôle |
 | --- | --- | --- | --- |
 | `PORT` | non | `12000` | Port du serveur Express |
+| `HOST` | non | (toutes les interfaces) | Adresse d'écoute ; `127.0.0.1` derrière le reverse proxy |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_DATABASE` | oui | `DB_PORT` : `3306` | Connexion MySQL |
 | `PRIVATE_TOKEN_KEY` | **oui** | | Clé de signature des sessions (JWT HS256), 32 caractères minimum ; le serveur refuse de démarrer sinon |
 | `JWT_EXPIRES_IN` | non | `2h` | Durée d'une session (et du cookie) |
@@ -134,6 +136,7 @@ npm run dev
 | `AUTH_RATE_LIMIT` | non | `10` | Requêtes d'authentification par IP et par 15 minutes |
 | `NODE_ENV` | non | | `production` : sert `client/dist` et marque le cookie `Secure` |
 | `TRUST_PROXY` | non | (aucun proxy) | Proxy devant l'application : nombre de proxys (souvent `1`) ou adresses (`loopback`, `10.0.0.0/8`…). `true` est refusé au démarrage (adresse IP falsifiable) |
+| `BDM_SSO_SECRET` | non | (intégration désactivée) | Clé dédiée des jetons d'authentification unique du jeu Bug dans la Matrice : 32 caractères minimum, différente de `PRIVATE_TOKEN_KEY`, identique à celle du jeu |
 | `APP_TIMEZONE` | non | `Africa/Tunis` | Fuseau de référence pour refuser les sessions datées dans le futur |
 | `LEGAL_PUBLISHER_NAME`, `LEGAL_DIRECTOR`, `LEGAL_CONTACT_EMAIL` | en production | | Éditeur, responsable de la publication et contact, affichés dans les pages légales |
 | `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE` | en production | | Hébergeur du site |
@@ -288,6 +291,24 @@ en arabe (à l'opposé des notifications).
   élément interactif ; une région `status` annonce les messages ; le
   réglage système « réduire les animations » coupe les animations CSS et la
   plupart des mouvements 3D. Sans WebGL, un texte remplace la figurine.
+
+## Jeu Bug dans la Matrice
+
+Le jeu de cybersécurité « Bug dans la Matrice » est une application séparée
+(Express + SQLite, son propre dépôt et son propre processus), servie sur le
+même domaine sous `/bug-matrice/` par le reverse proxy (Vite en
+développement, Nginx en production : `deploy/nginx/`). On y accède par la
+carte de l'accueil et le lien de la barre de navigation.
+
+Les joueurs se connectent uniquement sur SurfClean : le jeu obtient un jeton
+court et à usage unique via `POST /api/v1/integrations/bug-matrice/token`,
+signé avec la clé dédiée `BDM_SSO_SECRET`. La déconnexion de SurfClean
+déconnecte aussi le jeu, et l'administration du jeu est réservée au rôle
+`admin` de SurfClean.
+
+Architecture, flux d'authentification, démarrage, variables d'environnement,
+production, sauvegardes et limites :
+[docs/INTEGRATION_BUG_MATRICE.md](docs/INTEGRATION_BUG_MATRICE.md).
 
 ## API
 
