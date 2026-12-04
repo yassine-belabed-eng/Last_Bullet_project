@@ -7,6 +7,10 @@ dans le [README](README.md#changements-dapi).
 
 ### Ajouts
 
+- **Mascotte Charlot** (FR/AR) : figurine 3D en three.js chargée à la
+  demande, messages liés aux actions réelles (sessions, compte, jalons),
+  réglages enregistrés dans le navigateur, mode discret par défaut. Voir
+  [Mascotte](README.md#mascotte).
 - Interface bilingue français / arabe (RTL) et données de démonstration
   tunisiennes.
 - **Mes activités** : `/mes-activites` (liste paginée, modification,

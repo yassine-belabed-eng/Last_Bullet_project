@@ -35,6 +35,7 @@ Attribution d'origine (base open source v1/v2 sous licence MIT) : équipe BigEig
 - [Production](#production)
 - [Architecture](#architecture)
 - [Décisions techniques](#décisions-techniques)
+- [Mascotte](#mascotte)
 - [API](#api)
 - [Changements d'API](#changements-dapi)
 - [Sécurité](#sécurité)
@@ -253,6 +254,41 @@ Points à respecter :
 - **Workspaces npm** : un seul `npm install` et un seul `package-lock.json`
   pour le serveur et le frontend.
 
+## Mascotte
+
+Charlot, une figurine 3D reprise du projet *Charlot Campus Time Traveler*,
+accompagne l'utilisateur en bas de l'écran : à gauche en français, à droite
+en arabe (à l'opposé des notifications).
+
+- **Code** : `client/src/components/mascot/` ; styles dans
+  `client/src/styles/mascot.css` ; textes dans le bloc `mascot` de
+  `client/src/i18n` (français et arabe).
+- **3D en three.js pur** (seule dépendance ajoutée : `three`). React Three
+  Fiber a été écarté : il ajoute toutes les balises three.js aux types JSX
+  globaux, ce qui rend les composants react-bootstrap polymorphes (`as`)
+  intypables avec TypeScript 7 (erreur TS2590). La figurine est construite
+  par du code (aucun modèle, texture ou HDR téléchargé) et le module 3D est
+  chargé à la demande (`MascotStage-*.js`, environ 138 kB gzip), hors du
+  bundle principal. Aucun worker, `eval` ni appel réseau : la CSP n'a pas
+  changé.
+- **Messages** : uniquement sur des événements réels, après la réponse de
+  l'API (session créée, modifiée ou supprimée, connexion, inscription,
+  profil, mot de passe, jalons du tableau de bord annoncés une fois) et sur
+  les erreurs du formulaire. Rien ne s'affiche pendant un envoi, sauf
+  validation et succès. Une seule file de messages
+  (`mascotStore.ts`).
+- **Réglages** : afficher ou masquer, messages silencieux, fréquence
+  (discret par défaut, normal, bavard) et rappels insistants facultatifs.
+  Ils sont enregistrés dans le navigateur (`localStorage`,
+  `surfclean-mascot-preferences-v1`) ; les jalons déjà annoncés
+  (`surfclean-mascot-achievements-v1`, des clés seulement) sont effacés à la
+  déconnexion. Aucune donnée n'est envoyée au serveur.
+- **Accessibilité** : la figurine est un bouton (clic, Entrée ou Espace pour
+  la faire réagir, glisser pour la tourner) qui ne contient aucun autre
+  élément interactif ; une région `status` annonce les messages ; le
+  réglage système « réduire les animations » coupe les animations CSS et la
+  plupart des mouvements 3D. Sans WebGL, un texte remplace la figurine.
+
 ## API
 
 Toutes les routes répondent en JSON, y compris les erreurs (404 pour une
@@ -424,3 +460,10 @@ Nouvelles routes : `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`,
   sociaux exigent une URL absolue, à adapter au domaine de production.
 - **Statistiques** : elles sont publiques et calculées à chaque requête
   (pas de cache ni de pagination).
+- **Mascotte** :
+  - le personnage et le nom « Charlot » évoquent le vagabond de Charlie
+    Chaplin : les droits sont à vérifier avant une mise en ligne publique
+    (le nom est une seule clé de traduction, `mascot.name`) ;
+  - la figurine flotte au-dessus du contenu : elle peut masquer un élément
+    en bas de l'écran (elle se masque depuis ses réglages) ;
+  - les textes arabes sont à faire relire.
